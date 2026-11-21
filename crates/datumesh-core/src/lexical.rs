@@ -504,6 +504,18 @@ pub fn check_string(s: &str, path: &str) -> Result<()> {
 
 /// A licence (8.1): grammar (`E_CANON_LICENCE`), then length (`E_CANON_LIMIT`).
 pub fn check_licence(s: &str, path: &str) -> Result<()> {
+    if let Some(rest) = s.strip_prefix("public:") {
+        // Since spec-0.6.2: `public:` followed by an https URL, 512 characters in all, the prefix
+        // included. Grammar first, then length.
+        let url = rest.strip_prefix("https://").unwrap_or("");
+        if url.is_empty() || !url.bytes().all(|c| (0x21..=0x7E).contains(&c)) {
+            return err(ErrorCode::CanonLicence, path, "a public licence is public: and an https URL");
+        }
+        if s.len() > limits::LICENCE_URL {
+            return err(ErrorCode::CanonLimit, path, "public licence longer than 512 characters");
+        }
+        return Ok(());
+    }
     if let Some(rest) = s.strip_prefix("https://") {
         if rest.is_empty() || !rest.bytes().all(|c| (0x21..=0x7E).contains(&c)) {
             return err(ErrorCode::CanonLicence, path, "a licence URL is https:// and printable ASCII");
@@ -524,6 +536,15 @@ pub fn check_licence(s: &str, path: &str) -> Result<()> {
         return err(ErrorCode::CanonLimit, path, "licence identifier longer than 64 characters");
     }
     Ok(())
+}
+
+/// The literal `shares` (`units.md` 2.3): the `per` side of a rate (7.1, `spec-0.6.2`).
+pub(crate) const SHARES: &str = "shares";
+
+/// Whether `s` is a `public:<https URL>` licence (8.1, `spec-0.6.2`), by the grammar of
+/// [`check_licence`].
+pub(crate) fn is_public_licence(s: &str) -> bool {
+    s.starts_with("public:") && check_licence(s, "$").is_ok()
 }
 
 /// Whether `s` is a currency code of `units.md` 2.1 (withdrawn codes included).

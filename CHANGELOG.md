@@ -3,6 +3,17 @@
 All notable changes to `datumesh-core`. The crate follows the specification revision named in
 each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
+## 0.3.11 (unreleased)
+
+Specification: `spec-0.6.2` (`39d6849`, part of Build 2: the units `shares` and `pure`, rates per `shares`, `last_by` and `first_by` (formula library only), the named `test_case` form and the `public:` licence). Additions only: `API-CHANGES-0.3.11.md` has the `cargo public-api diff` against 0.3.10, and it is empty. Every existing name, receipt, descriptor and vector verifies unchanged and keeps its hash. The 159 new vectors pass: 124 of the kinds a verifier library runs (`function`, `unit`, `licence`, `entitlement`, `receipt`, `envelope`) and the 35 `formula` and `formula-eval` vectors stay skipped. All 1711 earlier vectors pass unchanged.
+
+**A descriptor that uses `shares` or `pure` as a unit, a rate per `shares`, or a whole-unit argument that takes a rate's form (`USD/shares`), or a receipt or computed receipt with a `public:` licence, is refused by clients on core < 0.3.11 with `E_CANON_UNIT` and `E_CANON_LICENCE`.** Every receipt signed before verifies unchanged.
+
+- **Units (7.1, `units.md` 1 to 3).** `shares` (a number of shares) and `pure` (dimensionless) are literals. A rate's `per` may be `shares`: `{"of": "USD", "per": "shares"}` resolves to `USD/shares`. A whole-unit argument reference may take a rate's resolved form `<of>/<per>`, split once at its single `/` on resolution only; a listed literal that contains `/` (`m/s`, `km/h`, `W/m2`) is still a literal. `"USD/shares"` as a literal is `E_CANON_UNIT`.
+- **The `public:` licence (8.1, 8.5, 10.3).** `public:<https URL>` is grammar-checked first (`E_CANON_LICENCE`), then limited to 512 characters in all (`E_CANON_LIMIT`). It is tier 2, public information, between public domain and attribution; the tiers above it are renumbered (attribution 3, share-alike 4, restricted 5). Public licences are open and need no declaration; among different ones the byte-greatest is kept. Entitlement gives `open` for them.
+- **Tests.** `tests/spec_0_6_2_api.rs` and `tests/spec_0_6_2_vectors.rs` (new). The receipt vector count in `tests/sign.rs` is 43 (four new keypair receipt vectors).
+- `tables.rs` is regenerated from `units.md` by `tools/gen_tables.py` (`shares` and `pure` in `RATIOS`).
+
 ## 0.3.10 (unreleased)
 
 Specification: `spec-0.6.1` (`42979b5`, part of Build 2: DNS names as namespace segments after the host, the `test_case` convention and `publisher` in describe). Additions only: `API-CHANGES-0.3.10.md` has the `cargo public-api diff` against 0.3.9. Every existing name, receipt, descriptor and vector verifies unchanged and keeps its hash. The 142 new vectors pass: 122 of the kinds a verifier library runs (`cell`, `uri`, `define`, `function`, `jcs`, `describe`, `envelope`, `receipt`, `class`) and the 20 `formula` and `formula-eval` vectors stay skipped, as do the `call` vectors. All 1569 earlier vectors pass unchanged.

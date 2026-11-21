@@ -9,10 +9,12 @@ use crate::model::{self, Arg, Cell, Scalar, Type};
 use crate::normalisation::KeyNormalisation;
 use crate::schema;
 
-/// One side of a rate: a currency code or an argument reference.
+/// One side of a rate: a currency code or an argument reference. The `per` side may also be
+/// the literal `shares` (`units.md` 2.3, `spec-0.6.2`), held here as a `Currency` side: it is
+/// never a currency code, and only the `per` side of a rate holds it.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum RateSide {
-    /// A currency code from `units.md` 2.1.
+    /// A currency code from `units.md` 2.1, or `shares` on the `per` side.
     Currency(String),
     /// `{"arg": name}`: the value of a string argument.
     Arg(String),
@@ -554,6 +556,15 @@ fn side_value(v: &Value) -> RateSide {
     }
 }
 
+/// Whether `v` is the resolved form `<of>/<per>` of a rate (`units.md` 3, `spec-0.6.2`): exactly
+/// one `/`, a currency code before it, and a currency code or `shares` after it.
+fn is_rate_form(v: &str) -> bool {
+    match v.split_once('/') {
+        Some((of, per)) => lexical::is_currency(of) && (per == lexical::SHARES || lexical::is_currency(per)),
+        None => false,
+    }
+}
+
 /// Checks a structurally valid unit against 7.1 and returns it.
 pub(crate) fn unit_canonical(v: &Value, args: &[(String, Value)], path: &str) -> Result<Unit> {
     match v {
@@ -573,7 +584,9 @@ pub(crate) fn unit_canonical(v: &Value, args: &[(String, Value)], path: &str) ->
                 let sp = member(path, side);
                 match schema::get(m, side) {
                     Value::String(s) => {
-                        if !lexical::is_currency(s) {
+                        // The per side may be shares (spec-0.6.2); the of side is a currency code.
+                        let ok = lexical::is_currency(s) || (side == "per" && s == lexical::SHARES);
+                        if !ok {
                             return err(ErrorCode::CanonUnit, &sp, format!("a rate side is a currency code: {s:?}"));
                         }
                     }
@@ -833,16 +846,18 @@ fn resolve_returns(returns: &Returns, cell: &Cell) -> Result<Option<String>> {
             }
         }
     };
-    let side = |s: &RateSide| -> Result<String> {
+    // A rate side: a currency code, and on the per side also `shares` (spec-0.6.2).
+    let side = |s: &RateSide, per: bool| -> Result<String> {
         match s {
             RateSide::Currency(c) => Ok(c.clone()),
             RateSide::Arg(n) => {
                 let v = arg_value(n)?;
-                if !lexical::is_currency(&v) {
+                let ok = lexical::is_currency(&v) || (per && v == lexical::SHARES);
+                if !ok {
                     return err(
                         ErrorCode::CanonUnit,
                         &member("$.cell.args", n),
-                        format!("a rate side must be a currency code: {v:?}"),
+                        format!("a rate side must be a currency code{}: {v:?}", if per { " or shares" } else { "" }),
                     );
                 }
                 Ok(v)
@@ -852,15 +867,17 @@ fn resolve_returns(returns: &Returns, cell: &Cell) -> Result<Option<String>> {
     Ok(Some(match unit {
         Unit::Literal(s) => s.clone(),
         Unit::Arg(n) => {
+            // A listed literal (even one with a slash, such as m/s) is taken whole; otherwise
+            // the value is a rate's resolved form, split once at its single slash (spec-0.6.2).
             let v = arg_value(n)?;
-            if !lexical::is_literal_unit(&v) {
+            if !lexical::is_literal_unit(&v) && !is_rate_form(&v) {
                 return err(ErrorCode::CanonUnit, &member("$.cell.args", n), format!("not a unit: {v:?}"));
             }
             v
         }
         Unit::Rate { of, per } => {
-            let o = side(of)?;
-            let p = side(per)?;
+            let o = side(of, false)?;
+            let p = side(per, true)?;
             format!("{o}/{p}")
         }
     }))

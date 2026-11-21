@@ -226,6 +226,8 @@ pub(crate) const RATIOS: &[&str] = &[
     "bp",
     "1",
     "count",
+    "shares",
+    "pure",
 ];
 
 /// Code points assigned in Unicode 15.1 (General_Category != Cn), inclusive ranges.

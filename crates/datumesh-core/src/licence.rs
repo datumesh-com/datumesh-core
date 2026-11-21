@@ -296,13 +296,25 @@ impl Inheritance {
     }
 }
 
-/// The open tiers of 8.5, least to most strict, each in its listed order.
-const TIERS: [&[&str]; 3] =
-    [&["CC0-1.0", "PDDL-1.0"], &["MIT", "Apache-2.0", "CC-BY-4.0", "OGL-UK-3.0"], &["CC-BY-SA-4.0", "ODbL-1.0"]];
+/// The open tiers of 8.5, least to most strict, each in its listed order (`spec-0.6.2`): 0
+/// public domain, 1 public information (`public:<https URL>`, not listed: its members are
+/// compared byte for byte), 2 attribution, 3 share-alike.
+const TIERS: [&[&str]; 4] =
+    [&["CC0-1.0", "PDDL-1.0"], &[], &["MIT", "Apache-2.0", "CC-BY-4.0", "OGL-UK-3.0"], &["CC-BY-SA-4.0", "ODbL-1.0"]];
 
-/// The tier of a licence (0 public domain, 1 attribution, 2 share-alike) and its place in it;
-/// `None` for a restricted licence. Byte for byte: `cc0-1.0` is restricted.
+/// The tier of public information.
+const PUBLIC_TIER: usize = 1;
+
+/// The tier of share-alike licences.
+const SHARE_ALIKE_TIER: usize = 3;
+
+/// The tier of a licence and its place in it; `None` for a restricted licence. Byte for byte:
+/// `cc0-1.0` is restricted. Every public information licence has place 0 (they are ordered by
+/// their bytes, see [`inherit_licence`]).
 fn open_rank(licence: &str) -> Option<(usize, usize)> {
+    if lexical::is_public_licence(licence) {
+        return Some((PUBLIC_TIER, 0));
+    }
     TIERS.iter().enumerate().find_map(|(t, ids)| ids.iter().position(|x| *x == licence).map(|i| (t, i)))
 }
 
@@ -319,9 +331,10 @@ fn open_rank(licence: &str) -> Option<(usize, usize)> {
 /// not); two different restricted licences (`restricted_conflict`); one restricted licence,
 /// which needs an entry for `function` naming it exactly and open at `issued` (`declared`,
 /// else `not_declared` or `declaration_not_open`); open inputs only, the highest tier present
-/// and within it the identifier listed last (`open`). Licences are compared byte for byte and
-/// not checked against 8.1's grammar: any string not among the eight open identifiers is
-/// restricted. `issued` is compared as text, as instants order.
+/// and within it the identifier listed last (`open`), or, in public information, the
+/// byte-greatest `public:` licence (`spec-0.6.2`). Licences are compared byte for byte and
+/// not checked against 8.1's grammar: any string not among the open identifiers and not a
+/// `public:` licence is restricted. `issued` is compared as text, as instants order.
 ///
 /// It lives in this crate because the engine applies it when it signs (and refuses with
 /// `unlicensed`), while [`check_entitlement`] applies it on the verifier's side; both must give
@@ -346,16 +359,26 @@ where
     }
     let mut share_alike: Vec<&str> = Vec::new();
     let mut restricted: Vec<&str> = Vec::new();
-    let mut best: Option<(usize, usize)> = None;
+    // The highest open input, by (tier, place, licence): the licence bytes order public
+    // information, and the place orders the identifiers of every other tier.
+    let mut best: Option<(usize, usize, &str)> = None;
     for l in &all {
         let l = l.as_ref();
         match open_rank(l) {
-            Some((2, _)) if !share_alike.contains(&l) => share_alike.push(l),
-            None if !restricted.contains(&l) => restricted.push(l),
-            _ => {}
+            Some((SHARE_ALIKE_TIER, _)) => {
+                if !share_alike.contains(&l) {
+                    share_alike.push(l);
+                }
+            }
+            Some(_) => {}
+            None => {
+                if !restricted.contains(&l) {
+                    restricted.push(l);
+                }
+            }
         }
-        if let Some(r) = open_rank(l) {
-            best = best.max(Some(r));
+        if let Some((t, i)) = open_rank(l) {
+            best = best.max(Some((t, i, l)));
         }
     }
     // 2.
@@ -378,9 +401,9 @@ where
         }
         return give(r, LicenceReason::Declared);
     }
-    // 5. Open inputs only; (tier, place) orders by tier first, then by the place listed.
+    // 5. Open inputs only: the greatest (tier, place, licence).
     match best {
-        Some((t, i)) => give(TIERS[t][i], LicenceReason::Open),
+        Some((_, _, l)) => give(l, LicenceReason::Open),
         None => refuse(LicenceReason::NotDeclared), // unreachable: an input is open or restricted
     }
 }
@@ -525,9 +548,11 @@ mod tests {
     #[test]
     fn open_ranks_order_by_tier_then_place() {
         assert_eq!(open_rank("CC0-1.0"), Some((0, 0)));
-        assert_eq!(open_rank("OGL-UK-3.0"), Some((1, 3)));
-        assert_eq!(open_rank("ODbL-1.0"), Some((2, 1)));
+        assert_eq!(open_rank("public:https://www.sec.gov/privacy"), Some((1, 0)));
+        assert_eq!(open_rank("OGL-UK-3.0"), Some((2, 3)));
+        assert_eq!(open_rank("ODbL-1.0"), Some((3, 1)));
         assert_eq!(open_rank("cc0-1.0"), None);
+        assert_eq!(open_rank("public:http://www.sec.gov/privacy"), None);
         assert!(Some((1, 0)) > Some((0, 1)));
     }
 }
