@@ -233,7 +233,7 @@ fn declarations_change_nothing_in_verification() {
 #[test]
 fn every_licence_vector() {
     let all = vectors("licence");
-    assert_eq!(all.len(), 50);
+    assert_eq!(all.len(), 77);
     for v in &all {
         let Some(Value::Array(ls)) = v.get("licences") else { panic!("licences") };
         let licences: Vec<&str> = ls.iter().filter_map(Value::as_str).collect();
@@ -303,7 +303,7 @@ fn input_licences(r: &Receipt, v: &Value) -> Vec<String> {
 #[test]
 fn every_entitlement_vector() {
     let all = vectors("entitlement");
-    assert_eq!(all.len(), 11);
+    assert_eq!(all.len(), 24);
     for v in &all {
         let r = Receipt::from_json(str_of(v, "input").as_bytes()).unwrap();
         let ks = keys(v);

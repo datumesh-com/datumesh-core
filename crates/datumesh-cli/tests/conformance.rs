@@ -8,7 +8,9 @@
 //! `overrides` and `solve`, `describe` including the function answer, `mesh`) and 11 `call`, which
 //! stay skipped: 902 run, 667 skipped. spec-0.6.1 adds 142: 122 of the kinds a verifier runs (`cell`,
 //! `uri`, `define`, `function`, `describe` with `publisher`, `envelope`, `receipt`, `class`, `jcs`) and
-//! 20 `formula` and `formula-eval`, which stay skipped: 1024 run, 687 skipped.
+//! 20 `formula` and `formula-eval`, which stay skipped: 1024 run, 687 skipped. spec-0.6.2 adds 159: 124
+//! of the kinds a verifier runs (`function`, `unit`, `licence`, `entitlement`, `receipt`, `envelope`) and 35
+//! `formula` and `formula-eval`, which stay skipped: 1148 run, 722 skipped.
 
 use std::path::{Path, PathBuf};
 
@@ -28,7 +30,7 @@ const FORMULA_KINDS: [&str; 5] = ["formula", "formula-eval", "excel", "decimal",
 #[test]
 fn every_vector_passes() {
     let files = vectors();
-    assert_eq!(files.len(), 1711, "spec-0.6.1 (42979b5) has 1711 vectors: 1569 of spec-0.6.0 and 142 new");
+    assert_eq!(files.len(), 1870, "spec-0.6.2 (39d6849) has 1870 vectors: 1711 of spec-0.6.1 and 159 new");
     let mut failures = Vec::new();
     let mut applicable = 0;
     for f in &files {
@@ -42,8 +44,8 @@ fn every_vector_passes() {
             failures.push(format!("{}: {}", f.display(), problems.join("; ")));
         }
     }
-    assert_eq!(applicable, 1024, "vectors a verifier library runs");
-    assert_eq!(files.len() - applicable, 687, "vectors skipped: the kinds for formula evaluators");
+    assert_eq!(applicable, 1148, "vectors a verifier library runs");
+    assert_eq!(files.len() - applicable, 722, "vectors skipped: the kinds for formula evaluators");
     assert!(failures.is_empty(), "{} of {applicable} vectors fail:\n{}", failures.len(), failures.join("\n"));
 }
 
