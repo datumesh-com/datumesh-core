@@ -23,6 +23,7 @@
 {"error":null,"id":"call/class-lookup","skipped":"call"}
 {"error":null,"id":"call/class-method-plain","skipped":"call"}
 {"error":null,"id":"call/class-method","skipped":"call"}
+{"error":null,"id":"call/class-override-parent-unnamed","skipped":"call"}
 {"error":null,"id":"call/class-override","skipped":"call"}
 {"error":null,"id":"call/class-short-old-snapshot","skipped":"call"}
 {"error":null,"id":"call/class-short","skipped":"call"}
@@ -412,6 +413,7 @@
 {"error":null,"id":"formula/class-inherited-this","skipped":"formula"}
 {"error":null,"id":"formula/class-inherited-two-levels","skipped":"formula"}
 {"error":null,"id":"formula/class-inherited","skipped":"formula"}
+{"error":null,"id":"formula/class-override-parent-unnamed","skipped":"formula"}
 {"error":null,"id":"formula/class-override-this","skipped":"formula"}
 {"error":null,"id":"formula/class-override","skipped":"formula"}
 {"error":null,"id":"formula/class-verse-consonantal-plain","skipped":"formula"}
