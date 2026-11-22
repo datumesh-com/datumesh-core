@@ -82,8 +82,8 @@ mod classes {
     fn every_class_vector_defines_or_fails_with_its_code() {
         let all = vectors_of_kind("class");
         // 12 valid, 32 invalid (every class code of 10.2 among them); spec-0.6.1 adds 5 (2 valid, 3 invalid).
-        // The classes round adds 1 valid (class/lookup-label-fold): 51.
-        assert_eq!(all.len(), 51);
+        // The classes round adds 1 valid (class/lookup-label-fold) and 1 invalid (invalid/class-key-label-fold): 52.
+        assert_eq!(all.len(), 52);
         for v in &all {
             let id = str_of(v, "id");
             let got = define_class(str_of(v, "name"), str_of(v, "input").as_bytes(), &env_of(v));
