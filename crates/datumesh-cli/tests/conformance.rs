@@ -37,8 +37,8 @@ fn every_vector_passes() {
     let files = vectors();
     assert_eq!(
         files.len(),
-        2138,
-        "spec-0.7.0 draft (6d0a5c5) has 2138 vectors: 2060 of the classes round (ba988ea), 74 of the 0.7 round (8ca67ea) and 4 of 938621d/4196c5a (2 receipt, 2 formula-eval)"
+        2139,
+        "spec-0.7.0 draft (3fa35db) has 2139 vectors: 2060 of the classes round (ba988ea), 75 of the 0.7 round (8ca67ea) and 4 of 938621d/4196c5a (2 receipt, 2 formula-eval)"
     );
     let mut failures = Vec::new();
     let mut applicable = 0;
@@ -53,7 +53,7 @@ fn every_vector_passes() {
             failures.push(format!("{}: {}", f.display(), problems.join("; ")));
         }
     }
-    assert_eq!(applicable, 1344, "vectors a verifier library runs");
+    assert_eq!(applicable, 1345, "vectors a verifier library runs");
     assert_eq!(files.len() - applicable, 794, "vectors skipped: the kinds for formula evaluators");
     assert!(failures.is_empty(), "{} of {applicable} vectors fail:\n{}", failures.len(), failures.join("\n"));
 }
