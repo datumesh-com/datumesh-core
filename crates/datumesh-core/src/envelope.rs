@@ -224,20 +224,30 @@ pub enum ResolutionKind {
     Lookup,
     /// `method`: a method call resolved to the method's function.
     Method,
+    /// `chain` (5.8, 16.7, the classes round): a link of a chained request, `N(k).m(a).n(b)`: the method
+    /// after the first, called on the key the previous one returned. The resolution carries `asof`, the
+    /// instant the cell of the link was read as of, as a lookup does.
+    Chain,
 }
 
 impl ResolutionKind {
-    /// Every kind, in the order of 5.5: `alias`, `default`, `lookup`, `method`.
-    pub const ALL: &'static [ResolutionKind] =
-        &[ResolutionKind::Alias, ResolutionKind::Default, ResolutionKind::Lookup, ResolutionKind::Method];
+    /// Every kind, in the order of 5.5: `alias`, `default`, `lookup`, `method`, then `chain`.
+    pub const ALL: &'static [ResolutionKind] = &[
+        ResolutionKind::Alias,
+        ResolutionKind::Default,
+        ResolutionKind::Lookup,
+        ResolutionKind::Method,
+        ResolutionKind::Chain,
+    ];
 
-    /// The kind as written: `alias`, `default`, `lookup` or `method`.
+    /// The kind as written: `alias`, `default`, `lookup`, `method` or `chain`.
     pub const fn as_str(self) -> &'static str {
         match self {
             ResolutionKind::Alias => "alias",
             ResolutionKind::Default => "default",
             ResolutionKind::Lookup => "lookup",
             ResolutionKind::Method => "method",
+            ResolutionKind::Chain => "chain",
         }
     }
 
@@ -248,7 +258,7 @@ impl ResolutionKind {
 }
 
 /// One entry of [`Resolved::resolutions`]: an object with exactly `from`, `kind` and `to`, all
-/// strings, and `asof` (an instant) exactly when the kind is `lookup`.
+/// strings, and `asof` (an instant) exactly when the kind is `lookup` or `chain`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub struct Resolution {
@@ -258,16 +268,17 @@ pub struct Resolution {
     pub kind: ResolutionKind,
     /// What it resolved to.
     pub to: String,
-    /// The instant a `lookup` cell was read as of; `Some` exactly for [`ResolutionKind::Lookup`].
+    /// The instant a `lookup` or `chain` cell was read as of; `Some` exactly for [`ResolutionKind::Lookup`]
+    /// and [`ResolutionKind::Chain`].
     pub asof: Option<String>,
 }
 
 impl Resolution {
-    /// A resolution of any kind but `lookup`; `E_ENVELOPE` for `lookup` (use
-    /// [`Resolution::lookup`], which needs the `asof`).
+    /// A resolution of any kind but `lookup` and `chain`; `E_ENVELOPE` for those (use
+    /// [`Resolution::lookup`] or [`Resolution::chain`], which need the `asof`).
     pub fn new(from: &str, kind: ResolutionKind, to: &str) -> Result<Resolution> {
-        if kind == ResolutionKind::Lookup {
-            return env_err("$.resolutions", "a lookup resolution carries its asof: Resolution::lookup");
+        if matches!(kind, ResolutionKind::Lookup | ResolutionKind::Chain) {
+            return env_err("$.resolutions", "a lookup or chain resolution carries its asof");
         }
         Ok(Resolution { from: from.into(), kind, to: to.into(), asof: None })
     }
@@ -277,6 +288,13 @@ impl Resolution {
     pub fn lookup(label: &str, key: &str, asof: &str) -> Result<Resolution> {
         lexical::check_instant(asof, "$.resolutions.asof").map_err(|e| e.recode(ErrorCode::Envelope))?;
         Ok(Resolution { from: label.into(), kind: ResolutionKind::Lookup, to: key.into(), asof: Some(asof.into()) })
+    }
+
+    /// A `chain` resolution (5.8, 16.7): the method as written, the key encoding the link read, and the
+    /// instant the link's cell was read as of (`E_ENVELOPE` when `asof` is not an instant).
+    pub fn chain(from: &str, to: &str, asof: &str) -> Result<Resolution> {
+        lexical::check_instant(asof, "$.resolutions.asof").map_err(|e| e.recode(ErrorCode::Envelope))?;
+        Ok(Resolution { from: from.into(), kind: ResolutionKind::Chain, to: to.into(), asof: Some(asof.into()) })
     }
 }
 

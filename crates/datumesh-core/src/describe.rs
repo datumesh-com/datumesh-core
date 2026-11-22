@@ -10,7 +10,7 @@ use crate::error::{err, Error, ErrorCode, Result};
 use crate::json::{self, Value};
 use crate::lexical;
 use crate::model::{Scalar, Type};
-use crate::object::{parse_object_key, short_id, KeyValue, ObjectKey};
+use crate::object::{format_object_key, parse_object_key, short_id, KeyValue, ObjectKey};
 use crate::schema;
 
 /// Which kind of describe answer was checked.
@@ -24,6 +24,9 @@ pub enum DescribeKind {
     /// `"kind": "function"` (since `spec-0.6.0`): a function name, with its `fn_hash`, `args`
     /// and `returns`.
     Function,
+    /// `"kind": "catalog"` (the classes round, C7): the catalogue root of a mesh, at
+    /// `describe/<host>/catalog`. It names no class and no function.
+    Catalog,
 }
 
 /// The `tests` member of a method entry or a function answer (16.8, `spec-0.6.0`): the mesh's
@@ -68,6 +71,19 @@ impl DescribeSource {
         lexical::check_dns_name(&self.relayed_by, "$.source.relayed_by").map_err(|e| e.recode(ErrorCode::Describe))?;
         takeover_check(&self.takeover, "$.source.takeover")
     }
+}
+
+/// One entry of `extensions` in an object answer (16.8, K9, the classes round): a function that extends the
+/// object's class (the extension-method rule of 16.3), by its name, its `fn_hash` and its publisher.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub struct DescribeExtension {
+    /// The function's full name (2.3).
+    pub function: String,
+    /// The function's hash: 64 lowercase hex digits.
+    pub fn_hash: String,
+    /// The publisher: the host of `function`, exactly (D108).
+    pub publisher: String,
 }
 
 /// A takeover URL (16.8, 8.1): `https://` by the licence URL rule, else `E_DESCRIBE`.
@@ -124,6 +140,217 @@ fn check_publisher(publisher: &str, name: &str) -> Result<()> {
     Ok(())
 }
 
+/// The facet keys of 9.6 (the classes round), the only ones a `facets` member holds.
+const FACET_KEYS: [&str; 5] = ["domain", "frequency", "measure", "region", "thing"];
+
+/// The `facets` member (C2, 9.6, the classes round): an object of at least one of the five keys, each a list of 1 to
+/// 8 names (2.2) of at most 32 bytes, ascending and unique. `E_DESCRIBE` otherwise.
+fn facets_of(v: &Value, p: &str) -> Result<BTreeMap<String, Vec<String>>> {
+    let Value::Object(m) = v else {
+        return err(ErrorCode::Describe, p, "facets is an object of facet lists");
+    };
+    if m.is_empty() {
+        return err(ErrorCode::Describe, p, "facets, when present, holds at least one key");
+    }
+    let mut out = BTreeMap::new();
+    for (key, list) in m {
+        let kp = format!("{p}.{key}");
+        if !FACET_KEYS.contains(&key.as_str()) {
+            return err(ErrorCode::Describe, &kp, "a facet key is domain, frequency, measure, region or thing");
+        }
+        let Value::Array(items) = list else {
+            return err(ErrorCode::Describe, &kp, "a facet is a list of values");
+        };
+        if items.is_empty() || items.len() > 8 {
+            return err(ErrorCode::Describe, &kp, "a facet holds 1 to 8 values");
+        }
+        let mut values = Vec::with_capacity(items.len());
+        for item in items {
+            let Value::String(x) = item else {
+                return err(ErrorCode::Describe, &kp, "a value is a string");
+            };
+            if !lexical::is_name_grammar(x) || x.len() > 32 {
+                return err(ErrorCode::Describe, &kp, "a value is a name (2.2) of at most 32 bytes");
+            }
+            values.push(x.clone());
+        }
+        if values.windows(2).any(|w| w[0] >= w[1]) {
+            return err(ErrorCode::Describe, &kp, "a facet's values are ascending and unique");
+        }
+        out.insert(key.clone(), values);
+    }
+    Ok(out)
+}
+
+/// Writes facets as the JSON object of the `facets` member (keys ascending, values as given).
+fn facets_value(f: &BTreeMap<String, Vec<String>>) -> Value {
+    Value::Object(
+        f.iter()
+            .map(|(k, vs)| (k.clone(), Value::Array(vs.iter().map(|x| Value::String(x.clone())).collect())))
+            .collect(),
+    )
+}
+
+/// The optional `facets` member of a function answer or a class answer (C2).
+fn optional_facets(m: &[(String, Value)], p: &str) -> Result<Option<BTreeMap<String, Vec<String>>>> {
+    match schema::opt(m, "facets") {
+        Some(f) => facets_of(f, &format!("{p}.facets")).map(Some),
+        None => Ok(None),
+    }
+}
+
+/// `E_DESCRIBE` for a non-negative integer member that is not one (C7).
+fn count_of(v: &Value, p: &str) -> Result<u64> {
+    integer_member(v, p).map_err(|e| e.recode(ErrorCode::Describe))
+}
+
+/// The optional `extensions` member of an object answer (K9, 16.8): a non-empty array, ascending by `fn` and
+/// unique, of entries with exactly `fn`, `fn_hash` and `publisher`; the publisher is the host of `fn`.
+fn extensions_of(v: &Value, p: &str) -> Result<Vec<DescribeExtension>> {
+    let Value::Array(items) = v else {
+        return err(ErrorCode::Describe, p, "extensions is an array");
+    };
+    if items.is_empty() {
+        return err(ErrorCode::Describe, p, "extensions is omitted when there is none");
+    }
+    let mut out: Vec<DescribeExtension> = Vec::with_capacity(items.len());
+    for (i, item) in items.iter().enumerate() {
+        let ip = format!("{p}[{i}]");
+        let e = schema::object_or(item, &ip, ErrorCode::Describe, "an extension")?;
+        schema::exact(e, &["fn", "fn_hash", "publisher"], &[], &ip, ErrorCode::Describe)?;
+        let function = schema::string_or(e, "fn", &ip, ErrorCode::Describe)?;
+        lexical::check_function_name(function, &format!("{ip}.fn")).map_err(|e| e.recode(ErrorCode::Describe))?;
+        let fn_hash = schema::string_or(e, "fn_hash", &ip, ErrorCode::Describe)?;
+        lexical::check_hex(fn_hash, 64, &format!("{ip}.fn_hash")).map_err(|e| e.recode(ErrorCode::Describe))?;
+        let publisher = schema::string_or(e, "publisher", &ip, ErrorCode::Describe)?;
+        check_publisher(publisher, function)?;
+        if out.last().is_some_and(|last| last.function.as_str() >= function) {
+            return err(ErrorCode::Describe, p, "extensions is ascending by fn and unique");
+        }
+        out.push(DescribeExtension { function: function.into(), fn_hash: fn_hash.into(), publisher: publisher.into() });
+    }
+    Ok(out)
+}
+
+/// A catalogue root (C7, 16.8, the classes round): `kind` `catalog`, `host`, `domains` and `rule`, nothing else. Each
+/// domain is a name with a label, its counts and up to five top subjects; the domains are by subjects,
+/// descending, then by name ascending, each once.
+fn check_catalog(m: &[(String, Value)]) -> Result<Described> {
+    schema::exact(m, &["kind", "host", "domains", "rule"], &[], "$", ErrorCode::Describe)?;
+    let host = schema::string_or(m, "host", "$", ErrorCode::Describe)?;
+    lexical::check_dns_name(host, "$.host").map_err(|e| e.recode(ErrorCode::Describe))?;
+    let rule = schema::string_or(m, "rule", "$", ErrorCode::Describe)?;
+    if rule != format!("https://{host}/catalog/rule") {
+        return err(ErrorCode::Describe, "$.rule", "rule is the url of /catalog/rule on this host (https)");
+    }
+    let Value::Array(domains) = schema::get(m, "domains") else {
+        return err(ErrorCode::Describe, "$.domains", "domains is an array");
+    };
+    let mut previous: Option<(u64, &str)> = None;
+    for (i, d) in domains.iter().enumerate() {
+        let p = format!("$.domains[{i}]");
+        let dm = schema::object_or(d, &p, ErrorCode::Describe, "a domain")?;
+        schema::exact(dm, &["domain", "label", "names", "subjects", "top"], &[], &p, ErrorCode::Describe)?;
+        let domain = schema::string_or(dm, "domain", &p, ErrorCode::Describe)?;
+        lexical::check_name(domain, &format!("{p}.domain")).map_err(|e| e.recode(ErrorCode::Describe))?;
+        let label = schema::string_or(dm, "label", &p, ErrorCode::Describe)?;
+        if label.is_empty() || lexical::check_string(label, &p).is_err() {
+            return err(ErrorCode::Describe, &p, "a label is a string of 3.5");
+        }
+        count_of(schema::get(dm, "names"), &format!("{p}.names"))?;
+        let subjects = count_of(schema::get(dm, "subjects"), &format!("{p}.subjects"))?;
+        // Ascending by the order of the list: subjects descending, then name ascending, each domain once.
+        if let Some((n, name)) = previous {
+            if subjects > n || (subjects == n && name >= domain) {
+                return err(ErrorCode::Describe, &p, "domains are by subjects, descending, then by name");
+            }
+        }
+        previous = Some((subjects, domain));
+        let Value::Array(top) = schema::get(dm, "top") else {
+            return err(ErrorCode::Describe, &p, "top is an array of subjects");
+        };
+        if top.is_empty() || top.len() > 5 {
+            return err(ErrorCode::Describe, &p, "top holds 1 to 5 subjects");
+        }
+        for (j, t) in top.iter().enumerate() {
+            let tp = format!("{p}.top[{j}]");
+            let tm = schema::object_or(t, &tp, ErrorCode::Describe, "a top subject")?;
+            schema::exact(tm, &["subject", "label", "source"], &[], &tp, ErrorCode::Describe)?;
+            let subject = schema::string_or(tm, "subject", &tp, ErrorCode::Describe)?;
+            parse_object_key(subject).map_err(|e| e.recode(ErrorCode::Describe))?;
+            let source = schema::string_or(tm, "source", &tp, ErrorCode::Describe)?;
+            lexical::check_function_name(source, &format!("{tp}.source")).map_err(|e| e.recode(ErrorCode::Describe))?;
+            let label = schema::string_or(tm, "label", &tp, ErrorCode::Describe)?;
+            if label.is_empty() || lexical::check_string(label, &tp).is_err() {
+                return err(ErrorCode::Describe, &tp, "a label is a string of 3.5");
+            }
+        }
+    }
+    Ok(Described {
+        kind: DescribeKind::Catalog,
+        class: String::new(),
+        class_hash: String::new(),
+        object_id: None,
+        function: None,
+        fn_hash: None,
+        tests: None,
+        source: None,
+        publisher: None,
+        facets: None,
+        extensions: Vec::new(),
+    })
+}
+
+/// A find result (C2, the classes round): a JSON object of the mesh's, of which `fn` (a function name, optional),
+/// `publisher` (the host of `fn`, with `fn`), `source` (a DNS name) and `facets` are checked. The rest is the
+/// mesh's and is not read. Text that is not strict JSON is 6.1's code, not `E_DESCRIBE`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct FindResult {
+    /// The publisher of `fn`, when the result gives one.
+    pub publisher: Option<String>,
+    /// The source's DNS name, when the result gives one.
+    pub source: Option<String>,
+    /// The facets, when the result gives them (C2).
+    pub facets: Option<BTreeMap<String, Vec<String>>>,
+}
+
+/// Checks a find result (C2, the classes round) given as JSON text; see [`FindResult`].
+pub fn check_find_result(result: &[u8]) -> Result<FindResult> {
+    let v = json::parse(result)?;
+    json::check_value_depth(&v)?;
+    let m = schema::object_or(&v, "$", ErrorCode::Describe, "a find result")?;
+    let name = match schema::opt(m, "fn") {
+        Some(Value::String(n)) => {
+            lexical::check_function_name(n, "$.fn").map_err(|e| e.recode(ErrorCode::Describe))?;
+            Some(n.as_str())
+        }
+        Some(_) => return err(ErrorCode::Describe, "$.fn", "fn is a string"),
+        None => None,
+    };
+    let publisher = match schema::opt(m, "publisher") {
+        Some(Value::String(p)) => {
+            let Some(n) = name else {
+                return err(ErrorCode::Describe, "$.publisher", "publisher is given with fn");
+            };
+            check_publisher(p, n)?;
+            Some(p.clone())
+        }
+        Some(_) => return err(ErrorCode::Describe, "$.publisher", "publisher is a string"),
+        None => None,
+    };
+    let source = match schema::opt(m, "source") {
+        Some(Value::String(s)) => {
+            lexical::check_dns_name(s, "$.source").map_err(|e| e.recode(ErrorCode::Describe))?;
+            Some(s.clone())
+        }
+        Some(_) => return err(ErrorCode::Describe, "$.source", "source is a DNS name"),
+        None => None,
+    };
+    let facets = optional_facets(m, "$")?;
+    Ok(FindResult { publisher, source, facets })
+}
+
 /// A describe answer that passed [`check_describe`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -148,6 +375,13 @@ pub struct Described {
     /// The publisher (`spec-0.6.1`, 16.8): the host of a class's or a function's namespace, when the
     /// answer gives one. `None` for an object answer and for an answer without `publisher`.
     pub publisher: Option<String>,
+    /// The facets (the classes round, C2, 9.6): the facet lists of a function answer, a class answer or a
+    /// find result, by facet key (`domain`, `frequency`, `measure`, `region`, `thing`), each ascending
+    /// and unique. `None` when the answer has none, and for an object answer and a catalogue root.
+    pub facets: Option<BTreeMap<String, Vec<String>>>,
+    /// The functions that extend the object's class (the classes round, K9, 16.8): ascending by `function`,
+    /// empty when the answer has no `extensions`, and for every other kind of answer.
+    pub extensions: Vec<DescribeExtension>,
 }
 
 /// Checks a describe answer (16.8) given as JSON text against the classes the caller holds
@@ -189,7 +423,10 @@ pub fn check_describe_with(
         "class" => check_class(m, held, functions),
         "object" => check_object(m, held),
         "function" => check_function(m, functions),
-        other => err(ErrorCode::Describe, "$.kind", format!("kind is class or object, not {other:?}")),
+        "catalog" => check_catalog(m),
+        other => {
+            err(ErrorCode::Describe, "$.kind", format!("kind is class, object, function or catalog, not {other:?}"))
+        }
     }
 }
 
@@ -207,10 +444,11 @@ fn check_class(
     schema::exact(
         m,
         &["kind", "class", "class_hash", "descriptor", "methods"],
-        &["publisher"],
+        &["publisher", "facets"],
         "$",
         ErrorCode::Describe,
     )?;
+    let facets = optional_facets(m, "$")?;
     let class = schema::string_or(m, "class", "$", ErrorCode::Describe)?;
     lexical::check_function_name(class, "$.class").map_err(|e| e.recode(ErrorCode::Describe))?;
     let publisher = match schema::opt(m, "publisher") {
@@ -280,6 +518,8 @@ fn check_class(
             tests: None,
             source: None,
             publisher,
+            facets,
+            extensions: Vec::new(),
         });
     };
     // Step 5: the descriptor is the held one (equal hashes: equal canonical bytes).
@@ -331,6 +571,8 @@ fn check_class(
         tests: None,
         source: None,
         publisher,
+        facets,
+        extensions: Vec::new(),
     })
 }
 
@@ -339,7 +581,7 @@ fn check_object(m: &[(String, Value)], held: &BTreeMap<String, ClassDescriptor>)
     schema::exact(
         m,
         &["kind", "object", "object_id", "short_id", "call", "methods"],
-        &["same_as"],
+        &["same_as", "resolved", "extensions"],
         "$",
         ErrorCode::Describe,
     )?;
@@ -387,6 +629,13 @@ fn check_object(m: &[(String, Value)], held: &BTreeMap<String, ClassDescriptor>)
     if schema::string_or(m, "call", "$", ErrorCode::Describe)? != key.call_form() {
         return err(ErrorCode::Describe, "$.call", "call is the object's canonical call form");
     }
+    if let Some(r) = schema::opt(m, "resolved") {
+        check_object_resolved(r, &key)?;
+    }
+    let extensions = match schema::opt(m, "extensions") {
+        Some(e) => extensions_of(e, "$.extensions")?,
+        None => Vec::new(),
+    };
     let methods = schema::get(m, "methods");
     let Value::Array(names) = methods else {
         return err(ErrorCode::Describe, "$.methods", "methods is an array of method names");
@@ -433,6 +682,8 @@ fn check_object(m: &[(String, Value)], held: &BTreeMap<String, ClassDescriptor>)
             tests: None,
             source: None,
             publisher: None,
+            facets: None,
+            extensions: extensions.clone(),
         });
     };
     // Step 5: the keys are the class's, of their types, and the methods are the class's.
@@ -478,7 +729,39 @@ fn check_object(m: &[(String, Value)], held: &BTreeMap<String, ClassDescriptor>)
         tests: None,
         source: None,
         publisher: None,
+        facets: None,
+        extensions,
     })
+}
+
+/// The `resolved` member of an object answer (K8, 16.7, the classes round): the object was named by a label. It is
+/// exactly `call` (the object's call form) and `resolutions`, which holds one `lookup` resolution (`from`, `kind`,
+/// `to` and `asof`): `to` is the key encoding of the object, and `asof` an instant.
+fn check_object_resolved(v: &Value, key: &ObjectKey) -> Result<()> {
+    let m = schema::object_or(v, "$.resolved", ErrorCode::Describe, "resolved")?;
+    schema::exact(m, &["call", "resolutions"], &[], "$.resolved", ErrorCode::Describe)?;
+    if schema::string_or(m, "call", "$.resolved", ErrorCode::Describe)? != key.call_form() {
+        return err(ErrorCode::Describe, "$.resolved.call", "call is the object's own call form");
+    }
+    let Value::Array(items) = schema::get(m, "resolutions") else {
+        return err(ErrorCode::Describe, "$.resolved.resolutions", "resolutions is an array");
+    };
+    let [item] = items.as_slice() else {
+        return err(ErrorCode::Describe, "$.resolved.resolutions", "resolved holds the one lookup resolution");
+    };
+    let rp = "$.resolved.resolutions[0]";
+    let r = schema::object_or(item, rp, ErrorCode::Describe, "a resolution")?;
+    schema::exact(r, &["from", "kind", "to", "asof"], &[], rp, ErrorCode::Describe)?;
+    schema::string_or(r, "from", rp, ErrorCode::Describe)?;
+    if schema::string_or(r, "kind", rp, ErrorCode::Describe)? != "lookup" {
+        return err(ErrorCode::Describe, rp, "an object answer's resolution is a lookup");
+    }
+    if schema::string_or(r, "to", rp, ErrorCode::Describe)? != format_object_key(key) {
+        return err(ErrorCode::Describe, rp, "to is the key encoding of the object described");
+    }
+    let asof = schema::string_or(r, "asof", rp, ErrorCode::Describe)?;
+    lexical::check_instant(asof, rp).map_err(|e| e.recode(ErrorCode::Describe))?;
+    Ok(())
 }
 
 /// A function answer (16.8, `spec-0.6.0`): the shape, then step 6 against the held function
@@ -487,10 +770,11 @@ fn check_function(m: &[(String, Value)], functions: &[FunctionDescriptor]) -> Re
     schema::exact(
         m,
         &["kind", "fn", "fn_hash", "args", "returns"],
-        &["description", "tests", "source", "publisher"],
+        &["description", "tests", "source", "publisher", "facets"],
         "$",
         ErrorCode::Describe,
     )?;
+    let facets = optional_facets(m, "$")?;
     let name = schema::string_or(m, "fn", "$", ErrorCode::Describe)?;
     lexical::check_function_name(name, "$.fn").map_err(|e| e.recode(ErrorCode::Describe))?;
     let publisher = match schema::opt(m, "publisher") {
@@ -544,6 +828,8 @@ fn check_function(m: &[(String, Value)], functions: &[FunctionDescriptor]) -> Re
         tests,
         source,
         publisher,
+        facets,
+        extensions: Vec::new(),
     })
 }
 
@@ -561,6 +847,7 @@ pub struct FunctionAnswer {
     tests: Option<DescribeTests>,
     source: Option<DescribeSource>,
     publisher: Option<String>,
+    facets: Option<BTreeMap<String, Vec<String>>>,
 }
 
 impl FunctionAnswer {
@@ -577,6 +864,7 @@ impl FunctionAnswer {
             tests: None,
             source: None,
             publisher: None,
+            facets: None,
         })
     }
 
@@ -611,6 +899,13 @@ impl FunctionAnswer {
         Ok(FunctionAnswer { publisher: Some(publisher.into()), ..self })
     }
 
+    /// With `facets` (C2, 9.6, the classes round): one to five keys, each a list of 1 to 8 names of at most 32 bytes,
+    /// ascending and unique (`E_DESCRIBE` otherwise).
+    pub fn with_facets(self, facets: BTreeMap<String, Vec<String>>) -> Result<FunctionAnswer> {
+        let checked = facets_of(&facets_value(&facets), "$.facets")?;
+        Ok(FunctionAnswer { facets: Some(checked), ..self })
+    }
+
     /// The answer as a JSON value.
     pub fn to_value(&self) -> Value {
         let s = |x: &str| Value::String(x.into());
@@ -637,6 +932,9 @@ impl FunctionAnswer {
         }
         if let Some(p) = &self.publisher {
             m.push(("publisher".into(), s(p)));
+        }
+        if let Some(f) = &self.facets {
+            m.push(("facets".into(), facets_value(f)));
         }
         if let Some(src) = &self.source {
             m.push((

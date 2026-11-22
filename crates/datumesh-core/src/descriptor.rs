@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::error::{err, index, member, ErrorCode, Result};
+use crate::error::{err, index, member, Error, ErrorCode, Result};
 use crate::json::{self, jcs_sorted, Value};
 use crate::lexical::{self, limits};
 use crate::model::{self, Arg, Cell, Scalar, Type};
@@ -248,9 +248,14 @@ pub struct ArgExtras {
     /// `classes`: a `string` argument holding an object key of one of these classes (full class
     /// names, ascending and unique, at least one; 16.6).
     pub classes: Option<Vec<String>>,
-    /// `default`: `true` when the declaration says `"default": "asof"` (the only value), on a
-    /// valid-time `date` or `instant` argument (16.7).
+    /// `default`: `true` when the declaration says `"default": "asof"`, on a valid-time `date` or
+    /// `instant` argument (16.7).
     pub default_asof: bool,
+    /// `default` as a literal (K13, the classes round): the lexical value of the argument's
+    /// type that the declaration gives (`"1"` for a number, `"main"` for a string, `"true"` for a
+    /// boolean), as written. `None` when there is no literal default. Never `"asof"`, which is
+    /// [`ArgExtras::default_asof`]. Hashed, as the rest of the descriptor (7).
+    pub default_literal: Option<String>,
     /// `key_normalisation` of a `string` argument without `classes`: never
     /// [`KeyNormalisation::NoRule`]. An absent member means `none`, so `"none"` written out is
     /// `E_SCHEMA`.
@@ -354,6 +359,9 @@ fn descriptor_value(
                         }
                         if x.default_asof {
                             dm.push(("default".into(), Value::String("asof".into())));
+                        }
+                        if let Some(lit) = &x.default_literal {
+                            dm.push(("default".into(), Value::String(lit.clone())));
                         }
                         if let Some(r) = x.key_normalisation {
                             dm.push(("key_normalisation".into(), Value::String(r.as_str().into())));
@@ -467,8 +475,24 @@ pub(crate) fn descriptor_structure(v: &Value, extended: bool) -> Result<()> {
             names_shape(c, &member(&p, "classes"))?;
         }
         if let Some(d) = schema::opt(dm, "default") {
-            if d.as_str() != Some("asof") {
-                return err(ErrorCode::Schema, &member(&p, "default"), "the only default is \"asof\"");
+            match d.as_str() {
+                None => {
+                    return err(
+                        ErrorCode::Schema,
+                        &member(&p, "default"),
+                        "a default is a string: asof, or a lexical value",
+                    )
+                }
+                // K13: a literal default is a lexical value of the argument's type, E_SCHEMA over the whole
+                // descriptor first (7). An unknown type is found by the canonical form, as before.
+                Some(text) if text != "asof" => {
+                    if let Some(t) = schema::opt(dm, "type").and_then(Value::as_str).and_then(Type::from_name) {
+                        Scalar::from_lexical(t, text).map_err(|_| {
+                            Error::new(ErrorCode::Schema, member(&p, "default"), "a default is a value of the type")
+                        })?;
+                    }
+                }
+                Some(_) => {}
             }
         }
         if let Some(k) = schema::opt(dm, "key_normalisation") {
@@ -705,15 +729,28 @@ pub(crate) fn descriptor_canonical(v: &Value) -> Result<FunctionDescriptor> {
             }
             extras.classes = Some(class_names(c, &member(&p, "classes"))?);
         }
-        if schema::opt(dm, "default").is_some() {
-            if !valid || !matches!(ty, Type::Date | Type::Instant) {
-                return err(
-                    ErrorCode::CanonType,
-                    &member(&p, "default"),
-                    "default asof is on a valid-time date or instant",
-                );
+        if let Some(d) = schema::opt(dm, "default") {
+            let text = d.as_str().unwrap_or("");
+            if text == "asof" {
+                if !valid || !matches!(ty, Type::Date | Type::Instant) {
+                    return err(
+                        ErrorCode::CanonType,
+                        &member(&p, "default"),
+                        "default asof is on a valid-time date or instant",
+                    );
+                }
+                extras.default_asof = true;
+            } else {
+                // K13: a literal is a lexical value of the argument's type (3.1 to 3.4), else E_SCHEMA.
+                Scalar::from_lexical(ty, text).map_err(|e| {
+                    Error::new(
+                        ErrorCode::Schema,
+                        member(&p, "default"),
+                        format!("not a value of the type: {}", e.detail()),
+                    )
+                })?;
+                extras.default_literal = Some(text.into());
             }
-            extras.default_asof = true;
         }
         if let Some(k) = schema::opt(dm, "key_normalisation") {
             if ty != Type::String || extras.classes.is_some() {

@@ -298,6 +298,7 @@ pub fn datumesh_core::CycleFix::hash<__H: core::hash::Hasher>(&self, &mut __H)
 impl core::marker::Copy for datumesh_core::CycleFix
 impl core::marker::StructuralPartialEq for datumesh_core::CycleFix
 #[non_exhaustive] pub enum datumesh_core::DescribeKind
+pub datumesh_core::DescribeKind::Catalog
 pub datumesh_core::DescribeKind::Class
 pub datumesh_core::DescribeKind::Function
 pub datumesh_core::DescribeKind::Object
@@ -495,6 +496,7 @@ impl core::marker::StructuralPartialEq for datumesh_core::ForeignDetail
 pub datumesh_core::KeyNormalisation::ArabicSkeleton
 pub datumesh_core::KeyNormalisation::GreekUnaccented
 pub datumesh_core::KeyNormalisation::HebrewConsonantal
+pub datumesh_core::KeyNormalisation::LabelFold
 pub datumesh_core::KeyNormalisation::NfcStrict
 pub datumesh_core::KeyNormalisation::NoRule
 pub datumesh_core::KeyNormalisation::UpperAscii
@@ -619,6 +621,7 @@ pub fn datumesh_core::RateSide::hash<__H: core::hash::Hasher>(&self, &mut __H)
 impl core::marker::StructuralPartialEq for datumesh_core::RateSide
 #[non_exhaustive] pub enum datumesh_core::ResolutionKind
 pub datumesh_core::ResolutionKind::Alias
+pub datumesh_core::ResolutionKind::Chain
 pub datumesh_core::ResolutionKind::Default
 pub datumesh_core::ResolutionKind::Lookup
 pub datumesh_core::ResolutionKind::Method
@@ -837,6 +840,7 @@ impl core::marker::StructuralPartialEq for datumesh_core::ArgDecl
 #[non_exhaustive] pub struct datumesh_core::ArgExtras
 pub datumesh_core::ArgExtras::classes: core::option::Option<alloc::vec::Vec<alloc::string::String>>
 pub datumesh_core::ArgExtras::default_asof: bool
+pub datumesh_core::ArgExtras::default_literal: core::option::Option<alloc::string::String>
 pub datumesh_core::ArgExtras::key_normalisation: core::option::Option<datumesh_core::KeyNormalisation>
 impl core::clone::Clone for datumesh_core::ArgExtras
 pub fn datumesh_core::ArgExtras::clone(&self) -> Self
@@ -1004,6 +1008,20 @@ pub fn datumesh_core::Declarations::fmt(&self, &mut core::fmt::Formatter<'_>) ->
 impl core::hash::Hash for datumesh_core::Declarations
 pub fn datumesh_core::Declarations::hash<__H: core::hash::Hasher>(&self, &mut __H)
 impl core::marker::StructuralPartialEq for datumesh_core::Declarations
+#[non_exhaustive] pub struct datumesh_core::DescribeExtension
+pub datumesh_core::DescribeExtension::fn_hash: alloc::string::String
+pub datumesh_core::DescribeExtension::function: alloc::string::String
+pub datumesh_core::DescribeExtension::publisher: alloc::string::String
+impl core::clone::Clone for datumesh_core::DescribeExtension
+pub fn datumesh_core::DescribeExtension::clone(&self) -> Self
+impl core::cmp::Eq for datumesh_core::DescribeExtension
+impl core::cmp::PartialEq for datumesh_core::DescribeExtension
+pub fn datumesh_core::DescribeExtension::eq(&self, &Self) -> bool
+impl core::fmt::Debug for datumesh_core::DescribeExtension
+pub fn datumesh_core::DescribeExtension::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for datumesh_core::DescribeExtension
+pub fn datumesh_core::DescribeExtension::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::StructuralPartialEq for datumesh_core::DescribeExtension
 pub struct datumesh_core::DescribeSource
 pub datumesh_core::DescribeSource::name: alloc::string::String
 pub datumesh_core::DescribeSource::relayed_by: alloc::string::String
@@ -1037,6 +1055,8 @@ impl core::marker::StructuralPartialEq for datumesh_core::DescribeTests
 #[non_exhaustive] pub struct datumesh_core::Described
 pub datumesh_core::Described::class: alloc::string::String
 pub datumesh_core::Described::class_hash: alloc::string::String
+pub datumesh_core::Described::extensions: alloc::vec::Vec<datumesh_core::DescribeExtension>
+pub datumesh_core::Described::facets: core::option::Option<alloc::collections::btree::map::BTreeMap<alloc::string::String, alloc::vec::Vec<alloc::string::String>>>
 pub datumesh_core::Described::fn_hash: core::option::Option<alloc::string::String>
 pub datumesh_core::Described::function: core::option::Option<alloc::string::String>
 pub datumesh_core::Described::kind: datumesh_core::DescribeKind
@@ -1157,12 +1177,25 @@ pub fn datumesh_core::Evaluation::fmt(&self, &mut core::fmt::Formatter<'_>) -> c
 impl core::hash::Hash for datumesh_core::Evaluation
 pub fn datumesh_core::Evaluation::hash<__H: core::hash::Hasher>(&self, &mut __H)
 impl core::marker::StructuralPartialEq for datumesh_core::Evaluation
+#[non_exhaustive] pub struct datumesh_core::FindResult
+pub datumesh_core::FindResult::facets: core::option::Option<alloc::collections::btree::map::BTreeMap<alloc::string::String, alloc::vec::Vec<alloc::string::String>>>
+pub datumesh_core::FindResult::publisher: core::option::Option<alloc::string::String>
+pub datumesh_core::FindResult::source: core::option::Option<alloc::string::String>
+impl core::clone::Clone for datumesh_core::FindResult
+pub fn datumesh_core::FindResult::clone(&self) -> Self
+impl core::cmp::Eq for datumesh_core::FindResult
+impl core::cmp::PartialEq for datumesh_core::FindResult
+pub fn datumesh_core::FindResult::eq(&self, &Self) -> bool
+impl core::fmt::Debug for datumesh_core::FindResult
+pub fn datumesh_core::FindResult::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for datumesh_core::FindResult
 pub struct datumesh_core::FunctionAnswer
 impl datumesh_core::FunctionAnswer
 pub fn datumesh_core::FunctionAnswer::new(&str, &datumesh_core::FunctionDescriptor) -> datumesh_core::Result<datumesh_core::FunctionAnswer>
 pub fn datumesh_core::FunctionAnswer::to_json(&self) -> alloc::vec::Vec<u8>
 pub fn datumesh_core::FunctionAnswer::to_value(&self) -> datumesh_core::json::Value
 pub fn datumesh_core::FunctionAnswer::with_description(self, &str) -> datumesh_core::Result<datumesh_core::FunctionAnswer>
+pub fn datumesh_core::FunctionAnswer::with_facets(self, alloc::collections::btree::map::BTreeMap<alloc::string::String, alloc::vec::Vec<alloc::string::String>>) -> datumesh_core::Result<datumesh_core::FunctionAnswer>
 pub fn datumesh_core::FunctionAnswer::with_publisher(self, &str) -> datumesh_core::Result<datumesh_core::FunctionAnswer>
 pub fn datumesh_core::FunctionAnswer::with_source(self, datumesh_core::DescribeSource) -> datumesh_core::Result<datumesh_core::FunctionAnswer>
 pub fn datumesh_core::FunctionAnswer::with_tests(self, datumesh_core::DescribeTests) -> datumesh_core::Result<datumesh_core::FunctionAnswer>
@@ -1525,6 +1558,7 @@ pub datumesh_core::Resolution::from: alloc::string::String
 pub datumesh_core::Resolution::kind: datumesh_core::ResolutionKind
 pub datumesh_core::Resolution::to: alloc::string::String
 impl datumesh_core::Resolution
+pub fn datumesh_core::Resolution::chain(&str, &str, &str) -> datumesh_core::Result<datumesh_core::Resolution>
 pub fn datumesh_core::Resolution::lookup(&str, &str, &str) -> datumesh_core::Result<datumesh_core::Resolution>
 pub fn datumesh_core::Resolution::new(&str, datumesh_core::ResolutionKind, &str) -> datumesh_core::Result<datumesh_core::Resolution>
 impl core::clone::Clone for datumesh_core::Resolution
@@ -1809,9 +1843,11 @@ pub fn datumesh_core::check_entitlement<I, S>(&datumesh_core::Receipt, I, &datum
 pub fn datumesh_core::check_envelope(u16, &[u8], &datumesh_core::Keys, &datumesh_core::Request) -> datumesh_core::Result<datumesh_core::Envelope>
 pub fn datumesh_core::check_envelope_any(u16, &[u8], &datumesh_core::Keys, &datumesh_core::Request) -> datumesh_core::Result<datumesh_core::AnyEnvelope>
 pub fn datumesh_core::check_envelope_extras(u16, &[u8], &datumesh_core::Keys, &datumesh_core::Request) -> datumesh_core::Result<(datumesh_core::Envelope, datumesh_core::EnvelopeExtras)>
+pub fn datumesh_core::check_find_result(&[u8]) -> datumesh_core::Result<datumesh_core::FindResult>
 pub fn datumesh_core::check_slice_answer(u16, &[u8], &datumesh_core::Keys, &datumesh_core::SliceRequest) -> datumesh_core::Result<datumesh_core::Answer>
 pub fn datumesh_core::define_class(&str, &[u8], &datumesh_core::ClassEnv) -> datumesh_core::Result<datumesh_core::ClassDescriptor>
 pub fn datumesh_core::fetch_keys(&str) -> datumesh_core::Result<datumesh_core::KeyDoc>
+pub fn datumesh_core::fold_label(&str) -> alloc::string::String
 pub fn datumesh_core::format_object_key(&datumesh_core::ObjectKey) -> alloc::string::String
 pub fn datumesh_core::format_reference(&datumesh_core::Reference) -> alloc::string::String
 pub fn datumesh_core::format_uri(&datumesh_core::CellRef) -> alloc::string::String

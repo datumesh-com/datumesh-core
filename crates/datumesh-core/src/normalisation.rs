@@ -26,6 +26,11 @@ pub enum KeyNormalisation {
     HebrewConsonantal,
     /// `greek_unaccented`: no combining mark U+0300-U+036F in the NFD form.
     GreekUnaccented,
+    /// `label_fold` (16.4, the classes round): a value is canonical when it equals its own
+    /// [`fold_label`]: full case folding, NFC, each run of White_Space one U+0020, no leading or trailing
+    /// space, and not empty. A label is the only thing it is for: a key is never folded, and a request's
+    /// label is repaired to its folding by the mesh (16.1).
+    LabelFold,
 }
 
 impl KeyNormalisation {
@@ -37,6 +42,7 @@ impl KeyNormalisation {
         KeyNormalisation::ArabicSkeleton,
         KeyNormalisation::HebrewConsonantal,
         KeyNormalisation::GreekUnaccented,
+        KeyNormalisation::LabelFold,
     ];
 
     /// The rule as written in a descriptor: `none`, `upper_ascii`, `nfc_strict`,
@@ -49,6 +55,7 @@ impl KeyNormalisation {
             KeyNormalisation::ArabicSkeleton => "arabic_skeleton",
             KeyNormalisation::HebrewConsonantal => "hebrew_consonantal",
             KeyNormalisation::GreekUnaccented => "greek_unaccented",
+            KeyNormalisation::LabelFold => "label_fold",
         }
     }
 
@@ -90,6 +97,7 @@ impl KeyNormalisation {
                 (0x0591..=0x05C7).contains(&cp) && !matches!(cp, 0x05BE | 0x05C0 | 0x05C3 | 0x05C6)
             }
             KeyNormalisation::GreekUnaccented => false, // checked on the NFD form below
+            KeyNormalisation::LabelFold => false,       // checked by comparison with its folding below
         };
         if let Some(c) = text.chars().find(|&c| forbidden(c)) {
             return fail(&format!("forbidden character U+{:04X}", c as u32));
@@ -104,8 +112,36 @@ impl KeyNormalisation {
                 return fail("a combining mark in its decomposed form");
             }
         }
+        if self == KeyNormalisation::LabelFold && fold_label(text) != text {
+            return fail("not its own folding (fold_label)");
+        }
         Ok(())
     }
+}
+
+/// The folding of a label (16.4, `label_fold`, the classes round): full Unicode case folding (CaseFolding.txt,
+/// statuses C and F, Unicode 15.1, `case_fold.rs`), then NFC, then each run of White_Space (the list of
+/// `nfc_strict`) becomes one U+0020, and leading and trailing spaces are removed. Total: the caller checks
+/// the result (an empty result is a label that is not one). Pure, with no clock, locale or data outside
+/// the crate, so it is the same on every target, the WASM build included.
+pub fn fold_label(text: &str) -> String {
+    use unicode_normalization::UnicodeNormalization;
+    let mut cased = String::with_capacity(text.len());
+    for c in text.chars() {
+        match crate::case_fold::CASE_FOLDING.binary_search_by_key(&(c as u32), |&(cp, _)| cp) {
+            Ok(i) => cased.push_str(crate::case_fold::CASE_FOLDING[i].1),
+            Err(_) => cased.push(c),
+        }
+    }
+    let nfc: String = cased.nfc().collect();
+    let mut out = String::with_capacity(nfc.len());
+    for word in nfc.split(is_white_space).filter(|w| !w.is_empty()) {
+        if !out.is_empty() {
+            out.push(' ');
+        }
+        out.push_str(word);
+    }
+    out
 }
 
 impl core::fmt::Display for KeyNormalisation {

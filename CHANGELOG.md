@@ -3,6 +3,53 @@
 All notable changes to `datumesh-core`. The crate follows the specification revision named in
 each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
+## 0.3.12 (unreleased)
+
+Specification: the classes round (CONTRACT-classes-round; the vectors of `datumesh-spec-cr` bee3be6, 2057 in all). No
+specification release: the names are the user's to review before production. Additions only: `API-CHANGES-0.3.12.md` has
+the `cargo public-api` diff against 0.3.10, which adds 36 lines and removes and changes none. Every existing name, receipt,
+descriptor, class and vector verifies unchanged and keeps its hash. `cargo-semver-checks` against 0.3.10: no semver update
+required (202 checks pass, 58 skipped). The 112 new vectors of the kinds core runs (`classes_round_vectors.rs`) and the 16 new
+`find-result` vectors (`classes_round_api.rs`) pass. Every earlier vector passes unchanged.
+
+**A mesh that serves one of the following is unverifiable by clients on core < 0.3.12, and they are refused there:
+a descriptor with `"default"` as a literal (`E_SCHEMA`), a lookup argument with `key_normalisation` `label_fold`
+(`E_SCHEMA`), an envelope `resolved` with a `chain` resolution (`E_ENVELOPE`), and a describe answer with `facets`,
+`extensions`, `resolved` on an object, or the kind `catalog` (`E_DESCRIBE`). Every descriptor, receipt and answer without these members verifies as before.**
+
+- **`label_fold` (16.4, K8).** `KeyNormalisation::LabelFold` (`label_fold`, appended to `ALL`) is a rule of the closed list.
+  A value is canonical under it when it equals its own folding, and the empty string is refused: `E_CANON_STRING` first,
+  then `E_KEY_NORMALISATION`. `fold_label(&str) -> String` is the folding: full Unicode case folding, then NFC, each run
+  of White_Space one U+0020, leading and trailing spaces removed. It is total and pure, with no clock or data outside the
+  crate, and it builds for `wasm32-unknown-unknown` with and without `sign`.
+  A class key may not declare `label_fold` (`E_CLASS_MEMBER`): keys stay strict, and only a label is folded (K8).
+  - *Choice.* The case folding is a generated table, `src/case_fold.rs` (1530 entries, the full C and F mappings of
+    CaseFolding.txt), written by `tools/gen_case_folding.py` from Python 3.13's `str.casefold` (Unicode 15.1.0), as
+    `tables.rs` and the `nfc_strict` format characters are generated from their data. NFC and White_Space were already in
+    the crate (`unicode-normalization`, the `nfc_strict` list). No dependency is added, so that the folding is the same
+    Unicode version (15.1) as the crate's other tables, and nothing new has to be vetted for WASM.
+- **`chain` resolutions (5.8, 16.7, K10).** `ResolutionKind::Chain` (`chain`, appended to `ALL`) and `Resolution::chain(from,
+  to, asof)` carry `asof`, an instant, as a lookup does. `Resolution::new` refuses both kinds.
+- **Literal defaults (7, K13).** An argument declaration's `"default"` may be a lexical value of its type, besides `"asof"`.
+  It is part of the descriptor and so of its hash (`ArgExtras::default_literal`, `Option<String>`). A value that is not a
+  lexical value of the type is `E_SCHEMA` at define, found over the whole descriptor first. `"asof"` is as before.
+- **Describe (16.8, K8, K9, C2, C7).**
+  - `DescribeKind::Catalog` (`describe/<host>/catalog`): the host, the domains by subjects (descending, then by name), each
+    with its label, counts and up to five top subjects, and the `rule` url. It names no class and no function.
+  - `Described::facets` and `FunctionAnswer::with_facets`: the five facet keys, one to eight names of at most 32 bytes,
+    ascending and unique, on a function answer and a class answer.
+  - `Described::extensions` (`DescribeExtension`: `function`, `fn_hash`, `publisher`): on an object answer, ascending by
+    function, never empty.
+  - An object answer of a label (`N[label]`) carries `resolved`: exactly its call and one `lookup` resolution, with the key
+    encoding of the object and an instant `asof`.
+- **Find results (C2).** `check_find_result` and `FindResult { publisher, source, facets }` check a search result of the
+  mesh's: `publisher` is the host of `fn` (D108), `source` a DNS name, `facets` as above. The rest is the mesh's and is not
+  read.
+- **Tests.** `tests/classes_round_vectors.rs` and `tests/classes_round_api.rs` (new, from the failing commit 4055bfe) pass.
+  The CLI runs the new vectors and the golden `run-vectors-classes-round.jsonl` (`find-result` among them, with no output).
+- `descriptor.rs`: an argument's `"default"` is a string (or `E_SCHEMA`) in the structure pass, so the older test
+  `the_new_members_are_checked_in_the_order_of_7` (a wrong `default` on a date is `E_SCHEMA`) holds.
+
 ## 0.3.11 (unreleased)
 
 Specification: `spec-0.6.2` (`39d6849`, part of Build 2: the units `shares` and `pure`, rates per `shares`, `last_by` and `first_by` (formula library only), the named `test_case` form and the `public:` licence). Additions only: `API-CHANGES-0.3.11.md` has the `cargo public-api diff` against 0.3.10, and it is empty. Every existing name, receipt, descriptor and vector verifies unchanged and keeps its hash. The 159 new vectors pass: 124 of the kinds a verifier library runs (`function`, `unit`, `licence`, `entitlement`, `receipt`, `envelope`) and the 35 `formula` and `formula-eval` vectors stay skipped. All 1711 earlier vectors pass unchanged.

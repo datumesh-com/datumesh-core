@@ -347,7 +347,11 @@ fn class_canonical(v: &Value) -> Result<ClassDescriptor> {
             };
             let kn = match (ty == Type::String, schema::opt(dm, "key_normalisation")) {
                 (true, None) => return err(ErrorCode::ClassMember, &p, "a string key declares key_normalisation"),
+                // K8: label_fold is a label's rule; keys stay strict, so a key may not declare it.
                 (true, Some(Value::String(r))) => match KeyNormalisation::from_name(r) {
+                    Some(KeyNormalisation::LabelFold) => {
+                        return err(ErrorCode::ClassMember, &p, "label_fold is a label's rule, not a key's")
+                    }
                     Some(rule) => Some(rule),
                     None => return err(ErrorCode::ClassMember, &p, format!("not a rule of 16.4: {r:?}")),
                 },

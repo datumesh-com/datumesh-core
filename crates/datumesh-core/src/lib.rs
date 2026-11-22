@@ -74,6 +74,8 @@ mod schema;
 mod sign;
 mod slice;
 #[rustfmt::skip]
+mod case_fold;
+#[rustfmt::skip]
 mod tables;
 #[cfg(feature = "testkit")]
 pub mod testkit;
@@ -88,7 +90,8 @@ pub use class::{define_class, ClassDescriptor, ClassEnv, ClassExtent, ClassKey, 
 pub use crypto::{key_id, sha256, sha256_hex, verify_ed25519};
 pub use define::check_define;
 pub use describe::{
-    check_describe, check_describe_with, DescribeKind, DescribeSource, DescribeTests, Described, FunctionAnswer,
+    check_describe, check_describe_with, check_find_result, DescribeExtension, DescribeKind, DescribeSource,
+    DescribeTests, Described, FindResult, FunctionAnswer,
 };
 pub use descriptor::{
     resolve_with, resolved_unit, resolved_unit_value, ArgDecl, ArgExtras, Descriptor, Extent, FunctionDescriptor,
@@ -112,7 +115,7 @@ pub use licence::{
     EntitlementError, Inheritance, LicenceReason, WrongPublisher,
 };
 pub use model::{Arg, Args, Cell, CellRef, Reference, Scalar, Type};
-pub use normalisation::KeyNormalisation;
+pub use normalisation::{fold_label, KeyNormalisation};
 pub use object::{format_object_key, parse_object_key, short_id, KeyValue, ObjectKey};
 pub use receipt::{receipt_hash, receipt_payload, Receipt, Source};
 #[cfg(feature = "sign")]

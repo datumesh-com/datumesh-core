@@ -11,7 +11,7 @@ use std::process::ExitCode;
 use datumesh_core::json::{self, Value};
 use datumesh_core::lexical;
 use datumesh_core::{
-    check_answer, check_batch, check_define, check_describe, check_describe_with, check_entitlement,
+    check_answer, check_batch, check_define, check_describe, check_describe_with, check_entitlement, check_find_result,
     check_slice_answer, define_class, format_reference, https_url, inherit_licence, key_id, parse_object_key,
     parse_reference, resolve_mesh, resolved_unit_value, sha256_hex, verify, Answer, Batch, Cell, ClassDescriptor,
     ClassEnv, Declarations, Error, ErrorCode, FunctionDescriptor, KeyNormalisation, Keys, Manifest, MapResolver,
@@ -361,6 +361,11 @@ pub fn run(v: &Value) -> Result<Outputs, Error> {
             } else {
                 check_describe_with(&input_bytes(v)?, &held, &functions)?;
             }
+            Ok(Vec::new())
+        }
+        // The classes round (C2): a find result, a search result of the mesh's: publisher, source and facets are checked.
+        "find-result" => {
+            check_find_result(&input_bytes(v)?)?;
             Ok(Vec::new())
         }
         // spec-0.5.0 (2.5): the define-time check of a function under a name.

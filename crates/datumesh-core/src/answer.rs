@@ -939,7 +939,7 @@ fn outcome_has_resolved(outcome: AnswerOutcome) -> bool {
 
 /// The `resolved` member (5.5, 16.7): exactly `call` (a non-empty string), `resolutions` and
 /// optionally `aliases_tx` (an instant); each resolution exactly `from`, `kind` and `to`, plus
-/// `asof` (an instant) exactly when its kind is `lookup`.
+/// `asof` (an instant) exactly when its kind is `lookup` or `chain`.
 fn resolved_of(v: &Value) -> Result<Resolved> {
     let m = schema::object_or(v, "$.resolved", ErrorCode::Envelope, "resolved")?;
     schema::exact(m, &["call", "resolutions"], &["aliases_tx"], "$.resolved", ErrorCode::Envelope)?;
@@ -952,7 +952,7 @@ fn resolved_of(v: &Value) -> Result<Resolved> {
         let p = format!("$.resolved.resolutions[{i}]");
         let rm = schema::object_or(item, &p, ErrorCode::Envelope, "a resolution")?;
         let (required, optional): (&[&str], &[&str]) = match schema::opt(rm, "kind").and_then(Value::as_str) {
-            Some("lookup") => (&["from", "kind", "to", "asof"], &[]),
+            Some("lookup" | "chain") => (&["from", "kind", "to", "asof"], &[]),
             _ => (&["from", "kind", "to"], &[]),
         };
         schema::exact(rm, required, optional, &p, ErrorCode::Envelope)?;
@@ -966,6 +966,10 @@ fn resolved_of(v: &Value) -> Result<Resolved> {
             ResolutionKind::Lookup => {
                 let asof = schema::string_or(rm, "asof", &p, ErrorCode::Envelope)?;
                 Resolution::lookup(from, to, asof)
+            }
+            ResolutionKind::Chain => {
+                let asof = schema::string_or(rm, "asof", &p, ErrorCode::Envelope)?;
+                Resolution::chain(from, to, asof)
             }
             _ => Resolution::new(from, kind, to),
         };
