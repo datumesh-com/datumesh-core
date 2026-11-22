@@ -13,6 +13,9 @@ fn getters_return_the_members() {
         let id = str_of(&v, "id");
         let text = str_of(&v, "input");
         let j = json::parse(text.as_bytes()).unwrap();
+        if j.get("withdrawn").is_some() {
+            continue; // spec-0.7.0: a withdrawal has no type and value; tests/spec_0_7_0_api.rs covers it
+        }
         let r = Receipt::from_json(text.as_bytes()).unwrap();
         assert_eq!(r.asof(), str_of(&j, "asof"), "{id}");
         assert_eq!(r.tx(), str_of(&j, "tx"), "{id}");

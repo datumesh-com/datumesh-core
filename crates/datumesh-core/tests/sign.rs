@@ -88,6 +88,9 @@ fn every_valid_receipt_vector_with_a_keypair_round_trips_and_verifies() {
     let mut count = 0;
     for v in vectors("receipt").into_iter().filter(|v| v.get("keypair").is_some()) {
         let id = str_of(&v, "id");
+        if str_of(&v, "input").contains("\"withdrawn\"") {
+            continue; // spec-0.7.0: the builder's API for a withdrawal is decided with the implementation
+        }
         let (built, _) = round_trip(&v);
         assert_eq!(built.payload(), str_of(&v, "canonical").as_bytes(), "{id}");
         assert_eq!(built.sig(), str_of(&v, "sig"), "{id}");
