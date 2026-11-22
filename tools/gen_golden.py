@@ -6,7 +6,8 @@ endpoints dropped; since 3f79313 the vectors carry them. Since spec-0.4.3: keys 
 with declarations carry them as an output; the kinds licence and entitlement. Since spec-0.5.0 the kinds
 class (flattened, class_hash), normalisation (no output), key (decoded; given class_hash also object, object_id and class_hash echoed), describe (no output) and
 define (canonical, sha256) are run. Since spec-0.6.0 the mesh endpoint whatif is known; scenario envelopes and the
-function describe answer add no output member (outcome only; describe none). Usage: python3 tools/gen_golden.py spec/vectors"""
+function describe answer add no output member (outcome only; describe none). Since the classes round the kind
+find-result (a search result: publisher, source and facets are checked) is run and has no output member. Usage: python3 tools/gen_golden.py spec/vectors"""
 import json, os, sys
 OUT = {"jcs": ["canonical", "sha256"], "scalar": ["canonical", "sha256"], "cell": ["canonical", "sha256"],
        "ref": ["canonical", "sha256"], "function": ["canonical", "sha256"],
@@ -17,7 +18,7 @@ OUT = {"jcs": ["canonical", "sha256"], "scalar": ["canonical", "sha256"], "cell"
        "slice": ["canonical", "sha256", "slice_id", "members_hash", "entry"],
        "mesh": ["bindings", "endpoints"],
        "licence": ["licence", "reason"], "entitlement": ["entitled", "reason"],
-       "class": ["flattened", "class_hash"], "normalisation": [], "key": ["decoded", "object", "object_id", "class_hash"], "describe": [],
+       "class": ["flattened", "class_hash"], "normalisation": [], "key": ["decoded", "object", "object_id", "class_hash"], "describe": [], "find-result": [],
        "define": ["canonical", "sha256"]}
 KNOWN = {"blob", "cell", "cells", "descriptor", "explain", "find", "jobs", "manifest", "receipt", "slice", "verify",
          "versions", "describe", "whatif"}

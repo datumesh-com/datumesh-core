@@ -82,7 +82,8 @@ mod classes {
     fn every_class_vector_defines_or_fails_with_its_code() {
         let all = vectors_of_kind("class");
         // 12 valid, 32 invalid (every class code of 10.2 among them); spec-0.6.1 adds 5 (2 valid, 3 invalid).
-        assert_eq!(all.len(), 50);
+        // The classes round adds 1 valid (class/lookup-label-fold): 51.
+        assert_eq!(all.len(), 51);
         for v in &all {
             let id = str_of(v, "id");
             let got = define_class(str_of(v, "name"), str_of(v, "input").as_bytes(), &env_of(v));
@@ -492,7 +493,16 @@ mod normalisation {
         let names: Vec<&str> = KeyNormalisation::ALL.iter().map(|r| r.as_str()).collect();
         assert_eq!(
             names,
-            ["none", "upper_ascii", "nfc_strict", "arabic_skeleton", "hebrew_consonantal", "greek_unaccented"]
+            [
+                "none",
+                "upper_ascii",
+                "nfc_strict",
+                "arabic_skeleton",
+                "hebrew_consonantal",
+                "greek_unaccented",
+                // the classes round (CONTRACT-classes-round K8): appended, the enum is non_exhaustive
+                "label_fold"
+            ]
         );
         for r in KeyNormalisation::ALL {
             assert_eq!(KeyNormalisation::from_name(r.as_str()), Some(*r));
@@ -508,7 +518,7 @@ mod normalisation {
     #[test]
     fn every_normalisation_vector() {
         let all = vectors_of_kind("normalisation");
-        assert_eq!(all.len(), 24); // 9 valid, 15 invalid
+        assert_eq!(all.len(), 41); // 9 valid, 15 invalid; the classes round adds 5 valid, 12 invalid
         for v in &all {
             let id = str_of(v, "id");
             let rule = KeyNormalisation::from_name(str_of(v, "rule")).unwrap_or_else(|| panic!("{id}: rule"));
@@ -897,8 +907,13 @@ mod describe {
 
     #[test]
     fn every_describe_vector() {
-        let all = vectors_of_kind("describe");
-        assert_eq!(all.len(), 65); // 12 valid, 34 invalid (spec-0.6.0 added 6 valid, 16 invalid); spec-0.6.1 adds 19 (9 valid, 10 invalid)
+        // The directory describe/ also holds the `find-result` vectors of the classes round (checked by
+        // classes_round_api.rs): this runs the kind describe only.
+        let all: Vec<Value> =
+            vectors_of_kind("describe").into_iter().filter(|v| str_of(v, "kind") == "describe").collect();
+        // 65 before the classes round: 12 valid, 34 invalid (spec-0.6.0 added 6 valid, 16 invalid), spec-0.6.1
+        // adds 19 (9 valid, 10 invalid); the classes round adds 78 (22 valid, 56 invalid).
+        assert_eq!(all.len(), 143);
         for v in &all {
             let id = str_of(v, "id");
             // 6d5633e (16.8 step 6): a vector's held function descriptors go to check_describe_with

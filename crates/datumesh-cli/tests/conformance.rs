@@ -10,7 +10,10 @@
 //! `uri`, `define`, `function`, `describe` with `publisher`, `envelope`, `receipt`, `class`, `jcs`) and
 //! 20 `formula` and `formula-eval`, which stay skipped: 1024 run, 687 skipped. spec-0.6.2 adds 159: 124
 //! of the kinds a verifier runs (`function`, `unit`, `licence`, `entitlement`, `receipt`, `envelope`) and 35
-//! `formula` and `formula-eval`, which stay skipped: 1148 run, 722 skipped.
+//! `formula` and `formula-eval`, which stay skipped: 1148 run, 722 skipped. The classes round (datumesh-spec-cr
+//! bee3be6) adds 187 new vectors and rewrites 2 `formula` ones: 128 of the kinds a verifier runs (`function`, `class`,
+//! `normalisation`, `describe`, `envelope`, and the new kind `find-result`) and 59 `call` and `formula`, which stay
+//! skipped: 1276 run, 781 skipped.
 
 use std::path::{Path, PathBuf};
 
@@ -30,7 +33,7 @@ const FORMULA_KINDS: [&str; 5] = ["formula", "formula-eval", "excel", "decimal",
 #[test]
 fn every_vector_passes() {
     let files = vectors();
-    assert_eq!(files.len(), 1870, "spec-0.6.2 (39d6849) has 1870 vectors: 1711 of spec-0.6.1 and 159 new");
+    assert_eq!(files.len(), 2057, "the classes round (bee3be6) has 2057 vectors: 1870 of spec-0.6.2 and 187 new");
     let mut failures = Vec::new();
     let mut applicable = 0;
     for f in &files {
@@ -44,8 +47,8 @@ fn every_vector_passes() {
             failures.push(format!("{}: {}", f.display(), problems.join("; ")));
         }
     }
-    assert_eq!(applicable, 1148, "vectors a verifier library runs");
-    assert_eq!(files.len() - applicable, 722, "vectors skipped: the kinds for formula evaluators");
+    assert_eq!(applicable, 1276, "vectors a verifier library runs");
+    assert_eq!(files.len() - applicable, 781, "vectors skipped: the kinds for formula evaluators");
     assert!(failures.is_empty(), "{} of {applicable} vectors fail:\n{}", failures.len(), failures.join("\n"));
 }
 
@@ -57,4 +60,25 @@ fn run_line_output_shape() {
     let out = datumesh_cli::run(&v).unwrap();
     let names: Vec<&str> = out.iter().map(|(k, _)| k.as_str()).collect();
     assert_eq!(names, ["key_id"]);
+}
+
+/// `find-result` (the classes round) is a kind a verifier runs: it is not among the skipped kinds, and a result
+/// that breaks a facets rule is `E_DESCRIBE`, not an unknown kind.
+#[test]
+fn find_result_is_a_kind_the_runner_knows() {
+    assert!(!FORMULA_KINDS.contains(&"find-result"));
+    assert!(!datumesh_cli::SKIPPED_KINDS.contains(&"find-result"));
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../spec/vectors");
+    let mut n = 0;
+    for id in ["describe/find-result-facets", "invalid/describe-find-result-facets-unsorted"] {
+        let f = dir.join(format!("{id}.json"));
+        let v = json::parse(&std::fs::read(&f).unwrap()).unwrap();
+        n += 1;
+        let out = datumesh_cli::run(&v);
+        match v.get("valid") {
+            Some(json::Value::Bool(true)) => assert!(out.unwrap().is_empty(), "{id}: no output member"),
+            _ => assert_eq!(out.unwrap_err().code_str(), "E_DESCRIBE", "{id}"),
+        }
+    }
+    assert_eq!(n, 2);
 }

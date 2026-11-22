@@ -619,9 +619,10 @@ mod envelopes {
         ] {
             assert_eq!(check(404, bad).unwrap_err().code(), ErrorCode::Envelope, "{bad}");
         }
-        // All four kinds are accepted.
+        // All five kinds are accepted (`chain`, since the classes round, carries its asof as `lookup` does).
         for k in ResolutionKind::ALL {
-            let asof = if *k == ResolutionKind::Lookup { r#","asof":"2026-05-01T00:00:00.000000Z""# } else { "" };
+            let asof =
+                if matches!(k.as_str(), "lookup" | "chain") { r#","asof":"2026-05-01T00:00:00.000000Z""# } else { "" };
             let res = format!(r#"{{"from":"a","kind":"{}","to":"b"{asof}}}"#, k.as_str());
             assert!(check(404, &ok(&res, "")).is_ok(), "{k:?}");
         }
@@ -765,7 +766,7 @@ mod envelopes {
         assert_eq!(ResolutionKind::from_name("lookup"), Some(ResolutionKind::Lookup));
         assert_eq!(ResolutionKind::from_name("Lookup"), None);
         let names: Vec<&str> = ResolutionKind::ALL.iter().map(|k| k.as_str()).collect();
-        assert_eq!(names, ["alias", "default", "lookup", "method"]);
+        assert_eq!(names, ["alias", "default", "lookup", "method", "chain"]);
     }
 }
 
@@ -964,7 +965,14 @@ mod descriptors {
         // revisions give canonical bytes and hash; none of them has the new members.
         let mut n = 0;
         for v in vectors_of_kind("function") {
-            if str_of(&v, "id") == "function/argument-key-normalisation" || !is_valid(&v) {
+            // The classes round (CONTRACT-classes-round K8, K13) adds valid vectors that do have the
+            // new members: a literal `default`, and `label_fold`.
+            let id = str_of(&v, "id");
+            if id == "function/argument-key-normalisation"
+                || id.starts_with("function/default-literal-")
+                || id == "function/lookup-label-fold"
+                || !is_valid(&v)
+            {
                 continue;
             }
             n += 1;

@@ -20,7 +20,11 @@
 //! older vectors are the lines of `run-vectors-0.6.0.jsonl`, and the 20 `formula` and `formula-eval`
 //! vectors are skipped. `run-vectors-0.6.2.jsonl` (spec-0.6.2, 39d6849) is derived the same way from the
 //! 1870 vector files; its lines of the 1711 older vectors are those of `run-vectors-0.6.1.jsonl`, and the 35
-//! new `formula` and `formula-eval` vectors are skipped. The crosscheck harness depends on this interface, so any change to it must be
+//! new `formula` and `formula-eval` vectors are skipped. `run-vectors-classes-round.jsonl` (the classes round,
+//! datumesh-spec-cr bee3be6, CONTRACT-classes-round) is derived the same way from the 2057 vector files; its lines of the
+//! 1870 older vectors are those of `run-vectors-0.6.2.jsonl` (the two rewritten K5 `formula` vectors are skipped, so
+//! their lines are the same), and the 187 new ones are 41 `call` and 18 `formula` (skipped) and 128 run, among them
+//! the 16 of the new kind `find-result`, which have no output member. The crosscheck harness depends on this interface, so any change to it must be
 //! deliberate.
 
 use std::io::Write;
@@ -54,7 +58,8 @@ fn run_vectors_output_is_the_expected_output() {
     let out = child.wait_with_output().unwrap();
     writer.join().unwrap().unwrap();
     assert!(out.status.success());
-    let want = std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/run-vectors-0.6.2.jsonl")).unwrap();
+    let want =
+        std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/run-vectors-classes-round.jsonl")).unwrap();
     let got = String::from_utf8(out.stdout).unwrap();
     let want = String::from_utf8(want).unwrap();
     assert_eq!(got.lines().count(), files.len());
