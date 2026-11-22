@@ -13,7 +13,9 @@
 //! `formula` and `formula-eval`, which stay skipped: 1148 run, 722 skipped. The classes round (datumesh-spec-cr
 //! ba988ea) adds 190 new vectors and rewrites 2 `formula` ones: 129 of the kinds a verifier runs (`function`, `class`,
 //! `normalisation`, `describe`, `envelope`, and the new kind `find-result`) and 61 `call` and `formula`, which stay
-//! skipped: 1277 run, 783 skipped.
+//! skipped: 1277 run, 783 skipped. The 0.7 round (datumesh-spec-cr 8ca67ea, spec-0.7.0 draft) adds 74 vectors: 65 of the
+//! kinds a verifier runs (19 `receipt` with withdrawals, 38 `envelope` with withdrawals and slice `members`, 8 `jcs`
+//! test case ids) and 9 `formula-eval`, which stay skipped: 1342 run, 792 skipped.
 
 use std::path::{Path, PathBuf};
 
@@ -33,7 +35,7 @@ const FORMULA_KINDS: [&str; 5] = ["formula", "formula-eval", "excel", "decimal",
 #[test]
 fn every_vector_passes() {
     let files = vectors();
-    assert_eq!(files.len(), 2060, "the classes round (ba988ea) has 2060 vectors: 1870 of spec-0.6.2 and 190 new");
+    assert_eq!(files.len(), 2134, "spec-0.7.0 draft (8ca67ea) has 2134 vectors: 2060 of the classes round (ba988ea) and 74 of the 0.7 round");
     let mut failures = Vec::new();
     let mut applicable = 0;
     for f in &files {
@@ -47,8 +49,8 @@ fn every_vector_passes() {
             failures.push(format!("{}: {}", f.display(), problems.join("; ")));
         }
     }
-    assert_eq!(applicable, 1277, "vectors a verifier library runs");
-    assert_eq!(files.len() - applicable, 783, "vectors skipped: the kinds for formula evaluators");
+    assert_eq!(applicable, 1342, "vectors a verifier library runs");
+    assert_eq!(files.len() - applicable, 792, "vectors skipped: the kinds for formula evaluators");
     assert!(failures.is_empty(), "{} of {applicable} vectors fail:\n{}", failures.len(), failures.join("\n"));
 }
 

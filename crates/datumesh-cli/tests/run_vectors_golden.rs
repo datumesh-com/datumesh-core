@@ -24,7 +24,10 @@
 //! datumesh-spec-cr ba988ea, CONTRACT-classes-round) is derived the same way from the 2060 vector files; its lines of the
 //! 1870 older vectors are those of `run-vectors-0.6.2.jsonl` (the two rewritten K5 `formula` vectors are skipped, so
 //! their lines are the same), and the 190 new ones are 42 `call` and 19 `formula` (skipped) and 129 run, among them
-//! the 16 of the new kind `find-result`, which have no output member. The crosscheck harness depends on this interface, so any change to it must be
+//! the 16 of the new kind `find-result`, which have no output member. `run-vectors-spec-0.7.0.jsonl` (datumesh-spec-cr
+//! 8ca67ea, spec-0.7.0 draft) is derived the same way from the 2134 vector files; its lines of the 2060 older vectors are
+//! those of `run-vectors-classes-round.jsonl`, and the 74 new ones add the withdrawal and slice-members vectors (their
+//! outputs are the vectors' own, such as the receipt hash and trust of a not_covered envelope with a withdrawal). The crosscheck harness depends on this interface, so any change to it must be
 //! deliberate.
 
 use std::io::Write;
@@ -59,7 +62,7 @@ fn run_vectors_output_is_the_expected_output() {
     writer.join().unwrap().unwrap();
     assert!(out.status.success());
     let want =
-        std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/run-vectors-classes-round.jsonl")).unwrap();
+        std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/run-vectors-spec-0.7.0.jsonl")).unwrap();
     let got = String::from_utf8(out.stdout).unwrap();
     let want = String::from_utf8(want).unwrap();
     assert_eq!(got.lines().count(), files.len());
