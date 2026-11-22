@@ -13,7 +13,7 @@ use crate::json::{self, Value};
 use crate::keys::Keys;
 use crate::lexical::{self, limits};
 use crate::model::{scalar_canonical, Arg, Cell, Scalar, Type};
-use crate::receipt::Receipt;
+use crate::receipt::{AnyReceipt, Receipt, Stored, Withdrawal};
 use crate::schema;
 use crate::slice::Slice;
 use crate::Envelope;
@@ -108,7 +108,10 @@ impl AnswerOutcome {
             AnswerOutcome::Stale => {
                 (&["receipt", "trust", "age_seconds"], &["superseded_by", "reason", "fn_hash", "resolved", "shadows"])
             }
-            AnswerOutcome::NotCovered => (&[], &["fault", "error", "fn_hash", "resolved", "shadows"]),
+            // spec-0.7.0: receipt, trust and reason with a withdrawal, reason alone with a label's answer.
+            AnswerOutcome::NotCovered => {
+                (&[], &["fault", "error", "fn_hash", "reason", "receipt", "resolved", "shadows", "trust"])
+            }
             AnswerOutcome::Unlicensed => (&[], &["fn_hash", "resolved", "shadows"]),
             AnswerOutcome::PaymentRequired => (&["quote"], &["fn_hash", "resolved", "shadows"]),
             AnswerOutcome::RateLimited => (&["retry_after_seconds"], &["fn_hash"]),
@@ -196,6 +199,9 @@ pub struct Answer {
     pub outcome: AnswerOutcome,
     /// The receipt (`ok`, `stale`; not a slice page's).
     pub receipt: Option<Receipt>,
+    /// The withdrawal of a `not_covered` answer (5.5, `spec-0.7.0`): the cell's latest version as of the
+    /// `asof` is a withdrawal. Then `receipt` is `None`, and `reason` is the withdrawal's `withdrawn`.
+    pub withdrawn: Option<Withdrawal>,
     /// The trust label (`ok`, `stale`).
     pub trust: Option<TrustLabel>,
     /// Seconds since the mesh last confirmed the receipt (`stale`).
@@ -239,6 +245,7 @@ fn bare(outcome: AnswerOutcome) -> Answer {
     Answer {
         outcome,
         receipt: None,
+        withdrawn: None,
         trust: None,
         age_seconds: None,
         superseded_by: None,
@@ -327,6 +334,24 @@ impl Answer {
     /// `not_covered` (404).
     pub fn not_covered() -> Answer {
         bare(AnswerOutcome::NotCovered)
+    }
+
+    /// `not_covered` (404) with a withdrawal (5.5, `spec-0.7.0`): the cell's latest version as of
+    /// the `asof` is `receipt`, a withdrawal, served with `trust`; its `reason` is the withdrawal's
+    /// `withdrawn` text. `E_ENVELOPE` when `receipt` is not a withdrawal.
+    pub fn withdrawn(withdrawal: Withdrawal, trust: TrustLabel) -> Result<Answer> {
+        let reason = Some(withdrawal.withdrawn().to_string());
+        Ok(Answer { withdrawn: Some(withdrawal), trust: Some(trust), reason, ..bare(AnswerOutcome::NotCovered) })
+    }
+
+    /// `not_covered` (404) with `reason` alone (5.5, 16.7, `spec-0.7.0`): a label whose lookup cell
+    /// is withdrawn, which has no receipt. `E_ENVELOPE` when `reason` is empty or too long.
+    pub fn label_withdrawn(reason: &str) -> Result<Answer> {
+        if reason.is_empty() {
+            return env_err("$.reason", "reason must not be empty");
+        }
+        lexical::check_text(reason, limits::SUMMARY, false, "$.reason").map_err(|e| e.recode(ErrorCode::Envelope))?;
+        Ok(Answer { reason: Some(reason.into()), ..bare(AnswerOutcome::NotCovered) })
     }
 
     /// `unlicensed` (403).
@@ -475,7 +500,10 @@ impl Answer {
         let s = |x: &str| Value::String(x.into());
         let n = |x: u64| json::parse(x.to_string().as_bytes()).unwrap_or(Value::Null);
         if let Some(r) = &self.receipt {
-            m.push(("receipt".into(), receipt_value(r)));
+            m.push(("receipt".into(), receipt_value(r.payload(), r.sig())));
+        }
+        if let Some(w) = &self.withdrawn {
+            m.push(("receipt".into(), receipt_value(w.payload(), w.sig())));
         }
         if let Some(t) = self.trust {
             m.push(("trust".into(), s(t.as_str())));
@@ -575,6 +603,9 @@ impl Answer {
         if self.cycle.is_some() {
             return env_err("$.cycle", "cycle is read by check_answer");
         }
+        if self.withdrawn.is_some() {
+            return env_err("$.receipt", "a withdrawal is read by check_answer");
+        }
         let outcome = match self.outcome {
             AnswerOutcome::Ok => Outcome::Ok,
             AnswerOutcome::Stale => Outcome::Stale,
@@ -609,9 +640,9 @@ impl Answer {
     }
 }
 
-fn receipt_value(r: &Receipt) -> Value {
-    let mut members = json::parse(r.payload()).ok().and_then(|v| v.as_object().map(<[_]>::to_vec)).unwrap_or_default();
-    members.push(("sig".into(), Value::String(r.sig().into())));
+fn receipt_value(payload: &[u8], sig: &str) -> Value {
+    let mut members = json::parse(payload).ok().and_then(|v| v.as_object().map(<[_]>::to_vec)).unwrap_or_default();
+    members.push(("sig".into(), Value::String(sig.into())));
     Value::Object(members)
 }
 
@@ -658,11 +689,12 @@ impl Ctx<'_> {
 }
 
 /// The whatif codes a `bad_request` carries only in a whatif request (5.5, 5.9): with
-/// `E_WHATIF_UNSUPPORTED`, a request with `solve`; with `E_SLICE_MEMBER`, one with overrides.
+/// `E_WHATIF_UNSUPPORTED`, a request with `solve`. `E_SLICE_MEMBER` is not checked against the
+/// request: a request whose members are malformed (members with add) cannot be built as a
+/// whatif request at all, and the mesh's refusal of it is the answer the client checks (5.5).
 fn whatif_code_ok(outcome: AnswerOutcome, code: ErrorCode, ctx: &Ctx<'_>) -> bool {
     match (outcome, code) {
         (AnswerOutcome::BadRequest, ErrorCode::WhatifUnsupported) => ctx.solve().is_some(),
-        (AnswerOutcome::BadRequest, ErrorCode::SliceMember) => ctx.whatif(),
         _ => true,
     }
 }
@@ -877,6 +909,20 @@ fn check_inner(status: u16, v: &Value, keys: &Keys, ctx: &Ctx<'_>) -> Result<Ans
     }
     let is_page = slice_ctx && outcome == AnswerOutcome::Ok;
     let mut a = check_members(m, outcome, ctx, is_page)?;
+    // spec-0.7.0 (5.5): a not_covered carries receipt and trust together, or neither; with a
+    // withdrawal it carries reason and no fault or error; without one, a label's reason alone.
+    if outcome == AnswerOutcome::NotCovered {
+        let has_receipt = schema::opt(m, "receipt").is_some();
+        if has_receipt != a.trust.is_some() {
+            return env_err("$.trust", "receipt and trust are both given or neither");
+        }
+        if has_receipt && (a.reason.is_none() || a.error.is_some() || a.fault.is_some()) {
+            return env_err("$.reason", "a withdrawal in not_covered carries reason, and no error or fault");
+        }
+        if !has_receipt && a.reason.is_some() && (a.error.is_some() || a.fault.is_some()) {
+            return env_err("$.reason", "a label's reason is given alone");
+        }
+    }
     // 3.
     if !outcome.status_ok(status) {
         return env_err("$.outcome", format!("status {status} does not match outcome {oname}"));
@@ -902,24 +948,56 @@ fn check_inner(status: u16, v: &Value, keys: &Keys, ctx: &Ctx<'_>) -> Result<Ans
     }
     // 4.
     if let Some(rv) = schema::opt(m, "receipt") {
-        a.receipt = Some(member_receipt(rv, keys, "$.receipt")?);
+        // spec-0.7.0: the `withdrawn` member decides which kind of receipt this is, before it is parsed.
+        // A withdrawal answers not_covered, and not_covered carries only a withdrawal.
+        match (outcome, member_stored(rv, keys, "$.receipt")?) {
+            (AnswerOutcome::NotCovered, AnyReceipt::Withdrawal(w)) => {
+                if a.reason.as_deref() != Some(w.withdrawn()) {
+                    return env_err("$.reason", "reason is the withdrawal's reason");
+                }
+                a.withdrawn = Some(w);
+            }
+            (AnswerOutcome::NotCovered, AnyReceipt::Value(_)) => {
+                return env_err("$.receipt", "not_covered carries a withdrawal receipt, or none");
+            }
+            (_, AnyReceipt::Withdrawal(_)) => return env_err("$.receipt", "a withdrawal answers not_covered"),
+            (_, AnyReceipt::Value(r)) => a.receipt = Some(r),
+        }
     }
     // 5.
     if let Ctx::Cell(req) = ctx {
         bind_cell(&a, req)?;
     }
     // 6.
-    if let Some(r) = &a.receipt {
+    if let Some(r) = a.stored() {
         trust_check(&a, r, ctx.mesh(), "$")?;
     }
     Ok(a)
 }
 
-fn member_receipt(rv: &Value, keys: &Keys, path: &str) -> Result<Receipt> {
+fn member_stored(rv: &Value, keys: &Keys, path: &str) -> Result<AnyReceipt> {
     crate::verify::signature_valid_value(rv, keys).map_err(|(e, _)| {
         let inner = e.path().strip_prefix('$').unwrap_or(e.path());
         Error::new(e.code(), format!("{path}{inner}"), e.detail())
     })
+}
+
+fn member_receipt(rv: &Value, keys: &Keys, path: &str) -> Result<Receipt> {
+    match member_stored(rv, keys, path)? {
+        AnyReceipt::Value(r) => Ok(r),
+        AnyReceipt::Withdrawal(_) => env_err(path, "a withdrawal is not a receipt of this outcome"),
+    }
+}
+
+impl Answer {
+    /// The receipt or withdrawal the answer carries, for the checks that read either.
+    fn stored(&self) -> Option<&dyn Stored> {
+        match (&self.receipt, &self.withdrawn) {
+            (Some(r), _) => Some(r),
+            (None, Some(w)) => Some(w),
+            (None, None) => None,
+        }
+    }
 }
 
 /// 5.5 step 2 for every outcome but `pending`; for a page, its own members.
@@ -1014,7 +1092,8 @@ fn check_members(m: &[(String, Value)], outcome: AnswerOutcome, ctx: &Ctx<'_>, i
     }
     if let Some(r) = schema::opt(m, "reason") {
         let Some(r) = r.as_str() else { return env_err("$.reason", "reason must be a string") };
-        if schema::opt(m, "superseded_by").is_none() {
+        // spec-0.7.0: or not_covered, with a withdrawal's reason or a label's.
+        if schema::opt(m, "superseded_by").is_none() && outcome != AnswerOutcome::NotCovered {
             return env_err("$.reason", "reason is only present with superseded_by");
         }
         lexical::check_text(r, limits::SUMMARY, false, "$.reason").map_err(|e| e.recode(ErrorCode::Envelope))?;
@@ -1092,7 +1171,7 @@ fn check_members(m: &[(String, Value)], outcome: AnswerOutcome, ctx: &Ctx<'_>, i
 
 /// The receipt answers the request (5.5 step 5).
 fn bind_cell(a: &Answer, req: &Request) -> Result<()> {
-    let Some(r) = &a.receipt else { return Ok(()) };
+    let Some(r) = a.stored() else { return Ok(()) };
     if r.cell().id() != req.cell_id {
         return env_err("$.receipt.cell", "the receipt is for another cell than the one requested");
     }
@@ -1121,7 +1200,7 @@ fn pin_echo(a: &Answer, pin: Option<&str>, path: &str) -> Result<()> {
 
 /// 5.5 step 6: trust against the receipt (and the host asked, when known), then `fn_hash`
 /// against the receipt's `cell.fn_hash`, then `superseded_by`.
-fn trust_check(a: &Answer, r: &Receipt, mesh: Option<&str>, at: &str) -> Result<()> {
+fn trust_check(a: &Answer, r: &dyn Stored, mesh: Option<&str>, at: &str) -> Result<()> {
     let p = |m: &str| format!("{at}.{m}");
     // 5.5 step 6 (spec-0.6.0): primary and relayed are the publisher's own, with no inputs; the
     // receipt's source tells them apart.
@@ -1531,6 +1610,26 @@ fn override_id(item: &Value, p: &str) -> Result<String> {
         let cell = cell_of(schema::get(m, "cell"), &format!("{p}.cell"))?;
         scalar_canonical(schema::get(m, "value"), &format!("{p}.value")).map_err(|e| e.recode(ErrorCode::Envelope))?;
         return Ok(cell.id());
+    }
+    if schema::opt(m, "members").is_some() {
+        // spec-0.7.0 (R3, 5.9): the slice's whole member set, `members` alone, sorted by cell id,
+        // each cell once; it may be empty.
+        schema::exact(m, &["members", "slice"], &[], p, ErrorCode::Envelope)?;
+        let slice = Slice::from_value(schema::get(m, "slice")).map_err(|e| e.recode(ErrorCode::Envelope))?;
+        let Value::Array(members) = schema::get(m, "members") else {
+            return env_err(p, "members is an array of members");
+        };
+        let mut prev = None;
+        for (i, x) in members.iter().enumerate() {
+            let mp = format!("{p}.members[{i}]");
+            let mm = schema::object_or(x, &mp, ErrorCode::Envelope, "a member")?;
+            schema::exact(mm, &["cell", "value"], &[], &mp, ErrorCode::Envelope)?;
+            let cell = cell_of(schema::get(mm, "cell"), &format!("{mp}.cell"))?;
+            scalar_canonical(schema::get(mm, "value"), &format!("{mp}.value"))
+                .map_err(|e| e.recode(ErrorCode::Envelope))?;
+            ascending(&mut prev, cell.id(), &mp)?;
+        }
+        return Ok(slice.id().to_string());
     }
     schema::exact(m, &["add", "remove", "slice"], &[], p, ErrorCode::Envelope)?;
     let slice = Slice::from_value(schema::get(m, "slice")).map_err(|e| e.recode(ErrorCode::Envelope))?;

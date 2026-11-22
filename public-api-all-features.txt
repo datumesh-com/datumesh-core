@@ -791,10 +791,12 @@ pub datumesh_core::Answer::scenario: core::option::Option<datumesh_core::Scenari
 pub datumesh_core::Answer::shadows: core::option::Option<datumesh_core::Shadows>
 pub datumesh_core::Answer::superseded_by: core::option::Option<alloc::string::String>
 pub datumesh_core::Answer::trust: core::option::Option<datumesh_core::TrustLabel>
+pub datumesh_core::Answer::withdrawn: core::option::Option<datumesh_core::Withdrawal>
 impl datumesh_core::Answer
 pub fn datumesh_core::Answer::bad_request(datumesh_core::ErrorCode) -> datumesh_core::Result<datumesh_core::Answer>
 pub fn datumesh_core::Answer::error(datumesh_core::ErrorCode) -> datumesh_core::Result<datumesh_core::Answer>
 pub fn datumesh_core::Answer::foreign_unavailable(datumesh_core::ForeignDetail) -> datumesh_core::Answer
+pub fn datumesh_core::Answer::label_withdrawn(&str) -> datumesh_core::Result<datumesh_core::Answer>
 pub fn datumesh_core::Answer::not_covered() -> datumesh_core::Answer
 pub fn datumesh_core::Answer::ok(datumesh_core::Receipt, datumesh_core::TrustLabel) -> datumesh_core::Answer
 pub fn datumesh_core::Answer::page(datumesh_core::SlicePage) -> datumesh_core::Answer
@@ -815,6 +817,7 @@ pub fn datumesh_core::Answer::with_resolved(self, datumesh_core::Resolved) -> da
 pub fn datumesh_core::Answer::with_shadows(self, datumesh_core::Shadows) -> datumesh_core::Result<datumesh_core::Answer>
 pub fn datumesh_core::Answer::with_status(self, u16) -> datumesh_core::Answer
 pub fn datumesh_core::Answer::with_superseded(self, &str, core::option::Option<&str>) -> datumesh_core::Answer
+pub fn datumesh_core::Answer::withdrawn(datumesh_core::Withdrawal, datumesh_core::TrustLabel) -> datumesh_core::Result<datumesh_core::Answer>
 impl core::clone::Clone for datumesh_core::Answer
 pub fn datumesh_core::Answer::clone(&self) -> Self
 impl core::cmp::Eq for datumesh_core::Answer
@@ -1790,6 +1793,37 @@ pub fn datumesh_core::VerifyResult::eq(&self, &Self) -> bool
 impl core::fmt::Debug for datumesh_core::VerifyResult
 pub fn datumesh_core::VerifyResult::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for datumesh_core::VerifyResult
+pub struct datumesh_core::Withdrawal
+impl datumesh_core::Withdrawal
+pub fn datumesh_core::Withdrawal::asof(&self) -> &str
+pub fn datumesh_core::Withdrawal::canonical(&self) -> &[u8]
+pub fn datumesh_core::Withdrawal::cell(&self) -> &datumesh_core::Cell
+pub fn datumesh_core::Withdrawal::computed_by(&self) -> &str
+pub fn datumesh_core::Withdrawal::from_json(&[u8]) -> datumesh_core::Result<datumesh_core::Withdrawal>
+pub fn datumesh_core::Withdrawal::from_value(&datumesh_core::json::Value) -> datumesh_core::Result<datumesh_core::Withdrawal>
+pub fn datumesh_core::Withdrawal::hash(&self) -> &str
+pub fn datumesh_core::Withdrawal::issued(&self) -> &str
+pub fn datumesh_core::Withdrawal::key_id(&self) -> &str
+pub fn datumesh_core::Withdrawal::licence(&self) -> &str
+pub fn datumesh_core::Withdrawal::payload(&self) -> &[u8]
+pub fn datumesh_core::Withdrawal::publisher(&self) -> &str
+pub fn datumesh_core::Withdrawal::sig(&self) -> &str
+pub fn datumesh_core::Withdrawal::signer_host(&self) -> &str
+pub fn datumesh_core::Withdrawal::source(&self) -> core::option::Option<&datumesh_core::Source>
+pub fn datumesh_core::Withdrawal::summary(&self) -> &str
+pub fn datumesh_core::Withdrawal::tx(&self) -> &str
+pub fn datumesh_core::Withdrawal::valid(&self) -> &datumesh_core::Args
+pub fn datumesh_core::Withdrawal::withdrawn(&self) -> &str
+impl core::clone::Clone for datumesh_core::Withdrawal
+pub fn datumesh_core::Withdrawal::clone(&self) -> Self
+impl core::cmp::Eq for datumesh_core::Withdrawal
+impl core::cmp::PartialEq for datumesh_core::Withdrawal
+pub fn datumesh_core::Withdrawal::eq(&self, &Self) -> bool
+impl core::fmt::Debug for datumesh_core::Withdrawal
+pub fn datumesh_core::Withdrawal::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for datumesh_core::Withdrawal
+pub fn datumesh_core::Withdrawal::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::StructuralPartialEq for datumesh_core::Withdrawal
 pub struct datumesh_core::WrongPublisher
 impl datumesh_core::WrongPublisher
 pub fn datumesh_core::WrongPublisher::expected(&self) -> &str

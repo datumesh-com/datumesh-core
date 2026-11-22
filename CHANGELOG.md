@@ -3,6 +3,28 @@
 All notable changes to `datumesh-core`. The crate follows the specification revision named in
 each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
+## 0.3.13 (unreleased)
+
+Specification: `spec-0.7.0` (draft; `datumesh-spec-cr` 99f2493, 2134 vectors), the withdrawal (R1) and the slice
+`members` override (R3). Additions only. `public-api.txt` and `public-api-all-features.txt` gain 34 lines (the
+`Withdrawal` type and its methods, `Answer::withdrawn`, `Answer::label_withdrawn`) and remove and change none. `Receipt`
+is unchanged: it always holds a value, and `Receipt::from_json` refuses a withdrawal (`E_SCHEMA`), as before.
+
+- **Withdrawal (8.1, 10.1, 5.5; R1).** `Withdrawal` is a stored cell's null version: `withdrawn` (the reason, a
+  non-empty string under the summary limit) in place of `type` and `value`, `inputs` empty. `Withdrawal::from_json` and
+  `from_value` check steps 1-4 like a receipt; `hash`, `payload`, `canonical` (with `sig`), and the signer, cell, asof,
+  tx and source accessors are as on `Receipt`. `verify`, `receipt_payload` and `receipt_hash` accept either kind,
+  deciding on the presence of `withdrawn` before parsing. A withdrawal verifies at level `signed`, and steps 7.4 and 7.6
+  do not compare a value for it.
+- **`not_covered` with a withdrawal (5.5).** `Answer::withdrawn(Withdrawal, TrustLabel)` builds the answer, with
+  `reason` the withdrawal's text. The field `Answer::withdrawn` holds it and `Answer::receipt` is `None` for it. The
+  envelope check needs `trust` with it, and `reason` equal to the withdrawal's, and no `fault` or `error`.
+- **Labels (5.5, 16.7).** `Answer::label_withdrawn(reason)`: `not_covered` with `reason` alone, and no receipt.
+- **Slice members (5.9, R3).** An override `{"slice", "members"}` replaces the slice's member set; `members` may be
+  empty and excludes `add` and `remove`. Overrides of a `whatif` request (`Request::with_whatif`), `Scenario::new` and
+  the scenario echo check it. A withdrawn cell is not a slice member: a slice page answers `E_ENVELOPE`, a slice input `E_SLICE_MEMBER`.
+- **`bad_request` with `E_SLICE_MEMBER`** is accepted without a whatif request in hand, as the reference tool accepts it.
+
 ## 0.3.12 (unreleased)
 
 Specification: the classes round (CONTRACT-classes-round; the vectors of `datumesh-spec-cr` bee3be6, 2057 in all). No

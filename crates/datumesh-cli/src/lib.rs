@@ -451,8 +451,10 @@ fn slice_request(req: &Value) -> Result<SliceRequest, Error> {
 /// for a slice page, `results`: each member's `{outcome, receipt_hash, trust}`.
 fn answer_outputs(a: &Answer) -> Outputs {
     let mut out = vec![("outcome".to_string(), s(a.outcome.as_str()))];
-    if let Some(r) = &a.receipt {
-        out.push(("receipt_hash".into(), s(r.hash())));
+    // A not_covered withdrawal carries its receipt in `withdrawn` (spec-0.7.0).
+    let hash = a.receipt.as_ref().map(|r| r.hash()).or(a.withdrawn.as_ref().map(|w| w.hash()));
+    if let Some(h) = hash {
+        out.push(("receipt_hash".into(), s(h)));
         if let Some(t) = a.trust {
             out.push(("trust".into(), s(t.as_str())));
         }
@@ -511,9 +513,10 @@ fn run_receipt(v: &Value) -> Result<Outputs, Error> {
             return Err(e);
         }
     }
-    let r = Receipt::from_json(&input)?;
-    let mut out = canon_outputs(r.payload().to_vec());
-    out.push(("sig".into(), s(r.sig())));
+    // A receipt or a withdrawal (spec-0.7.0): the payload and sig are the same members for both.
+    let mut out = canon_outputs(datumesh_core::receipt_payload(&input)?);
+    let sig = json::parse(&input)?.get("sig").and_then(Value::as_str).unwrap_or("").to_string();
+    out.push(("sig".into(), s(&sig)));
     out.push(("level".into(), s(result.level.map_or("", |l| l.as_str()))));
     if blob.is_some() {
         out.push(("blob_checked".into(), Value::Bool(result.blob_checked)));

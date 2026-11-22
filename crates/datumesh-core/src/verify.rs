@@ -10,7 +10,7 @@ use crate::json::{self, Value};
 use crate::keys::Keys;
 use crate::lexical;
 use crate::model::{Cell, Scalar};
-use crate::receipt::Receipt;
+use crate::receipt::{any_from_value, AnyReceipt, Stored};
 use crate::slice::{nest, Manifest};
 
 /// How far a receipt verified.
@@ -308,24 +308,24 @@ fn fail(mut out: VerifyResult, e: Error) -> VerifyResult {
 }
 
 /// A failure in steps 1-6, with the receipt when steps 1-4 passed.
-type StepError = (Error, Option<Box<Receipt>>);
+type StepError = (Error, Option<Box<AnyReceipt>>);
 
 /// Steps 1-6 over JSON text.
-fn signature_valid(bytes: &[u8], keys: &Keys) -> core::result::Result<Receipt, StepError> {
+fn signature_valid(bytes: &[u8], keys: &Keys) -> core::result::Result<AnyReceipt, StepError> {
     let v = json::parse(bytes).map_err(|e| (e, None))?;
     signature_valid_value(&v, keys)
 }
 
 /// Steps 2-6 over a parsed value (also used for receipts inside envelopes).
-pub(crate) fn signature_valid_value(v: &Value, keys: &Keys) -> core::result::Result<Receipt, StepError> {
-    let r = Receipt::from_value(v).map_err(|e| (e, None))?;
+pub(crate) fn signature_valid_value(v: &Value, keys: &Keys) -> core::result::Result<AnyReceipt, StepError> {
+    let r = any_from_value(v).map_err(|e| (e, None))?;
     match key_and_signature(&r, keys) {
         Ok(()) => Ok(r),
         Err(e) => Err((e, Some(Box::new(r)))),
     }
 }
 
-fn key_and_signature(r: &Receipt, keys: &Keys) -> Result<()> {
+fn key_and_signature(r: &dyn Stored, keys: &Keys) -> Result<()> {
     let doc = keys.get(r.signer_host()).map_err(|e| Error::new(e.code(), "$.computed_by", e.detail()))?;
     let Some(key) = doc.key(r.key_id()) else {
         return err(
@@ -360,7 +360,7 @@ struct Inputs {
     cells: BTreeMap<String, (String, String)>,
 }
 
-fn recompute_steps(r: &Receipt, keys: &Keys, res: &dyn Resolver) -> Result<Recomputed> {
+fn recompute_steps(r: &dyn Stored, keys: &Keys, res: &dyn Resolver) -> Result<Recomputed> {
     // 7.1
     let Some(desc_bytes) = res.descriptor(&r.cell().fn_hash) else {
         return err(ErrorCode::FnUnavailable, "$.cell.fn_hash", "no descriptor for fn_hash");
@@ -399,7 +399,7 @@ fn recompute_steps(r: &Receipt, keys: &Keys, res: &dyn Resolver) -> Result<Recom
         );
     }
     // 7.4
-    if r.ty() != d.signature.returns.ty {
+    if r.scalar().is_some_and(|v| v.ty() != d.signature.returns.ty) {
         return err(ErrorCode::ReturnType, "$.type", "type differs from the declared return type");
     }
     // 7.5
@@ -428,7 +428,10 @@ fn recompute_steps(r: &Receipt, keys: &Keys, res: &dyn Resolver) -> Result<Recom
             return err(ErrorCode::TimeOrder, "$.tx", "tx must equal the latest input tx");
         }
     }
-    // 7.6
+    // 7.6 (spec-0.7.0): a withdrawal states no value to compare, so it is not evaluated.
+    if r.is_withdrawal() {
+        return Ok(Recomputed::Yes);
+    }
     let Some(ev) = res.evaluation(r.cell(), r.asof()) else {
         return Ok(Recomputed::Signed(Error::new(
             ErrorCode::EvalUnavailable,
@@ -436,7 +439,7 @@ fn recompute_steps(r: &Receipt, keys: &Keys, res: &dyn Resolver) -> Result<Recom
             "the resolver could not evaluate this function",
         )));
     };
-    if &ev.value == r.value() {
+    if r.scalar() == Some(&ev.value) {
         return Ok(Recomputed::Yes);
     }
     if let Some(lineage) = &ev.lineage {
@@ -456,7 +459,7 @@ fn later_tx(latest: &mut Option<String>, tx: &str) {
 /// An input receipt (or slice member) obtained for `hash`: available (`E_INPUT_UNAVAILABLE`),
 /// signature-valid (`E_INPUT_INVALID`), of that hash (`E_INPUT_UNAVAILABLE`). Its `asof` is
 /// checked by `input_asof` after the caller's own checks.
-fn obtain(keys: &Keys, res: &dyn Resolver, hash: &str, p: &str, what: &str) -> Result<Receipt> {
+fn obtain(keys: &Keys, res: &dyn Resolver, hash: &str, p: &str, what: &str) -> Result<AnyReceipt> {
     let Some(bytes) = res.receipt(hash) else {
         return err(ErrorCode::InputUnavailable, p, format!("no receipt offered for this {what}"));
     };
@@ -472,7 +475,7 @@ fn obtain(keys: &Keys, res: &dyn Resolver, hash: &str, p: &str, what: &str) -> R
 
 /// D17 (revised in spec-0.3.0): an input's `asof` at or before the receipt's; instants are
 /// canonical, so text order is time order.
-fn input_asof(r: &Receipt, input: &Receipt, p: &str) -> Result<()> {
+fn input_asof(r: &dyn Stored, input: &dyn Stored, p: &str) -> Result<()> {
     if input.asof() > r.asof() {
         return err(ErrorCode::TimeOrder, p, "an input's asof is after the receipt's asof");
     }
@@ -484,7 +487,7 @@ fn input_asof(r: &Receipt, input: &Receipt, p: &str) -> Result<()> {
 /// member: obtained, signature-valid, of its hash, in the slice, no second member of one
 /// cell in a membership slice, `asof` at or before the receipt's.
 fn slice_entry(
-    r: &Receipt,
+    r: &dyn Stored,
     keys: &Keys,
     res: &dyn Resolver,
     d: &FunctionDescriptor,
@@ -513,7 +516,11 @@ fn slice_entry(
     for h in m.members() {
         let mp = format!("{p}.members.{h}");
         let member = obtain(keys, res, h, &mp, "member")?;
-        if !m.slice().contains(&member) {
+        // A slice leaves a withdrawn cell out (spec-0.7.0, 8.1): a withdrawal is no member.
+        let AnyReceipt::Value(rec) = &member else {
+            return err(ErrorCode::SliceMember, &mp, "a withdrawn cell is not a member of a slice");
+        };
+        if !m.slice().contains(rec) {
             return err(ErrorCode::SliceMember, &mp, "the member does not belong to the slice");
         }
         if !m.slice().is_version_slice() && !cells.insert(member.cell().id()) {
@@ -531,7 +538,7 @@ fn slice_entry(
 /// of the same cell id as `e`'s receipt with a strictly later `tx` (not compared with the
 /// receipt's own); for a slice entry `e`, `n` begins `slice:<e's slice id>:`. The lineage is a
 /// set; other items replace nothing. Returns a detail when it does.
-fn superseded(r: &Receipt, keys: &Keys, res: &dyn Resolver, seen: &Inputs, lineage: &[String]) -> Option<String> {
+fn superseded(r: &dyn Stored, keys: &Keys, res: &dyn Resolver, seen: &Inputs, lineage: &[String]) -> Option<String> {
     let dropped: Vec<&String> = r.inputs().iter().filter(|e| !lineage.contains(e)).collect();
     if dropped.is_empty() {
         return None;
@@ -560,8 +567,8 @@ fn superseded(r: &Receipt, keys: &Keys, res: &dyn Resolver, seen: &Inputs, linea
     None
 }
 
-fn check_blob(r: &Receipt, content: &[u8]) -> Result<()> {
-    let Scalar::Blob(b) = &r.value() else {
+fn check_blob(r: &dyn Stored, content: &[u8]) -> Result<()> {
+    let Some(Scalar::Blob(b)) = r.scalar() else {
         return err(ErrorCode::Schema, "$.value", "content supplied for a value that is not a blob");
     };
     let Ok((hash, len, _)) = lexical::parse_blob(b) else {

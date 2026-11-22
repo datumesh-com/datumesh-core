@@ -117,7 +117,7 @@ pub use licence::{
 pub use model::{Arg, Args, Cell, CellRef, Reference, Scalar, Type};
 pub use normalisation::{fold_label, KeyNormalisation};
 pub use object::{format_object_key, parse_object_key, short_id, KeyValue, ObjectKey};
-pub use receipt::{receipt_hash, receipt_payload, Receipt, Source};
+pub use receipt::{receipt_hash, receipt_payload, Receipt, Source, Withdrawal};
 #[cfg(feature = "sign")]
 pub use sign::{ReceiptBuilder, SigningKey};
 pub use slice::{Manifest, Slice};

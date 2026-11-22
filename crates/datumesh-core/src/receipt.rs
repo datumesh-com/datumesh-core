@@ -236,32 +236,56 @@ impl Receipt {
     }
 
     fn consistency(&self) -> Result<()> {
-        for (k, a) in &self.cell.args {
+        check_consistency(
+            &self.cell,
+            &self.valid,
+            &self.publisher,
+            &self.asof,
+            &self.tx,
+            &self.issued,
+            self.source.as_ref(),
+        )
+    }
+}
+
+/// Step 4 (consistency) for a receipt or a withdrawal: the cell and `valid` are for one cell, `publisher`
+/// is its namespace, `valid` echoes `cell.args` and holds valid-time arguments, and the times are ordered.
+fn check_consistency(
+    cell: &Cell,
+    valid: &Args,
+    publisher: &str,
+    asof: &str,
+    tx: &str,
+    issued: &str,
+    source: Option<&Source>,
+) -> Result<()> {
+    {
+        for (k, a) in &cell.args {
             if *a == Arg::Slice {
                 return err(ErrorCode::Slice, &member("$.cell.args", k), "a receipt is for one cell, not a slice");
             }
         }
-        for (k, a) in &self.valid {
+        for (k, a) in valid {
             if *a == Arg::Slice {
                 return err(ErrorCode::Slice, &member("$.valid", k), "a receipt is for one cell, not a slice");
             }
         }
-        if self.publisher != self.cell.ns {
+        if publisher != cell.ns {
             return err(ErrorCode::PublisherMismatch, "$.publisher", "publisher must equal cell.ns");
         }
-        for (k, a) in &self.valid {
-            if self.cell.args.get(k) != Some(a) {
+        for (k, a) in valid {
+            if cell.args.get(k) != Some(a) {
                 return err(ErrorCode::ValidMismatch, "$.valid", format!("valid.{k} does not echo cell.args.{k}"));
             }
             if !a.scalar().is_some_and(|s| s.ty().may_be_valid_time()) {
                 return err(ErrorCode::ValidMismatch, "$.valid", "valid-time arguments are dates, instants or strings");
             }
         }
-        if !(self.tx <= self.asof && self.asof <= self.issued) {
+        if !(tx <= asof && asof <= issued) {
             return err(ErrorCode::TimeOrder, "$", "requires tx <= asof <= issued");
         }
-        if let Some(s) = &self.source {
-            if s.retrieved > self.issued {
+        if let Some(s) = source {
+            if s.retrieved.as_str() > issued {
                 return err(ErrorCode::TimeOrder, "$.source.retrieved", "requires retrieved <= issued");
             }
         }
@@ -427,12 +451,433 @@ fn canonical(v: &Value) -> Result<Receipt> {
     })
 }
 
-/// The canonical bytes of a receipt without `sig` (8.3), after steps 1-4.
+/// The canonical bytes of a receipt or withdrawal without `sig` (8.3), after steps 1-4.
 pub fn receipt_payload(bytes: &[u8]) -> Result<Vec<u8>> {
-    Ok(Receipt::from_json(bytes)?.payload)
+    Ok(any_from_value(&json::parse(bytes)?)?.payload().to_vec())
 }
 
-/// The receipt hash (8.3), after steps 1-4.
+/// The receipt or withdrawal hash (8.3), after steps 1-4.
 pub fn receipt_hash(bytes: &[u8]) -> Result<String> {
-    Ok(Receipt::from_json(bytes)?.hash)
+    Ok(any_from_value(&json::parse(bytes)?)?.hash().to_string())
+}
+
+/// The members of a withdrawal (8.1, `spec-0.7.0`): `withdrawn` in place of `type` and `value`.
+const WITHDRAWAL_MEMBERS: [&str; 13] = [
+    "asof",
+    "cell",
+    "computed_by",
+    "inputs",
+    "issued",
+    "licence",
+    "proto",
+    "publisher",
+    "sig",
+    "summary",
+    "tx",
+    "valid",
+    "withdrawn",
+];
+
+/// A withdrawal (8.1, `spec-0.7.0`, R1): the null version of a stored cell. The cell has no value from its
+/// `asof` on, and `withdrawn` says why. It has `withdrawn` in place of `type` and `value`, and `inputs` is
+/// empty. It is signed and verified like a stored receipt, and it is never a [`Receipt`]: a [`Receipt`]
+/// always holds a value. Parsed by [`Withdrawal::from_json`]; verified by [`crate::verify`]; answered as
+/// `not_covered` with the `withdrawn` member of an envelope ([`crate::Answer::withdrawn`]).
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct Withdrawal {
+    asof: String,
+    cell: Cell,
+    computed_by: String,
+    issued: String,
+    licence: String,
+    publisher: String,
+    sig: String,
+    summary: String,
+    tx: String,
+    valid: Args,
+    withdrawn: String,
+    source: Option<Source>,
+    payload: Vec<u8>,
+    hash: String,
+    canonical: Vec<u8>,
+}
+
+impl Withdrawal {
+    /// Parses a withdrawal and runs verification steps 1-4 (10.1). A receipt with a value is refused (`E_SCHEMA`).
+    pub fn from_json(bytes: &[u8]) -> Result<Withdrawal> {
+        Withdrawal::from_value(&json::parse(bytes)?)
+    }
+
+    /// Runs verification steps 2-4 on a parsed JSON value.
+    pub fn from_value(v: &Value) -> Result<Withdrawal> {
+        json::check_value_depth(v)?;
+        withdrawal_structure(v)?;
+        let w = withdrawal_canonical(v)?;
+        check_consistency(&w.cell, &w.valid, &w.publisher, &w.asof, &w.tx, &w.issued, w.source.as_ref())?;
+        Ok(w)
+    }
+
+    /// The signed payload: canonical bytes without `sig` (8.3).
+    pub fn payload(&self) -> &[u8] {
+        &self.payload
+    }
+
+    /// The canonical bytes of the whole withdrawal, `sig` included (JCS, as on the wire).
+    pub fn canonical(&self) -> &[u8] {
+        &self.canonical
+    }
+
+    /// The receipt hash: SHA-256 of the payload, lowercase hex (8.3).
+    pub fn hash(&self) -> &str {
+        &self.hash
+    }
+
+    /// The transaction time answered as of.
+    pub fn asof(&self) -> &str {
+        &self.asof
+    }
+
+    /// The cell withdrawn.
+    pub fn cell(&self) -> &Cell {
+        &self.cell
+    }
+
+    /// `<host>#<key id>` of the signing key.
+    pub fn computed_by(&self) -> &str {
+        &self.computed_by
+    }
+
+    /// When the withdrawal was signed.
+    pub fn issued(&self) -> &str {
+        &self.issued
+    }
+
+    /// An SPDX identifier or an https URL.
+    pub fn licence(&self) -> &str {
+        &self.licence
+    }
+
+    /// The namespace that owns the function; equals `cell.ns`.
+    pub fn publisher(&self) -> &str {
+        &self.publisher
+    }
+
+    /// The Ed25519 signature, 128 lowercase hex digits.
+    pub fn sig(&self) -> &str {
+        &self.sig
+    }
+
+    /// One human sentence.
+    pub fn summary(&self) -> &str {
+        &self.summary
+    }
+
+    /// When the withdrawal was recorded.
+    pub fn tx(&self) -> &str {
+        &self.tx
+    }
+
+    /// The valid-time arguments, echoed from `cell.args`.
+    pub fn valid(&self) -> &Args {
+        &self.valid
+    }
+
+    /// The reason: the `withdrawn` member, a non-empty string under the summary limit.
+    pub fn withdrawn(&self) -> &str {
+        &self.withdrawn
+    }
+
+    /// The host of `computed_by`.
+    pub fn signer_host(&self) -> &str {
+        self.computed_by.split_once('#').map_or("", |(h, _)| h)
+    }
+
+    /// The key id of `computed_by`.
+    pub fn key_id(&self) -> &str {
+        self.computed_by.split_once('#').map_or("", |(_, k)| k)
+    }
+
+    /// The `source` member (8.1, `spec-0.6.0`), when the withdrawn value was relayed from another party.
+    pub fn source(&self) -> Option<&Source> {
+        self.source.as_ref()
+    }
+}
+
+/// A receipt or a withdrawal, as the verifier handles either (crate-internal).
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub(crate) enum AnyReceipt {
+    Value(Receipt),
+    Withdrawal(Withdrawal),
+}
+
+/// The getters verification reads of either kind (crate-internal).
+pub(crate) trait Stored {
+    fn asof(&self) -> &str;
+    fn tx(&self) -> &str;
+    fn issued(&self) -> &str;
+    fn cell(&self) -> &Cell;
+    fn valid(&self) -> &Args;
+    fn inputs(&self) -> &[String];
+    fn signer_host(&self) -> &str;
+    fn key_id(&self) -> &str;
+    fn computed_by(&self) -> &str;
+    fn sig(&self) -> &str;
+    fn payload(&self) -> &[u8];
+    fn hash(&self) -> &str;
+    fn source(&self) -> Option<&Source>;
+    /// The value, or `None` for a withdrawal.
+    fn scalar(&self) -> Option<&Scalar>;
+    fn is_withdrawal(&self) -> bool;
+}
+
+impl Stored for Receipt {
+    fn asof(&self) -> &str {
+        Receipt::asof(self)
+    }
+    fn tx(&self) -> &str {
+        Receipt::tx(self)
+    }
+    fn issued(&self) -> &str {
+        Receipt::issued(self)
+    }
+    fn cell(&self) -> &Cell {
+        Receipt::cell(self)
+    }
+    fn valid(&self) -> &Args {
+        Receipt::valid(self)
+    }
+    fn inputs(&self) -> &[String] {
+        Receipt::inputs(self)
+    }
+    fn signer_host(&self) -> &str {
+        Receipt::signer_host(self)
+    }
+    fn key_id(&self) -> &str {
+        Receipt::key_id(self)
+    }
+    fn computed_by(&self) -> &str {
+        Receipt::computed_by(self)
+    }
+    fn sig(&self) -> &str {
+        Receipt::sig(self)
+    }
+    fn payload(&self) -> &[u8] {
+        Receipt::payload(self)
+    }
+    fn hash(&self) -> &str {
+        Receipt::hash(self)
+    }
+    fn source(&self) -> Option<&Source> {
+        Receipt::source(self)
+    }
+    fn scalar(&self) -> Option<&Scalar> {
+        Some(Receipt::value(self))
+    }
+    fn is_withdrawal(&self) -> bool {
+        false
+    }
+}
+
+impl Stored for Withdrawal {
+    fn asof(&self) -> &str {
+        Withdrawal::asof(self)
+    }
+    fn tx(&self) -> &str {
+        Withdrawal::tx(self)
+    }
+    fn issued(&self) -> &str {
+        Withdrawal::issued(self)
+    }
+    fn cell(&self) -> &Cell {
+        Withdrawal::cell(self)
+    }
+    fn valid(&self) -> &Args {
+        Withdrawal::valid(self)
+    }
+    fn inputs(&self) -> &[String] {
+        &[]
+    }
+    fn signer_host(&self) -> &str {
+        Withdrawal::signer_host(self)
+    }
+    fn key_id(&self) -> &str {
+        Withdrawal::key_id(self)
+    }
+    fn computed_by(&self) -> &str {
+        Withdrawal::computed_by(self)
+    }
+    fn sig(&self) -> &str {
+        Withdrawal::sig(self)
+    }
+    fn payload(&self) -> &[u8] {
+        Withdrawal::payload(self)
+    }
+    fn hash(&self) -> &str {
+        Withdrawal::hash(self)
+    }
+    fn source(&self) -> Option<&Source> {
+        Withdrawal::source(self)
+    }
+    fn scalar(&self) -> Option<&Scalar> {
+        None
+    }
+    fn is_withdrawal(&self) -> bool {
+        true
+    }
+}
+
+impl Stored for AnyReceipt {
+    fn asof(&self) -> &str {
+        self.as_stored().asof()
+    }
+    fn tx(&self) -> &str {
+        self.as_stored().tx()
+    }
+    fn issued(&self) -> &str {
+        self.as_stored().issued()
+    }
+    fn cell(&self) -> &Cell {
+        self.as_stored().cell()
+    }
+    fn valid(&self) -> &Args {
+        self.as_stored().valid()
+    }
+    fn inputs(&self) -> &[String] {
+        self.as_stored().inputs()
+    }
+    fn signer_host(&self) -> &str {
+        self.as_stored().signer_host()
+    }
+    fn key_id(&self) -> &str {
+        self.as_stored().key_id()
+    }
+    fn computed_by(&self) -> &str {
+        self.as_stored().computed_by()
+    }
+    fn sig(&self) -> &str {
+        self.as_stored().sig()
+    }
+    fn payload(&self) -> &[u8] {
+        self.as_stored().payload()
+    }
+    fn hash(&self) -> &str {
+        self.as_stored().hash()
+    }
+    fn source(&self) -> Option<&Source> {
+        self.as_stored().source()
+    }
+    fn scalar(&self) -> Option<&Scalar> {
+        self.as_stored().scalar()
+    }
+    fn is_withdrawal(&self) -> bool {
+        self.as_stored().is_withdrawal()
+    }
+}
+
+impl AnyReceipt {
+    fn as_stored(&self) -> &dyn Stored {
+        match self {
+            AnyReceipt::Value(r) => r,
+            AnyReceipt::Withdrawal(w) => w,
+        }
+    }
+}
+
+/// Whether a parsed receipt is a withdrawal: it has `withdrawn` (8.1). Decides before any other check.
+pub(crate) fn is_withdrawal_value(v: &Value) -> bool {
+    matches!(v, Value::Object(m) if m.iter().any(|(k, _)| k == "withdrawn"))
+}
+
+/// Steps 2-4 for either kind, decided by the presence of `withdrawn` (crate-internal).
+pub(crate) fn any_from_value(v: &Value) -> Result<AnyReceipt> {
+    if is_withdrawal_value(v) {
+        Withdrawal::from_value(v).map(AnyReceipt::Withdrawal)
+    } else {
+        Receipt::from_value(v).map(AnyReceipt::Value)
+    }
+}
+
+fn withdrawal_structure(v: &Value) -> Result<()> {
+    let m = schema::object(v, "$")?;
+    schema::exact(m, &WITHDRAWAL_MEMBERS, &["source"], "$", ErrorCode::Schema)?;
+    if schema::get(m, "proto").as_str() != Some("datumesh/1") {
+        return err(ErrorCode::Schema, "$.proto", "proto must be 'datumesh/1'");
+    }
+    let publisher = schema::get(m, "publisher").as_str().unwrap_or("");
+    for (k, val) in jcs_sorted(m) {
+        let p = member("$", k);
+        match k.as_str() {
+            "cell" => model::cell_structure(val, &p)?,
+            "source" => source_structure(val, &p, publisher, false)?,
+            "valid" => model::args_structure(val, &p)?,
+            "inputs" => {
+                if !matches!(val, Value::Array(a) if a.is_empty()) {
+                    return err(ErrorCode::Schema, &p, "a withdrawal is a stored cell's: inputs is empty");
+                }
+            }
+            "withdrawn" => {
+                if !matches!(val, Value::String(text) if !text.is_empty()) {
+                    return err(ErrorCode::Schema, &p, "withdrawn is a non-empty string: the reason");
+                }
+            }
+            _ => {
+                if !matches!(val, Value::String(_)) {
+                    return err(ErrorCode::Schema, &p, format!("{k} must be a string"));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn withdrawal_canonical(v: &Value) -> Result<Withdrawal> {
+    let m = schema::object(v, "$")?;
+    let s = |name: &str| schema::string(m, name, "$");
+    let asof = s("asof")?;
+    lexical::check_instant(asof, "$.asof")?;
+    let cell = model::cell_canonical(schema::get(m, "cell"), "$.cell")?;
+    let computed_by = s("computed_by")?;
+    lexical::check_key_ref(computed_by, "$.computed_by")?;
+    let issued = s("issued")?;
+    lexical::check_instant(issued, "$.issued")?;
+    let licence = s("licence")?;
+    lexical::check_licence(licence, "$.licence")?;
+    let publisher = s("publisher")?;
+    lexical::check_namespace(publisher, "$.publisher")?;
+    let sig = s("sig")?;
+    lexical::check_hex(sig, 128, "$.sig")?;
+    let summary = s("summary")?;
+    lexical::check_text(summary, limits::SUMMARY, false, "$.summary")?;
+    if summary.is_empty() {
+        return err(ErrorCode::CanonString, "$.summary", "summary must not be empty");
+    }
+    let tx = s("tx")?;
+    lexical::check_instant(tx, "$.tx")?;
+    let withdrawn = s("withdrawn")?;
+    lexical::check_text(withdrawn, limits::SUMMARY, false, "$.withdrawn")?;
+    let valid = model::args_canonical(schema::get(m, "valid"), "$.valid")?;
+    let source = match schema::opt(m, "source") {
+        Some(sv) => Some(source_canonical(sv, "$.source")?),
+        None => None,
+    };
+    let without_sig: Vec<(String, Value)> = m.iter().filter(|(k, _)| k != "sig").cloned().collect();
+    let payload = Value::Object(without_sig).to_jcs();
+    let hash = crate::crypto::sha256_hex(&payload);
+    Ok(Withdrawal {
+        asof: asof.into(),
+        cell,
+        computed_by: computed_by.into(),
+        issued: issued.into(),
+        licence: licence.into(),
+        publisher: publisher.into(),
+        sig: sig.into(),
+        summary: summary.into(),
+        tx: tx.into(),
+        valid,
+        withdrawn: withdrawn.into(),
+        source,
+        payload,
+        hash,
+        canonical: Value::Object(m.to_vec()).to_jcs(),
+    })
 }
