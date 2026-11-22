@@ -11,7 +11,7 @@
 //!
 //! * `verify` accepts a withdrawal receipt like any stored receipt (level `Signed`, the vector's hash);
 //! * `check_answer` of a `not_covered` with a withdrawal gives `AnswerOutcome::NotCovered`, `trust` as `ok` does,
-//!   `reason` the withdrawal's text, and `receipt` the (verified) withdrawal; without a receipt, `reason` alone;
+//!   `reason` the withdrawal's text, and `withdrawn` (a `Withdrawal`, not a `Receipt`) the verified withdrawal; without a receipt, `reason` alone;
 //! * an edited receipt that is not re-signed fails with its schema or string code if it breaks a rule of steps 1 to
 //!   4 (those run before the signature), and with `E_SIGNATURE` when it passes them: a reason of exactly 1024 bytes
 //!   is such a case. No test here needs a signature of its own: the `sign` feature has no builder for a withdrawal.
@@ -21,7 +21,7 @@ mod common;
 use common::*;
 use datumesh_core::json::{self, Value};
 use datumesh_core::{
-    check_answer, sha256_hex, verify, AnswerOutcome, Level, Request, Scenario, TrustLabel, Cell, Scalar,
+    check_answer, sha256_hex, verify, AnswerOutcome, Cell, Level, Request, Scalar, Scenario, TrustLabel,
 };
 
 fn status(v: &Value) -> u16 {
@@ -107,8 +107,12 @@ fn s(text: &str) -> Value {
 // R1: a withdrawal receipt
 // ---------------------------------------------------------------------------------------------
 
-const WITHDRAWN: [&str; 4] =
-    ["receipt/withdrawn-primary", "receipt/withdrawn-relayed", "receipt/withdrawn-max-length", "receipt/withdrawn-non-ascii"];
+const WITHDRAWN: [&str; 4] = [
+    "receipt/withdrawn-primary",
+    "receipt/withdrawn-relayed",
+    "receipt/withdrawn-max-length",
+    "receipt/withdrawn-non-ascii",
+];
 
 fn withdrawal() -> Value {
     vector_by_id("receipt/withdrawn-primary")
@@ -137,7 +141,13 @@ fn the_receipt_payload_and_hash_are_the_canonical_form_with_withdrawn() {
         assert_eq!(String::from_utf8(payload).unwrap(), str_of(&v, "canonical"), "{id}");
         assert_eq!(datumesh_core::receipt_hash(str_of(&v, "input").as_bytes()).unwrap(), str_of(&v, "sha256"), "{id}");
         // `withdrawn` is a member of the signed payload, sorted among the others: after `valid`'s successors
-        assert!(str_of(&v, "canonical").ends_with(&format!("\"withdrawn\":{}}}", jcs(&s(str_of(&json::parse(str_of(&v, "input").as_bytes()).unwrap(), "withdrawn"))))), "{id}");
+        assert!(
+            str_of(&v, "canonical").ends_with(&format!(
+                "\"withdrawn\":{}}}",
+                jcs(&s(str_of(&json::parse(str_of(&v, "input").as_bytes()).unwrap(), "withdrawn")))
+            )),
+            "{id}"
+        );
     }
 }
 
@@ -233,8 +243,9 @@ fn not_covered_with_a_withdrawal() {
     assert_eq!(a.outcome, AnswerOutcome::NotCovered);
     assert_eq!(a.trust, Some(TrustLabel::Primary));
     assert_eq!(a.reason.as_deref(), input(&v).get("reason").and_then(Value::as_str));
-    assert!(a.receipt.is_some(), "the withdrawal, verified");
-    assert_eq!(a.receipt.as_ref().map(|r| r.hash()), Some(str_of(&v, "receipt_hash")));
+    // The withdrawal is not a valued `Receipt`: `Answer::withdrawn` (a `Withdrawal`) holds it.
+    assert!(a.withdrawn.is_some(), "the withdrawal, verified");
+    assert!(a.receipt.is_none());
     assert!(a.fault.is_none() && a.error.is_none());
 }
 
@@ -276,7 +287,8 @@ fn a_withdrawal_is_never_ok_or_stale_and_a_value_receipt_is_never_not_covered() 
     let body = input(&v);
     let no_reason = set(&body, &[Seg::K("reason")], None);
     let as_ok = set(&no_reason, &[Seg::K("outcome")], Some(s("ok")));
-    let as_stale = set(&set(&no_reason, &[Seg::K("outcome")], Some(s("stale"))), &[Seg::K("age_seconds")], Some(parse("1")));
+    let as_stale =
+        set(&set(&no_reason, &[Seg::K("outcome")], Some(s("stale"))), &[Seg::K("age_seconds")], Some(parse("1")));
     for (b, label) in [(as_ok, "ok"), (as_stale, "stale")] {
         let got = check_answer(200, &b.to_jcs(), &keys(&v), &plain_request(&v));
         assert_eq!(got.unwrap_err().code_str(), "E_ENVELOPE", "{label}");
@@ -300,7 +312,11 @@ fn the_status_of_a_not_covered_with_a_withdrawal_is_404() {
 fn step_4_the_withdrawals_signature_is_verified() {
     let v = nc();
     let text = "Altered after signing.";
-    let b = set(&set(&input(&v), &[Seg::K("receipt"), Seg::K("withdrawn")], Some(s(text))), &[Seg::K("reason")], Some(s(text)));
+    let b = set(
+        &set(&input(&v), &[Seg::K("receipt"), Seg::K("withdrawn")], Some(s(text))),
+        &[Seg::K("reason")],
+        Some(s(text)),
+    );
     assert_eq!(answer_code(&v, &b), "E_SIGNATURE");
 }
 
@@ -320,8 +336,19 @@ fn step_5_the_cell_the_asof_and_the_pin() {
         check_answer(404, &body, &k, &Request::new(&"0".repeat(64), None).unwrap()).unwrap_err().code_str(),
         "E_ENVELOPE"
     );
-    let fn_hash = input(&v).get("receipt").unwrap().get("cell").unwrap().get("fn_hash").and_then(Value::as_str).unwrap().to_string();
-    let pinned = |h: &str| check_answer(404, &body, &k, &Request::new(&cell_id, None).unwrap().with_pin(h).unwrap());
+    let fn_hash = input(&v)
+        .get("receipt")
+        .unwrap()
+        .get("cell")
+        .unwrap()
+        .get("fn_hash")
+        .and_then(Value::as_str)
+        .unwrap()
+        .to_string();
+    // a pinned answer echoes fn_hash (5.5 step 3a): the vector's body has none, so it is added here
+    let pinned_body = set(&input(&v), &[Seg::K("fn_hash")], Some(s(&fn_hash))).to_jcs();
+    let pinned =
+        |h: &str| check_answer(404, &pinned_body, &k, &Request::new(&cell_id, None).unwrap().with_pin(h).unwrap());
     assert!(pinned(&fn_hash).is_ok());
     assert_eq!(pinned(&"1".repeat(64)).unwrap_err().code_str(), "E_ENVELOPE");
     // step 6: a fn_hash in the body equals the receipt's
@@ -412,14 +439,19 @@ fn a_members_override_scenario_is_echoed_with_members_sorted_by_cell_id() {
     let sc = a.scenario.as_ref().unwrap();
     let echoed = input(&v).get("scenario").unwrap().get("overrides").unwrap().clone();
     assert_eq!(jcs(sc.overrides()), jcs(&echoed));
-    assert_eq!(jcs(&echoed), jcs(v.get("request").unwrap().get("overrides").unwrap()), "the echo is the request's, canonical");
+    assert_eq!(
+        jcs(&echoed),
+        jcs(v.get("request").unwrap().get("overrides").unwrap()),
+        "the echo is the request's, canonical"
+    );
     let Value::Array(items) = sc.overrides() else { panic!() };
     let Value::Object(first) = &items[0] else { panic!() };
     let mut names: Vec<&str> = first.iter().map(|(k, _)| k.as_str()).collect();
     names.sort();
     assert_eq!(names, ["members", "slice"]);
     let Some(Value::Array(members)) = items[0].get("members") else { panic!() };
-    let ids: Vec<String> = members.iter().map(|m| Cell::from_value(m.get("cell").unwrap()).unwrap().id().to_string()).collect();
+    let ids: Vec<String> =
+        members.iter().map(|m| Cell::from_value(m.get("cell").unwrap()).unwrap().id().to_string()).collect();
     let mut sorted = ids.clone();
     sorted.sort();
     assert_eq!(ids, sorted);
@@ -430,7 +462,9 @@ fn scenario_new_takes_a_members_override() {
     let v = ms();
     let sc = input(&v).get("scenario").unwrap().clone();
     let cell = Cell::from_value(sc.get("cell").unwrap()).unwrap();
-    let value = Scalar::from_json(&parse(&format!("{{\"type\":\"number\",\"value\":\"{}\"}}", str_of(&sc, "value"))).to_jcs()).unwrap();
+    let value =
+        Scalar::from_json(&parse(&format!("{{\"type\":\"number\",\"value\":\"{}\"}}", str_of(&sc, "value"))).to_jcs())
+            .unwrap();
     let made = Scenario::new(cell, value, str_of(&sc, "asof"), sc.get("overrides").unwrap());
     assert!(made.is_ok(), "{:?}", made.err());
 }
@@ -451,7 +485,13 @@ fn the_echo_must_equal_the_requests_members_byte_for_byte() {
     let body = input(&v);
     let p = first_override_path;
     assert_eq!(scen_code(&v, &body), "OK");
-    assert_eq!(scen_code(&v, &set(&body, &p(&[Seg::K("members"), Seg::I(0), Seg::K("value"), Seg::K("value")]), Some(s("9.9")))), "E_ENVELOPE");
+    assert_eq!(
+        scen_code(
+            &v,
+            &set(&body, &p(&[Seg::K("members"), Seg::I(0), Seg::K("value"), Seg::K("value")]), Some(s("9.9")))
+        ),
+        "E_ENVELOPE"
+    );
     assert_eq!(scen_code(&v, &set(&body, &p(&[Seg::K("members"), Seg::I(1)]), None)), "E_ENVELOPE");
     let o = &body.get("scenario").unwrap().get("overrides").unwrap();
     let Value::Array(os) = o else { panic!() };
@@ -465,8 +505,17 @@ fn the_echo_must_equal_the_requests_members_byte_for_byte() {
     for bad in ["null", "{}", "\"x\"", "1", "[null]", "[{}]", "[{\"cell\":1,\"value\":1}]"] {
         assert_eq!(scen_code(&v, &set(&body, &p(&[Seg::K("members")]), Some(parse(bad)))), "E_ENVELOPE", "{bad}");
     }
-    assert_eq!(scen_code(&v, &set(&body, &p(&[Seg::K("members"), Seg::I(0), Seg::K("extra")]), Some(parse("1")))), "E_ENVELOPE");
-    assert_eq!(scen_code(&v, &set(&body, &p(&[Seg::K("members"), Seg::I(0), Seg::K("value"), Seg::K("type")]), Some(s("string")))), "E_ENVELOPE");
+    assert_eq!(
+        scen_code(&v, &set(&body, &p(&[Seg::K("members"), Seg::I(0), Seg::K("extra")]), Some(parse("1")))),
+        "E_ENVELOPE"
+    );
+    assert_eq!(
+        scen_code(
+            &v,
+            &set(&body, &p(&[Seg::K("members"), Seg::I(0), Seg::K("value"), Seg::K("type")]), Some(s("string")))
+        ),
+        "E_ENVELOPE"
+    );
 }
 
 #[test]
@@ -487,12 +536,16 @@ fn two_members_overrides_are_sorted_by_slice_id() {
     let v = vector_by_id("envelope/scenario-slice-members-two-slices");
     let body = input(&v);
     assert_eq!(scen_code(&v, &body), "OK");
-    let Some(Value::Array(os)) = body.get("scenario").unwrap().get("overrides").cloned().map(|x| x) else { panic!() };
+    let Some(Value::Array(os)) = body.get("scenario").unwrap().get("overrides").cloned() else { panic!() };
     assert_eq!(os.len(), 2);
-    let swapped = set(&body, &[Seg::K("scenario"), Seg::K("overrides")], Some(Value::Array(os.iter().rev().cloned().collect())));
+    let swapped =
+        set(&body, &[Seg::K("scenario"), Seg::K("overrides")], Some(Value::Array(os.iter().rev().cloned().collect())));
     assert_eq!(scen_code(&v, &swapped), "E_ENVELOPE");
     let reqs = overrides_of(&v);
-    assert!(request_with(&v, Value::Array(reqs.iter().rev().cloned().collect())).is_err(), "the request's overrides are sorted by id");
+    assert!(
+        request_with(&v, Value::Array(reqs.iter().rev().cloned().collect())).is_err(),
+        "the request's overrides are sorted by id"
+    );
 }
 
 #[test]
@@ -511,7 +564,10 @@ fn malformed_members_request_descriptions_are_the_callers_error() {
         ("a cell twice", with("members", Value::Array(vec![m0.clone(), m0.clone()]))),
         ("unsorted", with("members", Value::Array(members.iter().rev().cloned().collect()))),
         ("no value", with("members", Value::Array(vec![set(&m0, &[Seg::K("value")], None)]))),
-        ("a bad value", with("members", Value::Array(vec![set(&m0, &[Seg::K("value"), Seg::K("value")], Some(s("01")))]))),
+        (
+            "a bad value",
+            with("members", Value::Array(vec![set(&m0, &[Seg::K("value"), Seg::K("value")], Some(s("01")))])),
+        ),
         ("an extra member", with("members", Value::Array(vec![set(&m0, &[Seg::K("extra")], Some(parse("1")))]))),
         ("no slice", set(&o, &[Seg::K("slice")], None)),
         ("a cell is not a slice", with("slice", m0.get("cell").unwrap().clone())),
@@ -530,7 +586,8 @@ fn malformed_members_request_descriptions_are_the_callers_error() {
 fn the_one_member_and_with_value_vectors() {
     for id in ["envelope/scenario-slice-members-one", "envelope/scenario-slice-members-with-value"] {
         let v = vector_by_id(id);
-        let a = check_answer(status(&v), str_of(&v, "input").as_bytes(), &keys(&v), &whatif_request(&v)).unwrap_or_else(|e| panic!("{id}: {e}"));
+        let a = check_answer(status(&v), str_of(&v, "input").as_bytes(), &keys(&v), &whatif_request(&v))
+            .unwrap_or_else(|e| panic!("{id}: {e}"));
         assert_eq!(a.outcome, AnswerOutcome::Scenario, "{id}");
         let echoed = input(&v).get("scenario").unwrap().get("overrides").unwrap().clone();
         assert_eq!(jcs(a.scenario.as_ref().unwrap().overrides()), jcs(&echoed), "{id}");
@@ -545,7 +602,8 @@ fn the_bad_request_answers_for_members_are_e_slice_member() {
         "envelope/whatif-bad-request-members-not-member",
     ] {
         let v = vector_by_id(id);
-        let a = check_answer(status(&v), str_of(&v, "input").as_bytes(), &keys(&v), &plain_request(&v)).unwrap_or_else(|e| panic!("{id}: {e}"));
+        let a = check_answer(status(&v), str_of(&v, "input").as_bytes(), &keys(&v), &plain_request(&v))
+            .unwrap_or_else(|e| panic!("{id}: {e}"));
         assert_eq!(a.outcome, AnswerOutcome::BadRequest, "{id}");
         assert_eq!(a.error.map(|e| e.as_str()), Some("E_SLICE_MEMBER"), "{id}");
     }
@@ -587,15 +645,21 @@ fn datumesh_cli_free_jcs(text: &str) -> String {
 #[test]
 fn two_tests_with_different_members_are_two_cases() {
     let a = json::parse(str_of(&vector_by_id("jcs/test-case-id-inputs-members"), "input").as_bytes()).unwrap();
-    let Some((k, Value::Object(slice_inputs))) = a.get("inputs").and_then(Value::as_object).map(|o| o[0].clone()) else { panic!() };
-    let Some(Value::Object(members)) = slice_inputs.iter().find(|(n, _)| n == "members").map(|(_, x)| x.clone()) else { panic!() };
+    let Some((k, Value::Object(slice_inputs))) = a.get("inputs").and_then(Value::as_object).map(|o| o[0].clone())
+    else {
+        panic!()
+    };
+    let Some(Value::Object(members)) = slice_inputs.iter().find(|(n, _)| n == "members").map(|(_, x)| x.clone()) else {
+        panic!()
+    };
     // the same members in another order: the same case (JCS sorts them)
     let reversed = Value::Object(members.iter().rev().cloned().collect());
     let b = set(&a, &[Seg::K("inputs"), Seg::K(&k), Seg::K("members")], Some(reversed));
     assert_eq!(case_id(&a), case_id(&b));
     // another value for a member, or no members: other cases
     let first = members[0].0.clone();
-    let changed = set(&a, &[Seg::K("inputs"), Seg::K(&k), Seg::K("members"), Seg::K(&first), Seg::K("value")], Some(s("1.15")));
+    let changed =
+        set(&a, &[Seg::K("inputs"), Seg::K(&k), Seg::K("members"), Seg::K(&first), Seg::K("value")], Some(s("1.15")));
     assert_ne!(case_id(&a), case_id(&changed));
     let empty = set(&a, &[Seg::K("inputs"), Seg::K(&k), Seg::K("members")], Some(parse("{}")));
     assert_ne!(case_id(&a), case_id(&empty));

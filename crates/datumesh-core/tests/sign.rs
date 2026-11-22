@@ -127,6 +127,9 @@ fn invalid_vectors_that_pass_steps_1_to_4_sign_identically() {
     // their payload).
     let mut count = 0;
     for v in vectors("invalid").into_iter().filter(|v| str_of(v, "kind") == "receipt" && v.get("keypair").is_some()) {
+        if str_of(&v, "input").contains("\"withdrawn\"") {
+            continue; // spec-0.7.0: the builder signs receipts with values only
+        }
         let Ok(parsed) = Receipt::from_json(str_of(&v, "input").as_bytes()) else { continue };
         let key = SigningKey::from_seed(&seed(&v));
         let built = builder_from(&parsed).sign(&key);

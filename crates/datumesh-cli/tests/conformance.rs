@@ -35,7 +35,11 @@ const FORMULA_KINDS: [&str; 5] = ["formula", "formula-eval", "excel", "decimal",
 #[test]
 fn every_vector_passes() {
     let files = vectors();
-    assert_eq!(files.len(), 2134, "spec-0.7.0 draft (8ca67ea) has 2134 vectors: 2060 of the classes round (ba988ea) and 74 of the 0.7 round");
+    assert_eq!(
+        files.len(),
+        2134,
+        "spec-0.7.0 draft (8ca67ea) has 2134 vectors: 2060 of the classes round (ba988ea) and 74 of the 0.7 round"
+    );
     let mut failures = Vec::new();
     let mut applicable = 0;
     for f in &files {
