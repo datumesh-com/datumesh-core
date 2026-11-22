@@ -47,7 +47,7 @@ fn env_of(v: &Value) -> ClassEnv {
 
 fn held_of(v: &Value) -> BTreeMap<String, ClassDescriptor> {
     let mut held = BTreeMap::new();
-    for (name, d) in v.get("classes").and_then(Value::as_object).unwrap() {
+    for (name, d) in v.get("classes").and_then(Value::as_object).unwrap_or(&[]) {
         held.insert(name.clone(), ClassDescriptor::from_value(d).unwrap());
     }
     held
@@ -369,6 +369,22 @@ mod classes {
         }
         // Order is the order of the key tuple: any permutation is canonical.
         assert!(parse_class(&edit(&base, &["order"], Some(parse(r#"["quote","base"]"#)))).is_ok());
+    }
+
+    /// K8: `label_fold` is the rule of a label, never of a class key; keys stay strict. Spec vector
+    /// `invalid/class-key-label-fold` gives E_CLASS_MEMBER (16.1, a rule a class key may not have).
+    #[test]
+    fn label_fold_is_refused_on_a_class_key() {
+        let base = fx_input();
+        let decl = parse(r#"{"type":"string","key_normalisation":"label_fold"}"#);
+        match parse_class(&edit(&base, &["keys", "base"], Some(decl))) {
+            Err(e) => assert_eq!(e.code(), ErrorCode::ClassMember, "{e}"),
+            Ok(_) => panic!("a class key declaring key_normalisation label_fold was accepted (K8: keys stay strict)"),
+        }
+        let v = vector_by_id("invalid/class-key-label-fold");
+        assert_eq!(str_of(&v, "error"), "E_CLASS_MEMBER");
+        let got = define_class(str_of(&v, "name"), str_of(&v, "input").as_bytes(), &env_of(&v));
+        assert_eq!(got.unwrap_err().code_str(), "E_CLASS_MEMBER");
     }
 
     #[test]
