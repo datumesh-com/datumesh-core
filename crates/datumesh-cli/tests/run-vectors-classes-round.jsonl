@@ -868,6 +868,7 @@
 {"error":"E_CLASS_MEMBER","id":"invalid/class-inverse-without-method"}
 {"error":"E_CANON_TYPE","id":"invalid/class-key-blob"}
 {"error":"E_CANON_NAME","id":"invalid/class-key-class-name"}
+{"error":"E_CLASS_MEMBER","id":"invalid/class-key-label-fold"}
 {"error":"E_CLASS_MEMBER","id":"invalid/class-key-normalisation-missing"}
 {"error":"E_CLASS_MEMBER","id":"invalid/class-key-normalisation-unknown"}
 {"error":"E_CANON_UNIT","id":"invalid/class-key-number-unit"}
