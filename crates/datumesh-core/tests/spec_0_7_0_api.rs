@@ -664,3 +664,27 @@ fn two_tests_with_different_members_are_two_cases() {
     let empty = set(&a, &[Seg::K("inputs"), Seg::K(&k), Seg::K("members")], Some(parse("{}")));
     assert_ne!(case_id(&a), case_id(&empty));
 }
+
+#[test]
+fn a_withdrawal_verifies_at_level_signed_with_a_resolver_too() {
+    // A withdrawal is a stored version with no inputs: step 7 (recomputation) is for computed receipts, so the level
+    // stays `signed`, never `recomputed`, whatever the resolver offers (coordinator decision, R1).
+    use datumesh_core::{MapResolver, Resolver};
+    for id in WITHDRAWN {
+        let v = vector_by_id(id);
+        let bytes = str_of(&v, "input").as_bytes();
+        let empty = MapResolver::new();
+        let r = verify(bytes, &keys(&v), Some(&empty as &dyn Resolver), None);
+        assert!(r.ok, "{id}: {r:?}");
+        assert_eq!(r.level, Some(Level::Signed), "{id}");
+        assert_eq!(r.hash.as_deref(), Some(str_of(&v, "sha256")), "{id}");
+        // with a value offered for the withdrawn cell, as the vectors' `recompute` does for a computed one
+        let cell = Cell::from_value(input(&v).get("cell").unwrap()).unwrap();
+        let mut offered = MapResolver::new();
+        offered.insert_value(cell.id(), Scalar::from_json(br#"{"type":"number","value":"1.1"}"#).unwrap());
+        offered.insert_lineage(cell.id(), Vec::<String>::new());
+        let r = verify(bytes, &keys(&v), Some(&offered as &dyn Resolver), None);
+        assert!(r.ok, "{id}: {r:?}");
+        assert_eq!(r.level, Some(Level::Signed), "{id}");
+    }
+}

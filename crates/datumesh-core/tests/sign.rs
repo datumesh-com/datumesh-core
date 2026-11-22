@@ -117,7 +117,8 @@ fn every_valid_receipt_vector_with_a_keypair_round_trips_and_verifies() {
     // spec-0.6.1 adds receipt/dns-segment-relay, -stored and -invalid-rooted, and
     // receipt/test-case-true and -counterexample (39). spec-0.6.2 adds receipt/licence-public,
     // -licence-public-max-length, and receipt/test-case-named-true and -counterexample (43).
-    assert_eq!(count, 43);
+    // spec 6d0a5c5 adds receipt/computed-tx-after-latest-input and receipt/slice-range-tx-after-members (45).
+    assert_eq!(count, 45);
 }
 
 #[test]
