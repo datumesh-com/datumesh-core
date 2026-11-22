@@ -28,6 +28,11 @@ is unchanged: it always holds a value, and `Receipt::from_json` refuses a withdr
   does. `inputs` must be empty and `value` unset (`E_SCHEMA`), and the reason follows the summary rules. `sign` refuses a
   builder with `withdrawn` (`E_SCHEMA`). The vectors `receipt/withdrawn-*` are reproduced byte for byte. The `sign`
   feature adds these two items to `public-api-all-features.txt`; the default API is unchanged.
+- **Step 7.5 bounds `tx` from below (10.1, D125; spec 6d0a5c5).** With at least one input receipt, `tx` must be at or
+  after the latest input's `tx` (slice members included) and at or before `asof`; an earlier `tx` is `E_TIME_ORDER`. It
+  was required to equal the latest. A withdrawal the verifier cannot see may have raised `tx`.
+- **A withdrawal verifies at level `signed` (10.1 step 7, R1).** Step 7 is for computed receipts: a withdrawal has no
+  inputs and no value, so it is not recomputed even when a resolver is given. Before, it reported `recomputed`.
 - **`bad_request` with `E_SLICE_MEMBER`** is accepted without a whatif request in hand, as the reference tool accepts it.
 
 ## 0.3.12 (unreleased)

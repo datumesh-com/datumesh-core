@@ -282,7 +282,9 @@ pub fn verify(receipt: &[u8], keys: &Keys, resolver: Option<&dyn Resolver>, blob
     out.hash = Some(r.hash().to_string());
     out.computed_by = Some(r.computed_by().to_string());
     let mut level = Level::Signed;
-    if let Some(res) = resolver {
+    // Step 7 is for computed receipts (spec 6d0a5c5, R1): a withdrawal is a stored version with no inputs, so
+    // it verifies at level `signed` whatever the resolver offers.
+    if let Some(res) = resolver.filter(|_| !r.is_withdrawal()) {
         match recompute_steps(&r, keys, res) {
             Ok(Recomputed::Yes) => level = Level::Recomputed,
             Ok(Recomputed::Signed(e)) => out = fail(out, e),
@@ -423,9 +425,11 @@ fn recompute_steps(r: &dyn Stored, keys: &Keys, res: &dyn Resolver) -> Result<Re
         later_tx(&mut latest_tx, input.tx());
         seen.cells.insert(e.clone(), (input.cell().id(), input.tx().to_string()));
     }
+    // 10.1 step 7.5 (D125, spec-0.7.0): a lower bound. A withdrawal the verifier cannot see may have raised
+    // `tx`, so `tx` is at or after the latest input's, and at or before `asof` (8.2, checked with the receipt).
     if let Some(t) = latest_tx {
-        if r.tx() != t {
-            return err(ErrorCode::TimeOrder, "$.tx", "tx must equal the latest input tx");
+        if r.tx() < t.as_str() {
+            return err(ErrorCode::TimeOrder, "$.tx", "tx is earlier than the latest input tx");
         }
     }
     // 7.6 (spec-0.7.0): a withdrawal states no value to compare, so it is not evaluated.
