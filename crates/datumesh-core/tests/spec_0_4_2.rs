@@ -114,7 +114,9 @@ fn every_envelope_vector_through_check_answer() {
             (Some(Value::Bool(true)), Ok(a)) => {
                 assert_eq!(a.outcome.as_str(), str_of(v, "outcome"), "{id}");
                 assert_eq!(a.trust.map(TrustLabel::as_str), v.get("trust").and_then(Value::as_str), "{id}");
-                assert_eq!(a.receipt.as_ref().map(|r| r.hash()), v.get("receipt_hash").and_then(Value::as_str), "{id}");
+                // spec-0.7.0: a withdrawal is in `withdrawn` (a Withdrawal), not in `receipt`
+                let got_hash = a.receipt.as_ref().map(|r| r.hash()).or_else(|| a.withdrawn.as_ref().map(|w| w.hash()));
+                assert_eq!(got_hash, v.get("receipt_hash").and_then(Value::as_str), "{id}");
                 if a.trust == Some(TrustLabel::Computed) {
                     computed += 1;
                     // The 0.3.x functions' Trust has no `computed`.

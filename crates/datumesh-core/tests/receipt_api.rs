@@ -69,6 +69,9 @@ fn verify_result_names_computed_by_as_the_receipt_does() {
     // 1-4 pass, whether or not the key and signature then check out.
     for v in vectors("receipt").into_iter().chain(vectors("invalid")).filter(|v| str_of(v, "kind") == "receipt") {
         let input = str_of(&v, "input").as_bytes();
+        if str_of(&v, "input").contains("\"withdrawn\"") {
+            continue; // spec-0.7.0: Receipt::from_json refuses a withdrawal (it is a Withdrawal); tests/spec_0_7_0_api.rs covers it
+        }
         let r = datumesh_core::verify(input, &keys(&v), None, None);
         let want = Receipt::from_json(input).ok().map(|p| p.computed_by().to_string());
         assert_eq!(r.computed_by, want, "{}", str_of(&v, "id"));

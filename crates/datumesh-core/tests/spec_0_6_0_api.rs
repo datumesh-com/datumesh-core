@@ -144,6 +144,9 @@ fn every_other_receipt_has_no_source() {
         ) {
             continue;
         }
+        if str_of(&v, "input").contains("\"withdrawn\"") {
+            continue; // spec-0.7.0: a withdrawal is a Withdrawal, not a Receipt (its source is in spec_0_7_0_api.rs)
+        }
         let r = Receipt::from_json(input(&v)).unwrap();
         assert!(r.source().is_none(), "{}", str_of(&v, "id"));
         n += 1;
