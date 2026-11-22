@@ -27,7 +27,7 @@
 //! the 16 of the new kind `find-result`, which have no output member. `run-vectors-spec-0.7.0.jsonl` (datumesh-spec-cr
 //! 8ca67ea, spec-0.7.0 draft) is derived the same way from the 2134 vector files; its lines of the 2060 older vectors are
 //! those of `run-vectors-classes-round.jsonl`, and the 74 new ones add the withdrawal and slice-members vectors (their
-//! outputs are the vectors' own, such as the receipt hash and trust of a not_covered envelope with a withdrawal). The crosscheck harness depends on this interface, so any change to it must be
+//! outputs are the vectors' own, such as the receipt hash and trust of a not_covered envelope with a withdrawal). At datumesh-spec-cr 6d0a5c5 (2138 vector files) the file gains 4 lines, the 2 new `receipt` vectors (step 7.5 as a lower bound) and the 2 new `formula-eval` vectors (skipped); the lines of the other vectors are unchanged. The crosscheck harness depends on this interface, so any change to it must be
 //! deliberate.
 
 use std::io::Write;
