@@ -7,11 +7,11 @@
 use core::fmt;
 
 use crate::crypto::{key_id, SecretKey};
-use crate::error::Result;
+use crate::error::{err, ErrorCode, Result};
 use crate::json::Value;
 use crate::lexical::to_hex;
 use crate::model::{args_to_value, Args, Cell, Scalar};
-use crate::receipt::{Receipt, Source};
+use crate::receipt::{Receipt, Source, Withdrawal};
 
 /// An Ed25519 signing key, from its 32-byte seed (RFC 8032 5.1.5).
 ///
@@ -72,6 +72,7 @@ pub struct ReceiptBuilder {
     licence: Option<String>,
     summary: Option<String>,
     source: Option<Source>,
+    withdrawn: Option<String>,
 }
 
 impl ReceiptBuilder {
@@ -158,12 +159,24 @@ impl ReceiptBuilder {
         self
     }
 
+    /// `withdrawn` (8.1, `spec-0.7.0`, R1): the reason the cell is withdrawn, the null version of
+    /// the cell. Only [`sign_withdrawal`](Self::sign_withdrawal) signs it; [`sign`](Self::sign)
+    /// refuses a builder that has it. It replaces `value`.
+    pub fn withdrawn(mut self, reason: &str) -> Self {
+        self.withdrawn = Some(reason.into());
+        self
+    }
+
     /// Checks the members as [`Receipt::from_json`] does, then signs the payload (8.3) with
     /// `key`. The receipt's `computed_by` is `<signer host>#<key.key_id()>`.
     ///
     /// Errors: `E_SCHEMA` for a member not set (path `$`), otherwise the code and path
-    /// `from_json` reports for the same members.
+    /// `from_json` reports for the same members. A builder with `withdrawn` is `E_SCHEMA`: it
+    /// signs with [`sign_withdrawal`](Self::sign_withdrawal).
     pub fn sign(&self, key: &SigningKey) -> Result<Receipt> {
+        if self.withdrawn.is_some() {
+            return err(ErrorCode::Schema, "$", "a withdrawal is signed by sign_withdrawal, not sign");
+        }
         let s = |x: &Option<String>| x.as_ref().map(|t| Value::String(t.clone()));
         let computed_by = self.signer_host.as_ref().map(|h| Value::String(format!("{h}#{}", key.key_id())));
         let (ty, value) = match &self.value {
@@ -199,5 +212,50 @@ impl ReceiptBuilder {
         let unsigned = Receipt::from_value(&Value::Object(object))?;
         let sig = key.secret.sign(unsigned.payload());
         Ok(unsigned.with_sig(to_hex(&sig)))
+    }
+
+    /// Checks the members as [`Withdrawal::from_json`] does, then signs the payload (8.3) with
+    /// `key`. The withdrawal's `computed_by` is `<signer host>#<key.key_id()>`.
+    ///
+    /// The builder is a withdrawal's: `withdrawn` is set, `value` is not (`E_SCHEMA`), and `inputs`
+    /// is empty (`E_SCHEMA`, a stored cell's only). Every other member is as for [`sign`](Self::sign):
+    /// an unset one is `E_SCHEMA`, and a publisher or time order that breaks 10.1 steps 4 is its
+    /// code. The reason follows the summary rules (`E_SCHEMA` when empty, `E_CANON_STRING` or
+    /// `E_CANON_LIMIT` otherwise).
+    pub fn sign_withdrawal(&self, key: &SigningKey) -> Result<Withdrawal> {
+        let Some(reason) = &self.withdrawn else {
+            return err(ErrorCode::Schema, "$.withdrawn", "sign_withdrawal needs withdrawn");
+        };
+        if self.value.is_some() {
+            return err(ErrorCode::Schema, "$.value", "a withdrawal has no value");
+        }
+        if !self.inputs.is_empty() {
+            return err(ErrorCode::Schema, "$.inputs", "a withdrawal is a stored cell's: inputs is empty");
+        }
+        let s = |x: &Option<String>| x.as_ref().map(|t| Value::String(t.clone()));
+        let members = |sig: String| -> Value {
+            let computed_by = self.signer_host.as_ref().map(|h| Value::String(format!("{h}#{}", key.key_id())));
+            let list: Vec<(&str, Option<Value>)> = vec![
+                ("asof", s(&self.asof)),
+                ("cell", self.cell.as_ref().map(Cell::to_value)),
+                ("computed_by", computed_by),
+                ("inputs", Some(Value::Array(Vec::new()))),
+                ("issued", s(&self.issued)),
+                ("licence", s(&self.licence)),
+                ("proto", Some(Value::String("datumesh/1".into()))),
+                ("publisher", s(&self.publisher)),
+                ("sig", Some(Value::String(sig))),
+                ("source", self.source.as_ref().map(Source::to_value)),
+                ("summary", s(&self.summary)),
+                ("tx", s(&self.tx)),
+                ("valid", self.valid.as_ref().map(args_to_value)),
+                ("withdrawn", Some(Value::String(reason.clone()))),
+            ];
+            Value::Object(list.into_iter().filter_map(|(k, v)| v.map(|v| (k.to_string(), v))).collect())
+        };
+        // Pass one: the payload, which does not cover `sig`; pass two: the signed withdrawal.
+        let unsigned = Withdrawal::from_value(&members("0".repeat(128)))?;
+        let sig = key.secret.sign(unsigned.payload());
+        Withdrawal::from_value(&members(to_hex(&sig)))
     }
 }

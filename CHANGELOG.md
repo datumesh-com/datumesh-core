@@ -6,7 +6,7 @@ each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 ## 0.3.13 (unreleased)
 
 Specification: `spec-0.7.0` (draft; `datumesh-spec-cr` 99f2493, 2134 vectors), the withdrawal (R1) and the slice
-`members` override (R3). Additions only. `public-api.txt` and `public-api-all-features.txt` gain 34 lines (the
+`members` override (R3). Additions only. `public-api.txt` and `public-api-all-features.txt` gain 34 lines (default build; the `sign` build gains two more, below) (the
 `Withdrawal` type and its methods, `Answer::withdrawn`, `Answer::label_withdrawn`) and remove and change none. `Receipt`
 is unchanged: it always holds a value, and `Receipt::from_json` refuses a withdrawal (`E_SCHEMA`), as before.
 
@@ -23,6 +23,11 @@ is unchanged: it always holds a value, and `Receipt::from_json` refuses a withdr
 - **Slice members (5.9, R3).** An override `{"slice", "members"}` replaces the slice's member set; `members` may be
   empty and excludes `add` and `remove`. Overrides of a `whatif` request (`Request::with_whatif`), `Scenario::new` and
   the scenario echo check it. A withdrawn cell is not a slice member: a slice page answers `E_ENVELOPE`, a slice input `E_SLICE_MEMBER`.
+- **Signing withdrawals (feature `sign`, 8.1, 8.3; R1).** `ReceiptBuilder::withdrawn(reason)` sets the reason, and
+  `ReceiptBuilder::sign_withdrawal(&key) -> Result<Withdrawal>` signs it, checking the members as `Withdrawal::from_json`
+  does. `inputs` must be empty and `value` unset (`E_SCHEMA`), and the reason follows the summary rules. `sign` refuses a
+  builder with `withdrawn` (`E_SCHEMA`). The vectors `receipt/withdrawn-*` are reproduced byte for byte. The `sign`
+  feature adds these two items to `public-api-all-features.txt`; the default API is unchanged.
 - **`bad_request` with `E_SLICE_MEMBER`** is accepted without a whatif request in hand, as the reference tool accepts it.
 
 ## 0.3.12 (unreleased)

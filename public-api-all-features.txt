@@ -1493,12 +1493,14 @@ pub fn datumesh_core::ReceiptBuilder::licence(self, impl core::convert::Into<all
 pub fn datumesh_core::ReceiptBuilder::new() -> datumesh_core::ReceiptBuilder
 pub fn datumesh_core::ReceiptBuilder::publisher(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn datumesh_core::ReceiptBuilder::sign(&self, &datumesh_core::SigningKey) -> datumesh_core::Result<datumesh_core::Receipt>
+pub fn datumesh_core::ReceiptBuilder::sign_withdrawal(&self, &datumesh_core::SigningKey) -> datumesh_core::Result<datumesh_core::Withdrawal>
 pub fn datumesh_core::ReceiptBuilder::signer_host(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn datumesh_core::ReceiptBuilder::source(self, datumesh_core::Source) -> Self
 pub fn datumesh_core::ReceiptBuilder::summary(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn datumesh_core::ReceiptBuilder::tx(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn datumesh_core::ReceiptBuilder::valid(self, datumesh_core::Args) -> Self
 pub fn datumesh_core::ReceiptBuilder::value(self, datumesh_core::Scalar) -> Self
+pub fn datumesh_core::ReceiptBuilder::withdrawn(self, &str) -> Self
 impl core::clone::Clone for datumesh_core::ReceiptBuilder
 pub fn datumesh_core::ReceiptBuilder::clone(&self) -> Self
 impl core::default::Default for datumesh_core::ReceiptBuilder
