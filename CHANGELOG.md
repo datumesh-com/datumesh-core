@@ -3,7 +3,11 @@
 All notable changes to `datumesh-core`. The crate follows the specification revision named in
 each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
-## 0.3.13
+## 0.3.14
+
+The content of 0.3.13, which never reached crates.io: its tag's workflow stopped on a stale `wasm-smoke/Cargo.lock` (it still named core 0.3.12). The tag `v0.3.13` stays where it is (tags are never moved). Nothing else changes.
+
+## 0.3.13 (tagged, not published)
 
 Specification: `spec-0.7.0` (draft; `datumesh-spec-cr` 99f2493, 2134 vectors), the withdrawal (R1) and the slice
 `members` override (R3). Additions only. `public-api.txt` and `public-api-all-features.txt` gain 34 lines (default build; the `sign` build gains two more, below) (the

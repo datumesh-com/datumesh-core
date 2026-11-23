@@ -204,6 +204,11 @@ fn check_laziness(
         assert_eq!(r.code, without.code, "{id}");
         return r;
     }
+    // A withdrawal has no inputs: step 7 never starts for it, whatever the resolver offers (spec-0.7.0, 10.1).
+    if receipt.windows(11).any(|w| w == b"\"withdrawn\"") {
+        assert_eq!(calls, [], "{id}: a withdrawal asked the resolver");
+        return r;
+    }
     let p = parts_with(receipt, inner, lineage);
     let want = expected(&p, &r);
     if r.code == Some(ErrorCode::InputSuperseded) {
