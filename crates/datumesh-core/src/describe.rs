@@ -298,7 +298,84 @@ fn check_catalog(m: &[(String, Value)]) -> Result<Described> {
         publisher: None,
         facets: None,
         extensions: Vec::new(),
+        listed: false,
+        mesh: None,
+        last_seen: None,
     })
+}
+
+/// spec-0.7.1 (S2): every member a describe answer (of any kind) or a find result defines. A class or function answer
+/// ignores any other member (16.8); an object or catalogue answer keeps its exact members.
+const DESCRIBE_DEFINED: &[&str] = &[
+    "args",
+    "call",
+    "class",
+    "class_hash",
+    "descriptor",
+    "description",
+    "domains",
+    "extensions",
+    "facets",
+    "fn",
+    "fn_hash",
+    "host",
+    "kind",
+    "last_seen",
+    "listed",
+    "mesh",
+    "methods",
+    "object",
+    "object_id",
+    "publisher",
+    "resolved",
+    "returns",
+    "rule",
+    "same_as",
+    "short_id",
+    "source",
+    "tests",
+];
+
+/// The listed members (spec-0.7.1, S2, 16.8): `listed` (true), `mesh` and `last_seen` (a date), with `publisher`,
+/// on a function answer or a find result of a name this mesh lists from another mesh; absent on a name it holds.
+/// `name` is the function name (`None` for a find result without `fn`); every failure is `E_DESCRIBE`.
+fn listed_of(m: &[(String, Value)], name: Option<&str>, publisher: Option<&str>) -> Result<Listed> {
+    let Some(listed) = schema::opt(m, "listed") else {
+        for k in ["mesh", "last_seen"] {
+            if schema::opt(m, k).is_some() {
+                return err(ErrorCode::Describe, &format!("$.{k}"), format!("{k} is given with listed only"));
+            }
+        }
+        return Ok(Listed::default());
+    };
+    if !matches!(listed, Value::Bool(true)) {
+        return err(ErrorCode::Describe, "$.listed", "listed is true when present");
+    }
+    if publisher.is_none() {
+        return err(ErrorCode::Describe, "$.publisher", "a listed result carries publisher");
+    }
+    let Some(name) = name else {
+        return err(ErrorCode::Describe, "$.fn", "a listed result carries fn");
+    };
+    let Some(Value::String(mesh)) = schema::opt(m, "mesh") else {
+        return err(ErrorCode::Describe, "$.mesh", "a listed result carries mesh, the origin of the name's host");
+    };
+    if !lexical::listed_mesh_ok(mesh, name) {
+        return err(ErrorCode::Describe, "$.mesh", "mesh is the origin of the listed name's host, https://<host>");
+    }
+    let Some(Value::String(last_seen)) = schema::opt(m, "last_seen") else {
+        return err(ErrorCode::Describe, "$.last_seen", "a listed result carries last_seen, a date");
+    };
+    lexical::check_date(last_seen, "$.last_seen").map_err(|e| e.recode(ErrorCode::Describe))?;
+    Ok(Listed { listed: true, mesh: Some(mesh.clone()), last_seen: Some(last_seen.clone()) })
+}
+
+/// The listed members of a result, as [`listed_of`] reads them.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct Listed {
+    listed: bool,
+    mesh: Option<String>,
+    last_seen: Option<String>,
 }
 
 /// A find result (C2, the classes round): a JSON object of the mesh's, of which `fn` (a function name, optional),
@@ -313,6 +390,13 @@ pub struct FindResult {
     pub source: Option<String>,
     /// The facets, when the result gives them (C2).
     pub facets: Option<BTreeMap<String, Vec<String>>>,
+    /// Whether the result is of a name this mesh lists from another mesh (`listed`, spec-0.7.1; `false`
+    /// when absent).
+    pub listed: bool,
+    /// The origin of the listed name's host (`mesh`, with `listed` only; spec-0.7.1).
+    pub mesh: Option<String>,
+    /// The date the listing was last seen (`last_seen`, with `listed` only; spec-0.7.1).
+    pub last_seen: Option<String>,
 }
 
 /// Checks a find result (C2, the classes round) given as JSON text; see [`FindResult`].
@@ -348,7 +432,8 @@ pub fn check_find_result(result: &[u8]) -> Result<FindResult> {
         None => None,
     };
     let facets = optional_facets(m, "$")?;
-    Ok(FindResult { publisher, source, facets })
+    let Listed { listed, mesh, last_seen } = listed_of(m, name, publisher.as_deref())?;
+    Ok(FindResult { publisher, source, facets, listed, mesh, last_seen })
 }
 
 /// A describe answer that passed [`check_describe`].
@@ -382,6 +467,13 @@ pub struct Described {
     /// The functions that extend the object's class (the classes round, K9, 16.8): ascending by `function`,
     /// empty when the answer has no `extensions`, and for every other kind of answer.
     pub extensions: Vec<DescribeExtension>,
+    /// Whether a function answer is of a name this mesh lists from another mesh (`listed`, spec-0.7.1, 16.8);
+    /// `false` for every other answer and for a function answer without `listed`.
+    pub listed: bool,
+    /// The origin of the listed name's host (`mesh`, with `listed` only; spec-0.7.1).
+    pub mesh: Option<String>,
+    /// The date the listing was last seen (`last_seen`, with `listed` only; spec-0.7.1).
+    pub last_seen: Option<String>,
 }
 
 /// Checks a describe answer (16.8) given as JSON text against the classes the caller holds
@@ -419,7 +511,17 @@ pub fn check_describe_with(
     let v = json::parse(answer)?;
     json::check_value_depth(&v)?;
     let m = schema::object_or(&v, "$", ErrorCode::Describe, "a describe answer")?;
-    match schema::string_or(m, "kind", "$", ErrorCode::Describe)? {
+    let kind = schema::string_or(m, "kind", "$", ErrorCode::Describe)?;
+    // spec-0.7.1 (S2): a class or function answer ignores each member that no describe answer or find result
+    // defines; one defined for another kind is still refused by the exact check of its kind.
+    let defined: Vec<(String, Value)>;
+    let m = if matches!(kind, "class" | "function") {
+        defined = m.iter().filter(|(k, _)| DESCRIBE_DEFINED.contains(&k.as_str())).cloned().collect();
+        defined.as_slice()
+    } else {
+        m
+    };
+    match kind {
         "class" => check_class(m, held, functions),
         "object" => check_object(m, held),
         "function" => check_function(m, functions),
@@ -520,6 +622,9 @@ fn check_class(
             publisher,
             facets,
             extensions: Vec::new(),
+            listed: false,
+            mesh: None,
+            last_seen: None,
         });
     };
     // Step 5: the descriptor is the held one (equal hashes: equal canonical bytes).
@@ -573,6 +678,9 @@ fn check_class(
         publisher,
         facets,
         extensions: Vec::new(),
+        listed: false,
+        mesh: None,
+        last_seen: None,
     })
 }
 
@@ -684,6 +792,9 @@ fn check_object(m: &[(String, Value)], held: &BTreeMap<String, ClassDescriptor>)
             publisher: None,
             facets: None,
             extensions: extensions.clone(),
+            listed: false,
+            mesh: None,
+            last_seen: None,
         });
     };
     // Step 5: the keys are the class's, of their types, and the methods are the class's.
@@ -731,6 +842,9 @@ fn check_object(m: &[(String, Value)], held: &BTreeMap<String, ClassDescriptor>)
         publisher: None,
         facets: None,
         extensions,
+        listed: false,
+        mesh: None,
+        last_seen: None,
     })
 }
 
@@ -770,7 +884,7 @@ fn check_function(m: &[(String, Value)], functions: &[FunctionDescriptor]) -> Re
     schema::exact(
         m,
         &["kind", "fn", "fn_hash", "args", "returns"],
-        &["description", "tests", "source", "publisher", "facets"],
+        &["description", "tests", "source", "publisher", "facets", "listed", "mesh", "last_seen"],
         "$",
         ErrorCode::Describe,
     )?;
@@ -785,6 +899,7 @@ fn check_function(m: &[(String, Value)], functions: &[FunctionDescriptor]) -> Re
         Some(_) => return err(ErrorCode::Describe, "$.publisher", "publisher is a string"),
         None => None,
     };
+    let listed = listed_of(m, Some(name), publisher.as_deref())?;
     let fn_hash = schema::string_or(m, "fn_hash", "$", ErrorCode::Describe)?;
     lexical::check_hex(fn_hash, 64, "$.fn_hash").map_err(|e| e.recode(ErrorCode::Describe))?;
     let args = schema::get(m, "args");
@@ -830,6 +945,9 @@ fn check_function(m: &[(String, Value)], functions: &[FunctionDescriptor]) -> Re
         publisher,
         facets,
         extensions: Vec::new(),
+        listed: listed.listed,
+        mesh: listed.mesh,
+        last_seen: listed.last_seen,
     })
 }
 
