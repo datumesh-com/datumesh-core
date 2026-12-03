@@ -3,6 +3,30 @@
 All notable changes to `datumesh-core`. The crate follows the specification revision named in
 each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
+## 0.3.15 (unreleased)
+
+Specification: `spec-0.7.1` (datumesh-spec branch `spec-0.7.1` at 0edfd28, not yet released), the listed names (S1, S2),
+the files host (9.10) and `key-not-held` (5.6). Additions only: three codes, two `Answer` members with accessors, one
+builder, and `Described` and `FindResult` members. `public-api.txt` and `public-api-all-features.txt` gain the new lines and
+remove and change none.
+
+- **Codes (10.2).** `E_LISTED_ELSEWHERE`, `E_FILES_DOC` and `E_KEY_NOT_HELD`, appended in that order, reached through
+  `ErrorCode::from_code`. `E_LISTED_ELSEWHERE` is a `not_covered` code (5.5), with `mesh` and `name`. `E_FILES_DOC` is an
+  `error` code. `E_KEY_NOT_HELD` is in no protocol envelope and no `Answer` builder accepts it.
+- **Listed names in `not_covered` (5.5, S1).** `Answer::listed_elsewhere(name, mesh)` builds the envelope with `error`
+  `E_LISTED_ELSEWHERE`. `Answer::mesh` and `Answer::name` read its members, which `to_json` writes back. `check_answer`,
+  `check_slice_answer` and each `check_batch` item require both members, and only with that code. `mesh` is the origin of
+  `name`'s host, `https://<host>`, or for an unrooted host a loopback origin (9.6). A verifier treats it as
+  `E_NAME_UNBOUND`. `Answer::with_error(E_LISTED_ELSEWHERE)` is refused: use the builder.
+- **Listed function answers and find results (16.8, 9.6, S2).** A function answer or a find result of a listed name
+  carries `listed` (true), `mesh`, `publisher` and `last_seen` (a date) together. `Described` and `FindResult` expose
+  `listed`, `mesh` and `last_seen`. A class answer is never listed.
+- **Unknown members (16.8).** A class or function answer ignores each member that no describe answer or find result
+  defines. A member another kind defines is still refused. Object and catalogue answers keep their exact members.
+- **Conformance runner.** `SKIPPED_KINDS` gains the files-host kinds (`files`, `files-bindings`, `files-versions`,
+  `files-members`, `catalog`, `asof-pick`) and `key-not-held`, which tools/files.py checks. `SKIP_REASONS` gives each of the
+  twelve skipped kinds its reason.
+
 ## 0.3.14
 
 The content of 0.3.13, which never reached crates.io: its tag's workflow stopped on a stale `wasm-smoke/Cargo.lock` (it still named core 0.3.12). The tag `v0.3.13` stays where it is (tags are never moved). Nothing else changes.
