@@ -18,7 +18,8 @@ macro_rules! codes {
         /// 10.2 too), then, since 0.3.8 (`spec-0.5.0`), in the order of 10.2: `UnrootedInput`,
         /// `NamespaceSuspended`, the class codes `ClassMember` to `ClassOwner`,
         /// `KeyNormalisation`, `KeyEncoding`, `ShortIdAmbiguous` and `Describe`, then, since 0.3.9
-        /// (`spec-0.6.0`), `WhatifUnsupported` and `WhatifNoSolution`. The formula
+        /// (`spec-0.6.0`), `WhatifUnsupported` and `WhatifNoSolution`, then, since 0.3.15 (`spec-0.7.1`),
+        /// `ListedElsewhere`, `FilesDoc` and `KeyNotHeld`. The formula
         /// codes of SPEC 15.11 are not verification codes
         /// and have no variant; the envelope's `fault` is a [`crate::Fault`].
         #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -203,6 +204,15 @@ codes! {
     /// A `whatif` `solve` found no value of `vary` within its bounds and fuel (5.9; `spec-0.6.0`).
     /// The fault of a `not_covered` envelope; never a verification result.
     WhatifNoSolution = "E_WHATIF_NO_SOLUTION",
+    /// In a `not_covered` envelope's `error`, with `mesh` and `name` (5.5, `spec-0.7.1`): the name is
+    /// listed here from another mesh. A verifier treats it as [`ErrorCode::NameUnbound`]. A mesh's code.
+    ListedElsewhere = "E_LISTED_ELSEWHERE",
+    /// In an `error` envelope (5.5, `spec-0.7.1`): the files host could not serve the document. A mesh's
+    /// code, never a verification result.
+    FilesDoc = "E_FILES_DOC",
+    /// A key the reference mesh's convenience routes hold no record of (5.6, `spec-0.7.1`). Never in a
+    /// protocol envelope; a client-side or convenience-route code only.
+    KeyNotHeld = "E_KEY_NOT_HELD",
 }
 
 impl fmt::Display for ErrorCode {
