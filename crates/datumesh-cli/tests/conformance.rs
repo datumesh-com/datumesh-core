@@ -93,7 +93,7 @@ fn run_line_output_shape() {
 fn the_files_kinds_and_key_not_held_are_skipped_with_a_reason() {
     let mut want: Vec<&str> = FORMULA_KINDS.iter().chain(FILES_KINDS.iter()).copied().collect();
     want.sort_unstable();
-    let mut skipped: Vec<&str> = datumesh_cli::SKIPPED_KINDS.iter().copied().collect();
+    let mut skipped: Vec<&str> = datumesh_cli::SKIPPED_KINDS.to_vec();
     skipped.sort_unstable();
     assert_eq!(skipped, want);
     let mut with_reason = Vec::new();
