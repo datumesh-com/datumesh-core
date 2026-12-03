@@ -15,7 +15,12 @@
 //! `normalisation`, `describe`, `envelope`, and the new kind `find-result`) and 61 `call` and `formula`, which stay
 //! skipped: 1277 run, 783 skipped. The 0.7 round (datumesh-spec-cr 8ca67ea, spec-0.7.0 draft) adds 74 vectors: 65 of the
 //! kinds a verifier runs (19 `receipt` with withdrawals, 38 `envelope` with withdrawals and slice `members`, 8 `jcs`
-//! test case ids) and 9 `formula-eval`, which stay skipped: 1342 run, 792 skipped.
+//! test case ids) and 9 `formula-eval`, which stay skipped: 1342 run, 792 skipped. spec-0.7.1 (the branch spec-0.7.1 at
+//! 0edfd28, not yet released) adds 161: 43 of the kinds a verifier runs (`envelope`, `describe`, `find-result`, `mesh`) and
+//! 118 of kinds it does not: the kinds of a host of plain files (`files`, `files-bindings`, `files-versions`,
+//! `files-members`, `catalog`, `asof-pick`), checked by the spec's tools/files.py (a verifier verifies given receipts and
+//! resolves no names; CONTRACT-spec-0.7.1 S7, F2.6), and `key-not-held`, the body of the reference mesh's convenience
+//! routes, carried by no protocol envelope (S8, 5.6): 1388 run, 912 skipped.
 
 use std::path::{Path, PathBuf};
 
@@ -32,19 +37,28 @@ fn vectors() -> Vec<PathBuf> {
 /// The kinds for formula evaluators, not for verifier libraries (SPEC 11, spec-0.4.0).
 const FORMULA_KINDS: [&str; 5] = ["formula", "formula-eval", "excel", "decimal", "call"];
 
+/// spec-0.7.1: the kinds of a host of plain files (9.10), checked by the spec's tools/files.py, not by verifier
+/// libraries (CONTRACT-spec-0.7.1 S7, F2.6), and the convenience-route body `key-not-held` (S8, 5.6).
+const FILES_KINDS: [&str; 7] =
+    ["files", "files-bindings", "files-versions", "files-members", "catalog", "asof-pick", "key-not-held"];
+
+fn skipped_kind(kind: &str) -> bool {
+    FORMULA_KINDS.contains(&kind) || FILES_KINDS.contains(&kind)
+}
+
 #[test]
 fn every_vector_passes() {
     let files = vectors();
     assert_eq!(
         files.len(),
-        2139,
-        "spec-0.7.0 draft (3fa35db) has 2139 vectors: 2060 of the classes round (ba988ea), 75 of the 0.7 round (8ca67ea) and 4 of 938621d/4196c5a (2 receipt, 2 formula-eval)"
+        2300,
+        "spec-0.7.1 (0edfd28, not yet released) has 2300 vectors: the 2139 of spec-0.7.0 (3fa35db) and 161 new"
     );
     let mut failures = Vec::new();
     let mut applicable = 0;
     for f in &files {
         let v = json::parse(&std::fs::read(f).unwrap()).unwrap_or_else(|e| panic!("{}: {e}", f.display()));
-        if FORMULA_KINDS.contains(&v.get("kind").and_then(json::Value::as_str).unwrap_or("")) {
+        if skipped_kind(v.get("kind").and_then(json::Value::as_str).unwrap_or("")) {
             continue;
         }
         applicable += 1;
@@ -53,8 +67,8 @@ fn every_vector_passes() {
             failures.push(format!("{}: {}", f.display(), problems.join("; ")));
         }
     }
-    assert_eq!(applicable, 1345, "vectors a verifier library runs");
-    assert_eq!(files.len() - applicable, 794, "vectors skipped: the kinds for formula evaluators");
+    assert_eq!(applicable, 1388, "vectors a verifier library runs");
+    assert_eq!(files.len() - applicable, 912, "vectors skipped: the formula-evaluator kinds (794) and spec-0.7.1's files-host and key-not-held kinds (118)");
     assert!(failures.is_empty(), "{} of {applicable} vectors fail:\n{}", failures.len(), failures.join("\n"));
 }
 
