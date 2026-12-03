@@ -94,7 +94,7 @@ fn every_envelope_vector_through_check_envelope_any() {
             (_, other) => panic!("{id}: {other:?}"),
         }
     }
-    assert_eq!(pending, 4);
+    assert_eq!(pending, 5); // spec-0.7.1 adds envelope/pending-reused-for-repeat (a reused job, S4)
 }
 
 #[test]
