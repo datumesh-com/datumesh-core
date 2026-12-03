@@ -209,6 +209,33 @@ pub(crate) fn loopback_origin(u: &str) -> Option<&str> {
     Some(&u[..u.len() - path.len() - 1])
 }
 
+/// spec-0.7.1 (S1, S2, 9.6): the `mesh` of a listed name is the origin of the name's host, `https://<host>`; for
+/// an unrooted host (a last label `invalid`, 2.5) it may instead be a loopback origin: `http://127.0.0.1`,
+/// `http://[::1]` or `http://localhost`, with an optional port of 1 to 65535 written without leading zeros.
+pub(crate) fn listed_mesh_ok(mesh: &str, name: &str) -> bool {
+    let host = name.split('/').next().unwrap_or("");
+    if mesh == format!("https://{host}") {
+        return true;
+    }
+    let Some(rest) = mesh.strip_prefix("http://") else { return false };
+    if host.rsplit('.').next() != Some("invalid") {
+        return false;
+    }
+    for h in ["127.0.0.1", "[::1]", "localhost"] {
+        if let Some(after) = rest.strip_prefix(h) {
+            if after.is_empty() {
+                return true;
+            }
+            let Some(port) = after.strip_prefix(':') else { return false };
+            return port.len() <= 5
+                && port.starts_with(|c: char| ('1'..='9').contains(&c))
+                && port.bytes().all(|c| c.is_ascii_digit())
+                && port.parse::<u32>().is_ok_and(|p| p <= 65535);
+        }
+    }
+    false
+}
+
 /// A fully qualified function name (2.3): namespace, `/`, name; at most 512 characters.
 pub fn check_function_name(s: &str, path: &str) -> Result<()> {
     let Some((ns, f)) = s.rsplit_once('/') else {

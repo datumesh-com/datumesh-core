@@ -109,9 +109,11 @@ impl AnswerOutcome {
                 (&["receipt", "trust", "age_seconds"], &["superseded_by", "reason", "fn_hash", "resolved", "shadows"])
             }
             // spec-0.7.0: receipt, trust and reason with a withdrawal, reason alone with a label's answer.
-            AnswerOutcome::NotCovered => {
-                (&[], &["fault", "error", "fn_hash", "reason", "receipt", "resolved", "shadows", "trust"])
-            }
+            // spec-0.7.1: mesh and name, with E_LISTED_ELSEWHERE only (5.5).
+            AnswerOutcome::NotCovered => (
+                &[],
+                &["fault", "error", "fn_hash", "mesh", "name", "reason", "receipt", "resolved", "shadows", "trust"],
+            ),
             AnswerOutcome::Unlicensed => (&[], &["fn_hash", "resolved", "shadows"]),
             AnswerOutcome::PaymentRequired => (&["quote"], &["fn_hash", "resolved", "shadows"]),
             AnswerOutcome::RateLimited => (&["retry_after_seconds"], &["fn_hash"]),
@@ -237,6 +239,11 @@ pub struct Answer {
     pub scenario: Option<Scenario>,
     /// The path of an evaluation cycle (`error` with `E_EVAL_UNAVAILABLE`, 5.5, `spec-0.6.0`).
     pub cycle: Option<Cycle>,
+    /// The origin of the listed name's host (`not_covered` with `E_LISTED_ELSEWHERE` only, 5.5, `spec-0.7.1`).
+    mesh: Option<String>,
+    /// The full function name that is listed from another mesh (`not_covered` with `E_LISTED_ELSEWHERE` only,
+    /// 5.5, `spec-0.7.1`).
+    name: Option<String>,
     /// The HTTP status to send (`error`'s exact 5xx); checked answers carry the one received.
     status: u16,
 }
@@ -262,6 +269,8 @@ fn bare(outcome: AnswerOutcome) -> Answer {
         shadows: None,
         scenario: None,
         cycle: None,
+        mesh: None,
+        name: None,
         status: outcome.status(),
     }
 }
@@ -282,7 +291,10 @@ fn code_allowed(outcome: AnswerOutcome, code: ErrorCode, job_url: bool) -> bool 
                 // spec-0.6.0: the whatif codes, in a whatif request only (checked by the caller).
                 || matches!(code, ErrorCode::WhatifUnsupported | ErrorCode::SliceMember)
         }
-        AnswerOutcome::NotCovered => matches!(code, ErrorCode::NameUnbound | ErrorCode::NamespaceSuspended),
+        // spec-0.7.1: E_LISTED_ELSEWHERE, with mesh and name (5.5).
+        AnswerOutcome::NotCovered => {
+            matches!(code, ErrorCode::NameUnbound | ErrorCode::NamespaceSuspended | ErrorCode::ListedElsewhere)
+        }
         // 5.5 (spec-0.5.0): every code of 10.2 but exactly these. The define and write codes are
         // never in a read envelope; the class codes are define's, E_DESCRIBE a client's, and the
         // two key codes are `bad_request`'s when a call raises them.
@@ -310,6 +322,10 @@ fn code_allowed(outcome: AnswerOutcome, code: ErrorCode, job_url: bool) -> bool 
                 // fault's, never an error's (5.5; the 10.2 table's "whatif" codes).
                 | ErrorCode::WhatifUnsupported
                 | ErrorCode::WhatifNoSolution
+                // spec-0.7.1: E_LISTED_ELSEWHERE is a not_covered's, and E_KEY_NOT_HELD is in no protocol
+                // envelope (5.5); E_FILES_DOC is an error's.
+                | ErrorCode::ListedElsewhere
+                | ErrorCode::KeyNotHeld
         ),
         _ => false,
     }
@@ -334,6 +350,22 @@ impl Answer {
     /// `not_covered` (404).
     pub fn not_covered() -> Answer {
         bare(AnswerOutcome::NotCovered)
+    }
+
+    /// `not_covered` (404) with `error` `E_LISTED_ELSEWHERE`, `mesh` and `name` (5.5, `spec-0.7.1`): the name
+    /// is listed here from another mesh, whose origin is `mesh`. `E_ENVELOPE` when `name` is not a function name,
+    /// or `mesh` is not the origin of its host (9.6 for an unrooted host, a loopback origin).
+    pub fn listed_elsewhere(name: &str, mesh: &str) -> Result<Answer> {
+        lexical::check_function_name(name, "$.name").map_err(|e| e.recode(ErrorCode::Envelope))?;
+        if !lexical::listed_mesh_ok(mesh, name) {
+            return env_err("$.mesh", "mesh is the origin of the listed name's host, https://<host>");
+        }
+        Ok(Answer {
+            error: Some(ErrorCode::ListedElsewhere),
+            mesh: Some(mesh.into()),
+            name: Some(name.into()),
+            ..bare(AnswerOutcome::NotCovered)
+        })
     }
 
     /// `not_covered` (404) with a withdrawal (5.5, `spec-0.7.0`): the cell's latest version as of
@@ -450,6 +482,10 @@ impl Answer {
     /// A `not_covered` answer with `error` (only `E_NAME_UNBOUND`, and not with a fault);
     /// `E_ENVELOPE` otherwise.
     pub fn with_error(self, code: ErrorCode) -> Result<Answer> {
+        // E_LISTED_ELSEWHERE needs mesh and name: Answer::listed_elsewhere makes it.
+        if code == ErrorCode::ListedElsewhere {
+            return env_err("$.error", "E_LISTED_ELSEWHERE needs mesh and name: Answer::listed_elsewhere");
+        }
         if self.outcome != AnswerOutcome::NotCovered || self.fault.is_some() || !code_allowed(self.outcome, code, false)
         {
             return env_err("$.error", "not_covered carries E_NAME_UNBOUND or E_NAMESPACE_SUSPENDED, not with a fault");
@@ -489,6 +525,16 @@ impl Answer {
     /// The HTTP status: the outcome's, or for a checked answer the one received.
     pub fn status(&self) -> u16 {
         self.status
+    }
+
+    /// The origin of the listed name's host (`mesh`, 5.5, `spec-0.7.1`): with `E_LISTED_ELSEWHERE` only.
+    pub fn mesh(&self) -> Option<&str> {
+        self.mesh.as_deref()
+    }
+
+    /// The full function name listed from another mesh (`name`, 5.5, `spec-0.7.1`): with `E_LISTED_ELSEWHERE` only.
+    pub fn name(&self) -> Option<&str> {
+        self.name.as_deref()
     }
 
     /// The JSON form of the envelope.
@@ -532,6 +578,12 @@ impl Answer {
         }
         if let Some(e) = self.error {
             m.push(("error".into(), s(e.as_str())));
+        }
+        if let Some(x) = &self.mesh {
+            m.push(("mesh".into(), s(x)));
+        }
+        if let Some(x) = &self.name {
+            m.push(("name".into(), s(x)));
         }
         if let Some(f) = self.fault {
             m.push(("fault".into(), s(f.as_str())));
@@ -605,6 +657,9 @@ impl Answer {
         }
         if self.withdrawn.is_some() {
             return env_err("$.receipt", "a withdrawal is read by check_answer");
+        }
+        if self.mesh.is_some() || self.name.is_some() {
+            return env_err("$.mesh", "mesh and name are read by check_answer");
         }
         let outcome = match self.outcome {
             AnswerOutcome::Ok => Outcome::Ok,
@@ -1111,6 +1166,25 @@ fn check_members(m: &[(String, Value)], outcome: AnswerOutcome, ctx: &Ctx<'_>, i
             Some(c) if code_allowed(outcome, c, ctx.job_url()) && whatif_code_ok(outcome, c, ctx) => a.error = Some(c),
             _ => return env_err("$.error", format!("{e:?} is not a code this outcome can carry")),
         }
+    }
+    // spec-0.7.1 (S1): mesh and name are present exactly with E_LISTED_ELSEWHERE, and check against it.
+    let listed = a.error == Some(ErrorCode::ListedElsewhere);
+    if listed != schema::opt(m, "mesh").is_some() || listed != schema::opt(m, "name").is_some() {
+        return env_err("$.mesh", "mesh and name are present exactly with E_LISTED_ELSEWHERE");
+    }
+    if listed {
+        let Some(Value::String(name)) = schema::opt(m, "name") else {
+            return env_err("$.name", "name is a full function name");
+        };
+        lexical::check_function_name(name, "$.name").map_err(|e| e.recode(ErrorCode::Envelope))?;
+        let Some(Value::String(mesh)) = schema::opt(m, "mesh") else {
+            return env_err("$.mesh", "mesh is the origin of the listed name's host, https://<host>");
+        };
+        if !lexical::listed_mesh_ok(mesh, name) {
+            return env_err("$.mesh", "mesh is the origin of the listed name's host, https://<host>");
+        }
+        a.name = Some(name.clone());
+        a.mesh = Some(mesh.clone());
     }
     if let Some(sc) = schema::opt(m, "scenario") {
         a.scenario = Some(scenario_of(sc)?);
