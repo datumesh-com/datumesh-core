@@ -658,9 +658,6 @@ impl Answer {
         if self.withdrawn.is_some() {
             return env_err("$.receipt", "a withdrawal is read by check_answer");
         }
-        if self.mesh.is_some() || self.name.is_some() {
-            return env_err("$.mesh", "mesh and name are read by check_answer");
-        }
         let outcome = match self.outcome {
             AnswerOutcome::Ok => Outcome::Ok,
             AnswerOutcome::Stale => Outcome::Stale,
