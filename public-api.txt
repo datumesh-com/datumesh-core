@@ -238,6 +238,7 @@ pub datumesh_core::ErrorCode::ClassParent
 pub datumesh_core::ErrorCode::Describe
 pub datumesh_core::ErrorCode::Envelope
 pub datumesh_core::ErrorCode::EvalUnavailable
+pub datumesh_core::ErrorCode::FilesDoc
 pub datumesh_core::ErrorCode::FnHashMismatch
 pub datumesh_core::ErrorCode::FnUnavailable
 pub datumesh_core::ErrorCode::ForeignUnavailable
@@ -249,9 +250,11 @@ pub datumesh_core::ErrorCode::JobUnknown
 pub datumesh_core::ErrorCode::KeyDoc
 pub datumesh_core::ErrorCode::KeyEncoding
 pub datumesh_core::ErrorCode::KeyNormalisation
+pub datumesh_core::ErrorCode::KeyNotHeld
 pub datumesh_core::ErrorCode::KeyNotValid
 pub datumesh_core::ErrorCode::KeyUnavailable
 pub datumesh_core::ErrorCode::KeyUnknown
+pub datumesh_core::ErrorCode::ListedElsewhere
 pub datumesh_core::ErrorCode::MeshDoc
 pub datumesh_core::ErrorCode::NameUnbound
 pub datumesh_core::ErrorCode::NamespaceSuspended
@@ -674,6 +677,9 @@ pub fn datumesh_core::Answer::bad_request(datumesh_core::ErrorCode) -> datumesh_
 pub fn datumesh_core::Answer::error(datumesh_core::ErrorCode) -> datumesh_core::Result<datumesh_core::Answer>
 pub fn datumesh_core::Answer::foreign_unavailable(datumesh_core::ForeignDetail) -> datumesh_core::Answer
 pub fn datumesh_core::Answer::label_withdrawn(&str) -> datumesh_core::Result<datumesh_core::Answer>
+pub fn datumesh_core::Answer::listed_elsewhere(&str, &str) -> datumesh_core::Result<datumesh_core::Answer>
+pub fn datumesh_core::Answer::mesh(&self) -> core::option::Option<&str>
+pub fn datumesh_core::Answer::name(&self) -> core::option::Option<&str>
 pub fn datumesh_core::Answer::not_covered() -> datumesh_core::Answer
 pub fn datumesh_core::Answer::ok(datumesh_core::Receipt, datumesh_core::TrustLabel) -> datumesh_core::Answer
 pub fn datumesh_core::Answer::page(datumesh_core::SlicePage) -> datumesh_core::Answer
@@ -940,6 +946,9 @@ pub datumesh_core::Described::facets: core::option::Option<alloc::collections::b
 pub datumesh_core::Described::fn_hash: core::option::Option<alloc::string::String>
 pub datumesh_core::Described::function: core::option::Option<alloc::string::String>
 pub datumesh_core::Described::kind: datumesh_core::DescribeKind
+pub datumesh_core::Described::last_seen: core::option::Option<alloc::string::String>
+pub datumesh_core::Described::listed: bool
+pub datumesh_core::Described::mesh: core::option::Option<alloc::string::String>
 pub datumesh_core::Described::object_id: core::option::Option<alloc::string::String>
 pub datumesh_core::Described::publisher: core::option::Option<alloc::string::String>
 pub datumesh_core::Described::source: core::option::Option<datumesh_core::DescribeSource>
@@ -1059,6 +1068,9 @@ pub fn datumesh_core::Evaluation::hash<__H: core::hash::Hasher>(&self, &mut __H)
 impl core::marker::StructuralPartialEq for datumesh_core::Evaluation
 #[non_exhaustive] pub struct datumesh_core::FindResult
 pub datumesh_core::FindResult::facets: core::option::Option<alloc::collections::btree::map::BTreeMap<alloc::string::String, alloc::vec::Vec<alloc::string::String>>>
+pub datumesh_core::FindResult::last_seen: core::option::Option<alloc::string::String>
+pub datumesh_core::FindResult::listed: bool
+pub datumesh_core::FindResult::mesh: core::option::Option<alloc::string::String>
 pub datumesh_core::FindResult::publisher: core::option::Option<alloc::string::String>
 pub datumesh_core::FindResult::source: core::option::Option<alloc::string::String>
 impl core::clone::Clone for datumesh_core::FindResult
