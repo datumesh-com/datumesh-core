@@ -18,12 +18,46 @@ use datumesh_core::{
     Receipt, Reference, Request, Retrieval, Scalar, Slice, SliceRequest,
 };
 
-/// The vector kinds for formula evaluators (SPEC 11, `spec-0.4.0`; `call` since `spec-0.4.2`):
-/// a verifier library does not run them. The kinds of `spec-0.5.0` that a verifier library
-/// does run are `class`, `normalisation`, `key`, `describe` and `define`, besides the new
-/// `envelope`, `mesh`, `function`, `licence` and `entitlement` vectors. `run-vectors` answers each with `{"error": null, "id": …, "skipped": <kind>}`
-/// and `check` counts them as skipped.
-pub const SKIPPED_KINDS: [&str; 5] = ["formula", "formula-eval", "excel", "decimal", "call"];
+/// The vector kinds this runner skips: those for formula evaluators (SPEC 11, `spec-0.4.0`; `call` since
+/// `spec-0.4.2`), and since `spec-0.7.1` the kinds of the files host (9.10: `files`, `files-bindings`,
+/// `files-versions`, `files-members`, `catalog`, `asof-pick`) and `key-not-held` (5.6), which a verifier library
+/// does not run. The kinds of `spec-0.5.0` that a verifier library does run are `class`, `normalisation`, `key`,
+/// `describe` and `define`, besides the new `envelope`, `mesh`, `function`, `licence` and `entitlement` vectors.
+/// `run-vectors` answers each with `{"error": null, "id": …, "skipped": <kind>}` and `check` counts them as skipped.
+pub const SKIPPED_KINDS: [&str; 12] = [
+    "formula",
+    "formula-eval",
+    "excel",
+    "decimal",
+    "call",
+    "files",
+    "files-bindings",
+    "files-versions",
+    "files-members",
+    "catalog",
+    "asof-pick",
+    "key-not-held",
+];
+
+/// The reason each kind of [`SKIPPED_KINDS`] is skipped (kind, reason), spec-0.7.1. The files kinds and
+/// `key-not-held` are checked by the reference checker tools/files.py, not by a verifier library.
+pub const SKIP_REASONS: [(&str, &str); 12] = [
+    ("formula", "a formula vector (SPEC 15): a verifier library does not evaluate formulas, tools/formula.py does"),
+    ("formula-eval", "a formula evaluation vector (SPEC 15): a verifier library does not evaluate formulas"),
+    ("excel", "an Excel function vector (SPEC 15): a formula evaluator's, not a verifier library's"),
+    ("decimal", "a decimal arithmetic vector (SPEC 15): a formula evaluator's, not a verifier library's"),
+    ("call", "a call vector (5.9, SPEC 15): a formula evaluator's, not a verifier library's"),
+    ("files", "a files document (9.10): checked by the reference checker tools/files.py, not a verifier library"),
+    ("files-bindings", "an index of name bindings (9.10): checked by the reference checker tools/files.py"),
+    ("files-versions", "an index of versions (9.10): checked by the reference checker tools/files.py"),
+    ("files-members", "an index of slice members (9.10): checked by the reference checker tools/files.py"),
+    ("catalog", "a publisher's catalogue (9.10): checked by the reference checker tools/files.py"),
+    ("asof-pick", "the version picked at an asof from a versions file (9.10): checked by tools/files.py"),
+    (
+        "key-not-held",
+        "the 404 body of the convenience routes (5.6): checked by tools/files.py, never a protocol envelope",
+    ),
+];
 
 /// Whether a vector is of a kind this runner skips ([`SKIPPED_KINDS`]).
 pub fn skipped(v: &Value) -> bool {
@@ -694,7 +728,7 @@ pub fn check(dir: &Path) -> ExitCode {
     }
     let total = files.len() - skips;
     if skips > 0 {
-        println!("{skips} vectors skipped (kinds for formula evaluators: {})", SKIPPED_KINDS.join(", "));
+        println!("{skips} vectors skipped (kinds a verifier library does not run: {})", SKIPPED_KINDS.join(", "));
     }
     println!("{passed}/{total} vectors pass");
     if passed == total {
