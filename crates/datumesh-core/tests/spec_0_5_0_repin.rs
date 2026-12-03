@@ -113,7 +113,7 @@ mod point2 {
     use super::*;
 
     /// 5.5: "any code in 10.2 except exactly these".
-    const REFUSED: [&str; 20] = [
+    const REFUSED: [&str; 22] = [
         // the client's codes
         "E_ENVELOPE",
         "E_DESCRIBE",
@@ -139,6 +139,10 @@ mod point2 {
         // not_covered fault: neither is an error envelope's.
         "E_WHATIF_UNSUPPORTED",
         "E_WHATIF_NO_SOLUTION",
+        // spec-0.7.1: E_LISTED_ELSEWHERE is a not_covered code, E_KEY_NOT_HELD a code of the convenience routes no
+        // protocol envelope carries (5.5). E_FILES_DOC is not refused: an error envelope may carry it.
+        "E_LISTED_ELSEWHERE",
+        "E_KEY_NOT_HELD",
     ];
 
     #[test]

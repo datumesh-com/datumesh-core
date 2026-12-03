@@ -102,8 +102,9 @@ mod codes {
             NEW_CODES.iter().map(|(t, _)| *t).chain(["E_WHATIF_UNSUPPORTED", "E_WHATIF_NO_SOLUTION"]).collect();
         assert_eq!(after, want, "10.2 order of the codes since spec-0.5.0, then the whatif codes of spec-0.6.0");
 
-        // spec-0.6.0 appends the two whatif codes (spec_0_6_0_api.rs): 65 codes.
-        assert_eq!(ErrorCode::ALL.len(), 65);
+        // spec-0.6.0 appends the two whatif codes (spec_0_6_0_api.rs): 65 codes; spec-0.7.1 three more
+        // (spec_0_7_1_api.rs): 68.
+        assert_eq!(ErrorCode::ALL.len(), 68);
         assert_eq!(ErrorCode::ALL[48], ErrorCode::ForeignUnavailable);
         for (i, (text, code)) in NEW_CODES.iter().enumerate() {
             assert_eq!(ErrorCode::ALL[49 + i], *code);

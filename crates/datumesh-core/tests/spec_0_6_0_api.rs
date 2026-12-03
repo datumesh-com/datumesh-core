@@ -60,10 +60,12 @@ fn same_json(a: &[u8], b: &[u8]) {
 
 #[test]
 fn the_new_codes_follow_describe_in_10_2_order() {
-    let n = ErrorCode::ALL.len();
+    // spec-0.7.1 appends three codes after them (spec_0_7_1_api.rs).
+    let n = ErrorCode::ALL.iter().position(|c| *c == ErrorCode::Describe).unwrap() + 3;
     assert_eq!(ErrorCode::ALL[n - 3], ErrorCode::Describe);
     assert_eq!(ErrorCode::ALL[n - 2], ErrorCode::WhatifUnsupported);
     assert_eq!(ErrorCode::ALL[n - 1], ErrorCode::WhatifNoSolution);
+    assert_eq!(ErrorCode::ALL.len(), n + 3);
     assert_eq!(ErrorCode::WhatifUnsupported.as_str(), "E_WHATIF_UNSUPPORTED");
     assert_eq!(ErrorCode::WhatifNoSolution.as_str(), "E_WHATIF_NO_SOLUTION");
     assert_eq!(ErrorCode::from_code("E_WHATIF_UNSUPPORTED"), Some(ErrorCode::WhatifUnsupported));
