@@ -983,7 +983,11 @@ mod describe {
         for required in ["kind", "class", "class_hash", "descriptor", "methods"] {
             assert_eq!(code(&v, &edit(&a, &[required], None)), ErrorCode::Describe, "without {required}");
         }
-        assert_eq!(code(&v, &edit(&a, &["x"], Some(text("y")))), ErrorCode::Describe);
+        // spec-0.7.1 (16.8, D127): a member no describe answer or find result defines is ignored in a class answer; a
+        // member another kind defines (a function answer's fn_hash, an object answer's call) is still refused.
+        assert!(check(&v, &edit(&a, &["x"], Some(text("y")))).is_ok());
+        assert_eq!(code(&v, &edit(&a, &["fn_hash"], Some(text(&"ab".repeat(32))))), ErrorCode::Describe);
+        assert_eq!(code(&v, &edit(&a, &["call"], Some(text("y")))), ErrorCode::Describe);
         assert_eq!(code(&v, &edit(&a, &["kind"], Some(text("Class")))), ErrorCode::Describe);
         assert_eq!(code(&v, &edit(&a, &["kind"], Some(text("instance")))), ErrorCode::Describe);
         assert_eq!(code(&v, &edit(&a, &["class"], Some(Value::Bool(true)))), ErrorCode::Describe);
@@ -1045,8 +1049,8 @@ mod describe {
         for required in ["kind", "object", "object_id", "short_id", "call", "methods"] {
             assert_eq!(code(&v, &edit(&a, &[required], None)), ErrorCode::Describe, "without {required}");
         }
-        assert_eq!(code(&v, &edit(&a, &["x"], Some(text("y")))), ErrorCode::Describe);
-        // object_id is the object's id; short_id its first 12 digits (the vectors: other id, 11 digits).
+        assert_eq!(code(&v, &edit(&a, &["x"], Some(text("y")))), ErrorCode::Describe); // object answers stay exact (16.8, D127)
+                                                                                       // object_id is the object's id; short_id its first 12 digits (the vectors: other id, 11 digits).
         let id = str_of(&a, "object_id");
         assert_eq!(code(&v, &edit(&a, &["object_id"], Some(text(&"ab".repeat(32))))), ErrorCode::Describe);
         assert_eq!(code(&v, &edit(&a, &["object_id"], Some(text(&id.to_uppercase())))), ErrorCode::Describe);
