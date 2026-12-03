@@ -68,7 +68,11 @@ fn every_vector_passes() {
         }
     }
     assert_eq!(applicable, 1388, "vectors a verifier library runs");
-    assert_eq!(files.len() - applicable, 912, "vectors skipped: the formula-evaluator kinds (794) and spec-0.7.1's files-host and key-not-held kinds (118)");
+    assert_eq!(
+        files.len() - applicable,
+        912,
+        "vectors skipped: the formula-evaluator kinds (794) and spec-0.7.1's files-host and key-not-held kinds (118)"
+    );
     assert!(failures.is_empty(), "{} of {applicable} vectors fail:\n{}", failures.len(), failures.join("\n"));
 }
 
@@ -80,6 +84,37 @@ fn run_line_output_shape() {
     let out = datumesh_cli::run(&v).unwrap();
     let names: Vec<&str> = out.iter().map(|(k, _)| k.as_str()).collect();
     assert_eq!(names, ["key_id"]);
+}
+
+/// spec-0.7.1: the files-host kinds and `key-not-held` are not a verifier library's; the runner lists them with the
+/// formula-evaluator kinds in `SKIPPED_KINDS`, gives every skipped kind its reason in `SKIP_REASONS` (kind, reason),
+/// the files kinds' and `key-not-held`'s naming the reference checker tools/files.py, and skips every such vector.
+#[test]
+fn the_files_kinds_and_key_not_held_are_skipped_with_a_reason() {
+    let mut want: Vec<&str> = FORMULA_KINDS.iter().chain(FILES_KINDS.iter()).copied().collect();
+    want.sort_unstable();
+    let mut skipped: Vec<&str> = datumesh_cli::SKIPPED_KINDS.iter().copied().collect();
+    skipped.sort_unstable();
+    assert_eq!(skipped, want);
+    let mut with_reason = Vec::new();
+    for &(kind, reason) in datumesh_cli::SKIP_REASONS.iter() {
+        assert!(!reason.trim().is_empty(), "{kind}: a reason");
+        if FILES_KINDS.contains(&kind) {
+            assert!(reason.contains("tools/files.py"), "{kind}: {reason}");
+        }
+        with_reason.push(kind);
+    }
+    with_reason.sort_unstable();
+    assert_eq!(with_reason, want);
+    let mut n = 0;
+    for f in vectors() {
+        let v = json::parse(&std::fs::read(&f).unwrap()).unwrap();
+        if FILES_KINDS.contains(&v.get("kind").and_then(json::Value::as_str).unwrap_or("")) {
+            assert!(datumesh_cli::skipped(&v), "{}", f.display());
+            n += 1;
+        }
+    }
+    assert_eq!(n, 118);
 }
 
 /// `find-result` (the classes round) is a kind a verifier runs: it is not among the skipped kinds, and a result
