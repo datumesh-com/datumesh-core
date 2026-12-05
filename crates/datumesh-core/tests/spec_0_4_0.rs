@@ -131,7 +131,7 @@ fn units_resolve_for_descriptors_with_order() {
 fn slice_vectors_through_slice_and_manifest() {
     let mut groups = vectors("slice");
     groups.extend(vectors("invalid").into_iter().filter(|v| str_of(v, "kind") == "slice"));
-    assert_eq!(groups.len(), 18);
+    assert_eq!(groups.len(), 18 + 5); // spec-0.7.3: the units round adds 5 range objects (integer, year, month)
     for v in groups {
         let id = str_of(&v, "id");
         let parsed = json::parse(input(&v)).unwrap();

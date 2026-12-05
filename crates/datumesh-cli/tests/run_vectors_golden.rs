@@ -31,7 +31,11 @@
 //! 2300 vector files; its lines of the 2139 older vectors are those of `run-vectors-spec-0.7.0.jsonl`, in the same order, and of
 //! the 161 new ones 43 are run (`envelope`, `describe`, `find-result`, `mesh`) and 118 skipped: the kinds of a host of plain
 //! files (`files`, `files-bindings`, `files-versions`, `files-members`, `catalog`, `asof-pick`), checked by the spec's
-//! tools/files.py, and `key-not-held`, the body of the reference mesh's convenience routes (`tools/gen_golden.py` skips them). The crosscheck harness depends on this interface, so any change to it must be
+//! tools/files.py, and `key-not-held`, the body of the reference mesh's convenience routes (`tools/gen_golden.py` skips them). `run-vectors-spec-0.7.3.jsonl` (datumesh-spec branch spec-0.7.3 at dc99621, not yet released) is derived the same
+//! way from the 2636 vector files; its lines of the 2300 older vectors are those of `run-vectors-spec-0.7.1.jsonl`, in the
+//! same order, and of the 336 new ones the 53 `decimal/sample-*` of the X round and the 117 `call`, `formula` and
+//! `formula-eval` of the units round are skipped, and the units round's 166 others (`scalar`, `function`, `unit`, `uri`,
+//! `slice`, `receipt`) are run. The crosscheck harness depends on this interface, so any change to it must be
 //! deliberate.
 
 use std::io::Write;
@@ -65,7 +69,7 @@ fn run_vectors_output_is_the_expected_output() {
     let out = child.wait_with_output().unwrap();
     writer.join().unwrap().unwrap();
     assert!(out.status.success());
-    let want = std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/run-vectors-spec-0.7.1.jsonl")).unwrap();
+    let want = std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/run-vectors-spec-0.7.3.jsonl")).unwrap();
     let got = String::from_utf8(out.stdout).unwrap();
     let want = String::from_utf8(want).unwrap();
     assert_eq!(got.lines().count(), files.len());
