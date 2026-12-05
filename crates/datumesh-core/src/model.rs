@@ -7,8 +7,10 @@ use crate::json::{self, jcs_sorted, Value};
 use crate::lexical::{self, limits};
 use crate::schema;
 
-/// One of the six scalar types (3).
+/// The scalar types (3): the six of the first revisions, then, since `spec-0.7.3`, integers,
+/// years and months (3.8, 3.9). Non-exhaustive: a later type is an addition.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
 pub enum Type {
     /// An exact decimal written as a string (3.1).
     Number,
@@ -22,6 +24,12 @@ pub enum Type {
     Instant,
     /// `<sha256>:<length>:<media type>` (3.7).
     Blob,
+    /// A whole number with no unit, in its one form (3.8, `spec-0.7.3`).
+    Integer,
+    /// A year, `YYYY` from `0001` to `9999` (3.9, `spec-0.7.3`).
+    Year,
+    /// A month, `YYYY-MM` (3.9, `spec-0.7.3`).
+    Month,
 }
 
 impl Type {
@@ -34,6 +42,9 @@ impl Type {
             Type::Date => "date",
             Type::Instant => "instant",
             Type::Blob => "blob",
+            Type::Integer => "integer",
+            Type::Year => "year",
+            Type::Month => "month",
         }
     }
 
@@ -46,6 +57,9 @@ impl Type {
             "date" => Type::Date,
             "instant" => Type::Instant,
             "blob" => Type::Blob,
+            "integer" => Type::Integer,
+            "year" => Type::Year,
+            "month" => Type::Month,
             _ => return None,
         })
     }
@@ -57,14 +71,15 @@ impl Type {
         }
     }
 
-    /// Whether a valid-time argument may have this type (date, instant or string).
+    /// Whether a valid-time argument may have this type (date, instant, string, year or month).
     pub fn may_be_valid_time(self) -> bool {
-        matches!(self, Type::Date | Type::Instant | Type::String)
+        matches!(self, Type::Date | Type::Instant | Type::String | Type::Year | Type::Month)
     }
 }
 
 /// A typed scalar value in its one canonical lexical form.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
 pub enum Scalar {
     /// A canonical decimal string.
     Number(String),
@@ -78,6 +93,12 @@ pub enum Scalar {
     Instant(String),
     /// A blob reference.
     Blob(String),
+    /// An integer in its one form (3.8, `spec-0.7.3`).
+    Integer(String),
+    /// A year (3.9, `spec-0.7.3`).
+    Year(String),
+    /// A month (3.9, `spec-0.7.3`).
+    Month(String),
 }
 
 impl Scalar {
@@ -104,13 +125,23 @@ impl Scalar {
             Scalar::Date(_) => Type::Date,
             Scalar::Instant(_) => Type::Instant,
             Scalar::Blob(_) => Type::Blob,
+            Scalar::Integer(_) => Type::Integer,
+            Scalar::Year(_) => Type::Year,
+            Scalar::Month(_) => Type::Month,
         }
     }
 
     /// The lexical form (`true`/`false` for booleans).
     pub fn lexical(&self) -> &str {
         match self {
-            Scalar::Number(s) | Scalar::String(s) | Scalar::Date(s) | Scalar::Instant(s) | Scalar::Blob(s) => s,
+            Scalar::Number(s)
+            | Scalar::String(s)
+            | Scalar::Date(s)
+            | Scalar::Instant(s)
+            | Scalar::Blob(s)
+            | Scalar::Integer(s)
+            | Scalar::Year(s)
+            | Scalar::Month(s) => s,
             Scalar::Boolean(true) => "true",
             Scalar::Boolean(false) => "false",
         }
@@ -139,6 +170,9 @@ pub(crate) fn unchecked(ty: Type, text: &str) -> Scalar {
         Type::Date => Scalar::Date(text.into()),
         Type::Instant => Scalar::Instant(text.into()),
         Type::Blob => Scalar::Blob(text.into()),
+        Type::Integer => Scalar::Integer(text.into()),
+        Type::Year => Scalar::Year(text.into()),
+        Type::Month => Scalar::Month(text.into()),
         Type::Boolean => Scalar::Boolean(text == "true"),
     }
 }
@@ -151,6 +185,9 @@ pub(crate) fn check_lexical(ty: Type, text: &str, path: &str) -> Result<()> {
         Type::Date => lexical::check_date(text, path),
         Type::Instant => lexical::check_instant(text, path),
         Type::Blob => lexical::check_blob(text, path),
+        Type::Integer => lexical::check_integer(text, path),
+        Type::Year => lexical::check_year(text, path),
+        Type::Month => lexical::check_month(text, path),
         Type::Boolean => {
             if text == "true" || text == "false" {
                 Ok(())

@@ -278,7 +278,11 @@ fn check_consistency(
                 return err(ErrorCode::ValidMismatch, "$.valid", format!("valid.{k} does not echo cell.args.{k}"));
             }
             if !a.scalar().is_some_and(|s| s.ty().may_be_valid_time()) {
-                return err(ErrorCode::ValidMismatch, "$.valid", "valid-time arguments are dates, instants or strings");
+                return err(
+                    ErrorCode::ValidMismatch,
+                    "$.valid",
+                    "valid-time arguments are dates, instants, strings, years or months",
+                );
             }
         }
         if !(tx <= asof && asof <= issued) {

@@ -3,6 +3,24 @@
 All notable changes to `datumesh-core`. The crate follows the specification revision named in
 each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
+## 0.4.0
+
+Specification: `spec-0.7.3` (the units, integer, year and month round, D136 to D141; branch `spec-0.7.3`, vendored in
+`spec/`). **Breaking:** `Type` and `Scalar` gain `Integer`, `Year` and `Month`; both are now `#[non_exhaustive]`, so a
+later type is an addition. Code that matches on them exhaustively must add arms.
+
+- **Types (3.8, 3.9).** `Type::Integer`, `Type::Year`, `Type::Month` and their `Scalar` variants, with `from_name` and
+  `as_str`. Years and months may be valid time (`may_be_valid_time`); integers may not.
+- **Lexical checks and codes.** `check_integer`, `check_year`, `check_month`; `E_CANON_INTEGER`, `E_CANON_YEAR` and
+  `E_CANON_MONTH`, appended after `KeyNotHeld` (the order of the earlier codes does not move). The three are bad_request
+  codes (5.5).
+- **Descriptors (7).** Valid time for year and month; `default: "asof"` on them; literal defaults of the new types;
+  range extents over integer, year and month (integers numerically); no unit on the new types.
+- **Slices, URIs, receipts.** Range objects, URI values and the `valid` check of receipts accept the new types.
+- **Units.** The unit list is the 727 strings of `units.md` 2.1 to 2.3 and 2.5 to 2.6 (217 before): SI units with
+  prefixes, tonnes, time, fixed-factor units, `ppm`, `ppb`, `ha`, `wk`, `mo`, `a`, `Wh` and its prefixes.
+  `tools/gen_tables.py` reads every `units-*` block; `src/tables.rs` is regenerated.
+
 ## 0.3.15
 
 Specification: `spec-0.7.1` (released 2026-12-05 as tag `spec-0.7.1` on cb8fd73; vendored at the `spec-0.7.2` release commit 72593ea, which marks 9.10, hosts of plain files, provisional (D134) and changes nothing else; vectors unchanged from 0edfd28), the listed names (S1, S2),

@@ -628,7 +628,7 @@ pub(crate) fn unit_canonical(v: &Value, args: &[(String, Value)], path: &str) ->
 /// byte order), `false` before `true`.
 pub(crate) fn cmp_lexical(ty: Type, a: &str, b: &str) -> core::cmp::Ordering {
     match ty {
-        Type::Number => lexical::cmp_numbers(a, b),
+        Type::Number | Type::Integer => lexical::cmp_numbers(a, b),
         Type::Boolean => (a == "true").cmp(&(b == "true")),
         _ => a.cmp(b),
     }
@@ -656,8 +656,12 @@ fn extent_canonical(v: &Value, ty: Type, path: &str) -> Result<Extent> {
             Ok(Extent::Values(values.iter().map(|x| x.to_string()).collect()))
         }
         Value::Object(m) => {
-            if !matches!(ty, Type::Date | Type::Number) {
-                return err(ErrorCode::CanonType, path, "an extent range is for date and number arguments");
+            if !matches!(ty, Type::Date | Type::Number | Type::Integer | Type::Year | Type::Month) {
+                return err(
+                    ErrorCode::CanonType,
+                    path,
+                    "an extent range is for date, number, integer, year and month arguments",
+                );
             }
             for side in ["hi", "lo"] {
                 let sp = member(path, side);
@@ -720,7 +724,11 @@ pub(crate) fn descriptor_canonical(v: &Value) -> Result<FunctionDescriptor> {
         };
         let valid = matches!(schema::get(dm, "valid"), Value::Bool(true));
         if valid && !ty.may_be_valid_time() {
-            return err(ErrorCode::CanonType, &p, "a valid-time argument must be a date, instant or string");
+            return err(
+                ErrorCode::CanonType,
+                &p,
+                "a valid-time argument must be a date, instant, string, year or month",
+            );
         }
         let mut extras = ArgExtras::default();
         if let Some(c) = schema::opt(dm, "classes") {
@@ -732,11 +740,11 @@ pub(crate) fn descriptor_canonical(v: &Value) -> Result<FunctionDescriptor> {
         if let Some(d) = schema::opt(dm, "default") {
             let text = d.as_str().unwrap_or("");
             if text == "asof" {
-                if !valid || !matches!(ty, Type::Date | Type::Instant) {
+                if !valid || !matches!(ty, Type::Date | Type::Instant | Type::Year | Type::Month) {
                     return err(
                         ErrorCode::CanonType,
                         &member(&p, "default"),
-                        "default asof is on a valid-time date or instant",
+                        "default asof is on a valid-time date, instant, year or month",
                     );
                 }
                 extras.default_asof = true;

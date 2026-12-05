@@ -19,7 +19,9 @@ macro_rules! codes {
         /// `NamespaceSuspended`, the class codes `ClassMember` to `ClassOwner`,
         /// `KeyNormalisation`, `KeyEncoding`, `ShortIdAmbiguous` and `Describe`, then, since 0.3.9
         /// (`spec-0.6.0`), `WhatifUnsupported` and `WhatifNoSolution`, then, since 0.3.15 (`spec-0.7.1`),
-        /// `ListedElsewhere`, `FilesDoc` and `KeyNotHeld`. The formula
+        /// `ListedElsewhere`, `FilesDoc` and `KeyNotHeld`, then, since 0.4.0 (`spec-0.7.3`),
+        /// `CanonInteger`, `CanonYear` and `CanonMonth` (10.2 lists them among the canonical
+        /// codes; they come last here so that the indexes of the earlier codes do not move). The formula
         /// codes of SPEC 15.11 are not verification codes
         /// and have no variant; the envelope's `fault` is a [`crate::Fault`].
         #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -213,6 +215,12 @@ codes! {
     /// A key the reference mesh's convenience routes hold no record of (5.6, `spec-0.7.1`). Never in a
     /// protocol envelope; a client-side or convenience-route code only.
     KeyNotHeld = "E_KEY_NOT_HELD",
+    /// An integer not in its one form (3.8, `spec-0.7.3`).
+    CanonInteger = "E_CANON_INTEGER",
+    /// A year not four digits `0001` to `9999` (3.9, `spec-0.7.3`).
+    CanonYear = "E_CANON_YEAR",
+    /// A month not `YYYY-MM` with a year as in 3.9 and a month `01` to `12` (3.9, `spec-0.7.3`).
+    CanonMonth = "E_CANON_MONTH",
 }
 
 impl fmt::Display for ErrorCode {

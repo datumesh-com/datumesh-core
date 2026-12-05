@@ -542,7 +542,7 @@ pub struct Envelope {
     pub error: Option<ErrorCode>,
 }
 
-pub(crate) const BAD_REQUEST_CODES: [ErrorCode; 15] = [
+pub(crate) const BAD_REQUEST_CODES: [ErrorCode; 18] = [
     ErrorCode::ParseUri,
     ErrorCode::CanonName,
     ErrorCode::CanonArgName,
@@ -558,6 +558,9 @@ pub(crate) const BAD_REQUEST_CODES: [ErrorCode; 15] = [
     ErrorCode::CanonLimit,
     ErrorCode::ArgUnknown,
     ErrorCode::ArgMissing,
+    ErrorCode::CanonInteger,
+    ErrorCode::CanonYear,
+    ErrorCode::CanonMonth,
 ];
 
 pub(crate) fn env_err<T>(path: &str, detail: impl Into<String>) -> Result<T> {

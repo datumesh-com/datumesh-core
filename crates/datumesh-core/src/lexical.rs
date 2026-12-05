@@ -384,6 +384,52 @@ pub fn check_date(s: &str, path: &str) -> Result<()> {
     Ok(())
 }
 
+/// An integer (3.8): `-?(0|[1-9][0-9]*)`, not `-0`, at most 128 characters. `E_CANON_INTEGER`, then `E_CANON_LIMIT`.
+pub fn check_integer(s: &str, path: &str) -> Result<()> {
+    let b = s.as_bytes();
+    let digits = b.strip_prefix(b"-").unwrap_or(b);
+    let form_ok = match digits {
+        [b'0'] => s != "-0",
+        [b'1'..=b'9', rest @ ..] => rest.iter().all(u8::is_ascii_digit),
+        _ => false,
+    };
+    if !form_ok {
+        return err(ErrorCode::CanonInteger, path, format!("not an integer in its one form: {s:?}"));
+    }
+    if s.len() > limits::NUMBER {
+        return err(ErrorCode::CanonLimit, path, "integer longer than 128 characters");
+    }
+    Ok(())
+}
+
+/// A year (3.9): four digits, `0001` to `9999`. `E_CANON_YEAR`.
+pub(crate) fn is_year(s: &str) -> bool {
+    let b = s.as_bytes();
+    b.len() == 4 && b.iter().all(u8::is_ascii_digit) && digits(b).is_some_and(|y| (1..=9999).contains(&y))
+}
+
+/// A year (3.9), `E_CANON_YEAR`.
+pub fn check_year(s: &str, path: &str) -> Result<()> {
+    if !is_year(s) {
+        return err(ErrorCode::CanonYear, path, format!("not a year, four digits 0001 to 9999: {s:?}"));
+    }
+    Ok(())
+}
+
+/// A month (3.9): `YYYY-MM`, a year and a month 01 to 12. `E_CANON_MONTH`.
+pub(crate) fn is_month(s: &str) -> bool {
+    let b = s.as_bytes();
+    b.len() == 7 && b[4] == b'-' && is_year(&s[..4]) && digits(&b[5..7]).is_some_and(|m| (1..=12).contains(&m))
+}
+
+/// A month (3.9), `E_CANON_MONTH`.
+pub fn check_month(s: &str, path: &str) -> Result<()> {
+    if !is_month(s) {
+        return err(ErrorCode::CanonMonth, path, format!("not a month, YYYY-MM with 01 to 12: {s:?}"));
+    }
+    Ok(())
+}
+
 /// `YYYY-MM-DDTHH:MM:SS.ffffffZ`.
 pub(crate) fn is_instant(s: &str) -> bool {
     let b = s.as_bytes();
@@ -598,9 +644,14 @@ pub fn is_index_unit(s: &str) -> bool {
     period_ok && shape_ok && is_number_grammar(value) && !value.starts_with('-') && value != "0"
 }
 
-/// Whether `s` is a literal unit: listed in `units.md` 2.1-2.3, or an index unit.
+/// Whether `s` is a literal unit: listed in `units.md` 2.1-2.3 and 2.5-2.6 (727 strings, since
+/// `spec-0.7.3`), or an index unit.
 pub fn is_literal_unit(s: &str) -> bool {
-    is_currency(s) || tables::PHYSICAL.contains(&s) || tables::RATIOS.contains(&s) || is_index_unit(s)
+    is_currency(s)
+        || [tables::PHYSICAL, tables::RATIOS, tables::SI, tables::TONNE, tables::TIME, tables::FIXED]
+            .iter()
+            .any(|group| group.contains(&s))
+        || is_index_unit(s)
 }
 
 #[cfg(test)]
