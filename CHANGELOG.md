@@ -3,9 +3,9 @@
 All notable changes to `datumesh-core`. The crate follows the specification revision named in
 each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
-## 0.3.15 (unreleased)
+## 0.3.15
 
-Specification: `spec-0.7.1` (datumesh-spec branch `spec-0.7.1` at 0edfd28, not yet released), the listed names (S1, S2),
+Specification: `spec-0.7.1` (released 2026-12-05, tag `spec-0.7.1` on cb8fd73; vectors unchanged from 0edfd28), the listed names (S1, S2),
 the files host (9.10) and `key-not-held` (5.6). Additions only: three codes, two `Answer` members with accessors, one
 builder, and `Described` and `FindResult` members. `public-api.txt` and `public-api-all-features.txt` gain the new lines and
 remove and change none.
