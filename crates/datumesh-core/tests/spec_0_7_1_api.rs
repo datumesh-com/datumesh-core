@@ -69,9 +69,10 @@ fn without(v: &Value, names: &[&str]) -> Value {
 #[test]
 fn the_three_codes_follow_the_whatif_codes_in_10_2_order() {
     let all: Vec<&str> = ErrorCode::ALL.iter().map(|c| c.as_str()).collect();
-    assert_eq!(all.len(), 68);
+    // spec-0.7.3 appends E_CANON_INTEGER, E_CANON_YEAR and E_CANON_MONTH after these (71), so no index moves.
+    assert_eq!(all.len(), 71);
     assert_eq!(
-        all[all.len() - 5..].to_vec(),
+        all[63..68].to_vec(),
         vec!["E_WHATIF_UNSUPPORTED", "E_WHATIF_NO_SOLUTION", "E_LISTED_ELSEWHERE", "E_FILES_DOC", "E_KEY_NOT_HELD"]
     );
     for t in NEW_CODES {

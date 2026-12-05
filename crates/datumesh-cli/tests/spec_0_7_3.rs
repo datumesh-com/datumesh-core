@@ -1,9 +1,9 @@
 //! spec-0.7.3, the units, integer, year and month round (datumesh-spec branch spec-0.7.3; CONTRACT-units-year-integer.md,
 //! D136 to D141). Written by the test writer before the implementation.
 //!
-//! The round's 283 vectors (description prefix `spec-0.7.3: `, outside `decimal/`) are run by kind through the vector
+//! The round's 307 vectors (description prefix `spec-0.7.3: `, outside `decimal/`) are run by kind through the vector
 //! runner, so a failure names the kind: 166 of kinds a verifier library runs (`scalar`, `function`, `unit`, `uri`,
-//! `slice`, `receipt`) and 117 of the formula evaluator's (`call`, `formula`, `formula-eval`), which datumesh-formula
+//! `slice`, `receipt`) and 141 of the formula evaluator's (`call`, `formula`, `formula-eval`), which datumesh-formula
 //! runs. The unit list is checked against every `units-*` block of units.md (727 strings), and the types by name.
 //! Everything here fails until datumesh-core knows the types integer, year and month (Type, Scalar, the lexical checks
 //! and codes E_CANON_INTEGER, E_CANON_YEAR, E_CANON_MONTH, valid time, the asof default, range extents, range objects)
@@ -49,14 +49,14 @@ fn run_kind(kind: &str, count: usize) {
 }
 
 #[test]
-fn the_round_has_283_vectors() {
+fn the_round_has_307_vectors() {
     let vs = round_vectors();
-    assert_eq!(vs.len(), 283);
+    assert_eq!(vs.len(), 307);
     let formula = vs
         .iter()
         .filter(|v| matches!(v.get("kind").and_then(Value::as_str), Some("call" | "formula" | "formula-eval")))
         .count();
-    assert_eq!(formula, 117, "call, formula and formula-eval: the formula library's");
+    assert_eq!(formula, 141, "call, formula and formula-eval: the formula library's");
 }
 
 #[test]
@@ -126,7 +126,9 @@ fn every_listed_unit_is_a_literal() {
 #[test]
 fn units_left_out() {
     // units.md 2.7: never listed.
-    for u in ["MT", "mt", "T", "S", "H", "l", "ppt", "a_j", "Cel", "%", "kW.h", "har", "Gkg", "Mt CO2", "kg/a", "\u{b5}m"] {
+    for u in
+        ["MT", "mt", "T", "S", "H", "l", "ppt", "a_j", "Cel", "%", "kW.h", "har", "Gkg", "Mt CO2", "kg/a", "\u{b5}m"]
+    {
         assert!(!is_literal_unit(u), "{u} is not a unit");
     }
 }

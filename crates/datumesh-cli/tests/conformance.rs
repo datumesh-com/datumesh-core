@@ -21,9 +21,9 @@
 //! `files-members`, `catalog`, `asof-pick`), checked by the spec's tools/files.py (a verifier verifies given receipts and
 //! resolves no names; CONTRACT-spec-0.7.1 S7, F2.6), and `key-not-held`, the body of the reference mesh's convenience
 //! routes, carried by no protocol envelope (S8, 5.6): 1388 run, 912 skipped. spec-0.7.2 (72593ea) adds none. spec-0.7.3
-//! (the branch spec-0.7.3, not yet released) adds 336: the 53 `decimal/sample-*` of the X round, skipped, and the 283 of
+//! (the branch spec-0.7.3, not yet released) adds 360: the 53 `decimal/sample-*` of the X round, skipped, and the 307 of
 //! the units, integer, year and month round, 166 of the kinds a verifier runs (`scalar`, `function`, `unit`, `uri`,
-//! `slice`, `receipt`) and 117 `call`, `formula` and `formula-eval`, skipped: 1554 run, 1082 skipped.
+//! `slice`, `receipt`) and 141 `call`, `formula` and `formula-eval`, skipped: 1554 run, 1106 skipped.
 
 use std::path::{Path, PathBuf};
 
@@ -54,8 +54,8 @@ fn every_vector_passes() {
     let files = vectors();
     assert_eq!(
         files.len(),
-        2636,
-        "spec-0.7.3 (not yet released) has 2636 vectors: the 2300 of spec-0.7.1 and 0.7.2, 53 decimal samples and 283 new"
+        2660,
+        "spec-0.7.3 (not yet released) has 2660 vectors: the 2300 of spec-0.7.1 and 0.7.2, 53 decimal samples and 307 new"
     );
     let mut failures = Vec::new();
     let mut applicable = 0;
@@ -73,8 +73,8 @@ fn every_vector_passes() {
     assert_eq!(applicable, 1554, "vectors a verifier library runs");
     assert_eq!(
         files.len() - applicable,
-        1082,
-        "vectors skipped: the formula-evaluator kinds (964) and spec-0.7.1's files-host and key-not-held kinds (118)"
+        1106,
+        "vectors skipped: the formula-evaluator kinds (988) and spec-0.7.1's files-host and key-not-held kinds (118)"
     );
     assert!(failures.is_empty(), "{} of {applicable} vectors fail:\n{}", failures.len(), failures.join("\n"));
 }

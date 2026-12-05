@@ -103,8 +103,8 @@ mod codes {
         assert_eq!(after, want, "10.2 order of the codes since spec-0.5.0, then the whatif codes of spec-0.6.0");
 
         // spec-0.6.0 appends the two whatif codes (spec_0_6_0_api.rs): 65 codes; spec-0.7.1 three more
-        // (spec_0_7_1_api.rs): 68.
-        assert_eq!(ErrorCode::ALL.len(), 68);
+        // (spec_0_7_1_api.rs): 68; spec-0.7.3 three more, appended so no index moves (spec_0_7_3.rs): 71.
+        assert_eq!(ErrorCode::ALL.len(), 71);
         assert_eq!(ErrorCode::ALL[48], ErrorCode::ForeignUnavailable);
         for (i, (text, code)) in NEW_CODES.iter().enumerate() {
             assert_eq!(ErrorCode::ALL[49 + i], *code);
@@ -967,10 +967,12 @@ mod descriptors {
         let mut n = 0;
         for v in vectors_of_kind("function") {
             // The classes round (CONTRACT-classes-round K8, K13) adds valid vectors that do have the
-            // new members: a literal `default`, and `label_fold`.
+            // new members: a literal `default`, and `label_fold`. The vectors of spec-0.7.3 are not of an
+            // earlier revision either: they carry literal defaults and the asof default of a year or month.
             let id = str_of(&v, "id");
             if id == "function/argument-key-normalisation"
                 || id.starts_with("function/default-literal-")
+                || str_of(&v, "description").starts_with("spec-0.7.3: ")
                 || id == "function/lookup-label-fold"
                 || !is_valid(&v)
             {

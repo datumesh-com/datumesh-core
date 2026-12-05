@@ -31,9 +31,9 @@
 //! 2300 vector files; its lines of the 2139 older vectors are those of `run-vectors-spec-0.7.0.jsonl`, in the same order, and of
 //! the 161 new ones 43 are run (`envelope`, `describe`, `find-result`, `mesh`) and 118 skipped: the kinds of a host of plain
 //! files (`files`, `files-bindings`, `files-versions`, `files-members`, `catalog`, `asof-pick`), checked by the spec's
-//! tools/files.py, and `key-not-held`, the body of the reference mesh's convenience routes (`tools/gen_golden.py` skips them). `run-vectors-spec-0.7.3.jsonl` (datumesh-spec branch spec-0.7.3 at dc99621, not yet released) is derived the same
-//! way from the 2636 vector files; its lines of the 2300 older vectors are those of `run-vectors-spec-0.7.1.jsonl`, in the
-//! same order, and of the 336 new ones the 53 `decimal/sample-*` of the X round and the 117 `call`, `formula` and
+//! tools/files.py, and `key-not-held`, the body of the reference mesh's convenience routes (`tools/gen_golden.py` skips them). `run-vectors-spec-0.7.3.jsonl` (datumesh-spec branch spec-0.7.3 at b3d2a22, not yet released) is derived the same
+//! way from the 2660 vector files; its lines of the 2300 older vectors are those of `run-vectors-spec-0.7.1.jsonl`, in the
+//! same order, and of the 360 new ones the 53 `decimal/sample-*` of the X round and the 141 `call`, `formula` and
 //! `formula-eval` of the units round are skipped, and the units round's 166 others (`scalar`, `function`, `unit`, `uri`,
 //! `slice`, `receipt`) are run. The crosscheck harness depends on this interface, so any change to it must be
 //! deliberate.

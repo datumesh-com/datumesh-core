@@ -502,6 +502,7 @@
 {"error":null,"id":"formula/alias","skipped":"formula"}
 {"error":null,"id":"formula/and-function","skipped":"formula"}
 {"error":null,"id":"formula/and-or-precedence","skipped":"formula"}
+{"error":null,"id":"formula/annum-plus-year","skipped":"formula"}
 {"error":null,"id":"formula/asof-two-arguments","skipped":"formula"}
 {"error":null,"id":"formula/asof-uppercase","skipped":"formula"}
 {"error":null,"id":"formula/asof-zero-arity","skipped":"formula"}
@@ -589,6 +590,7 @@
 {"error":null,"id":"formula/end-of-month","skipped":"formula"}
 {"error":null,"id":"formula/exp-ln","skipped":"formula"}
 {"error":null,"id":"formula/filter","skipped":"formula"}
+{"error":null,"id":"formula/first-after-month","skipped":"formula"}
 {"error":null,"id":"formula/first-by-round-trip","skipped":"formula"}
 {"error":null,"id":"formula/first-by","skipped":"formula"}
 {"error":null,"id":"formula/floor-ceiling","skipped":"formula"}
@@ -620,6 +622,7 @@
 {"error":null,"id":"formula/join","skipped":"formula"}
 {"error":null,"id":"formula/keyword-uppercase","skipped":"formula"}
 {"error":null,"id":"formula/label-keyword","skipped":"formula"}
+{"error":null,"id":"formula/last-before-year","skipped":"formula"}
 {"error":null,"id":"formula/last-by-first-by","skipped":"formula"}
 {"error":null,"id":"formula/last-by-group-key","skipped":"formula"}
 {"error":null,"id":"formula/last-by-labelled","skipped":"formula"}
@@ -654,6 +657,7 @@
 {"error":null,"id":"formula/month-minus-month","skipped":"formula"}
 {"error":null,"id":"formula/month-of","skipped":"formula"}
 {"error":null,"id":"formula/month-plus-integer","skipped":"formula"}
+{"error":null,"id":"formula/month-plus-mo","skipped":"formula"}
 {"error":null,"id":"formula/multiply-bare","skipped":"formula"}
 {"error":null,"id":"formula/multiply-in-argument","skipped":"formula"}
 {"error":null,"id":"formula/neg-power-left","skipped":"formula"}
@@ -731,11 +735,12 @@
 {"error":null,"id":"formula/year-fraction","skipped":"formula"}
 {"error":null,"id":"formula/year-if-literal","skipped":"formula"}
 {"error":null,"id":"formula/year-max-literal","skipped":"formula"}
-{"error":null,"id":"formula/year-minus-literal","skipped":"formula"}
+{"error":null,"id":"formula/year-minus-annum","skipped":"formula"}
 {"error":null,"id":"formula/year-minus-to-year","skipped":"formula"}
 {"error":null,"id":"formula/year-minus-year","skipped":"formula"}
 {"error":null,"id":"formula/year-of-date","skipped":"formula"}
 {"error":null,"id":"formula/year-of-month","skipped":"formula"}
+{"error":null,"id":"formula/year-plus-integer","skipped":"formula"}
 {"error":null,"id":"formula/year-plus-one","skipped":"formula"}
 {"error":null,"id":"formula/year-return-literal","skipped":"formula"}
 {"error":null,"id":"formula/year-start","skipped":"formula"}
@@ -795,6 +800,8 @@
 {"error":null,"id":"formula-eval/find-not-found","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/find-start","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/find","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/first-after-month","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/first-after-year","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/first-after","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/first-by-group-key","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/first-by-join-miss","skipped":"formula-eval"}
@@ -824,6 +831,9 @@
 {"error":null,"id":"formula-eval/interpolate-step","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/is-holiday","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/join","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/last-before-month","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/last-before-year-exact","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/last-before-year","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/last-before","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/last-by-both","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/last-by-group-at","skipped":"formula-eval"}
@@ -847,6 +857,7 @@
 {"error":null,"id":"formula-eval/month-carry","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/month-difference","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/month-end-leap","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/month-minus-integer","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/multiply-rounds","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/multiply","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/nearest-tie-earlier","skipped":"formula-eval"}
@@ -920,8 +931,10 @@
 {"error":null,"id":"formula-eval/year-fraction-act-365f","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/year-fraction-act-act-isda","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/year-max","skipped":"formula-eval"}
-{"error":null,"id":"formula-eval/year-minus-literal","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/year-minus-annum","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/year-of-month","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/year-plus-annum-value","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/year-plus-integer","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/year-plus-one","skipped":"formula-eval"}
 {"canonical":"{\"code\":{\"body\":\"\",\"lang\":\"stored\"},\"inputs\":[],\"signature\":{\"args\":{\"date\":{\"type\":\"date\",\"valid\":true},\"isin\":{\"key_normalisation\":\"upper_ascii\",\"type\":\"string\",\"valid\":false}},\"order\":[\"isin\",\"date\"],\"returns\":{\"type\":\"number\",\"unit\":\"1\"}}}","error":null,"id":"function/argument-key-normalisation","sha256":"cfd19943545bfdf719d1fa68047939522793afac49f4be05b476d3aefb8f7e4c"}
 {"canonical":"{\"code\":{\"body\":\"\",\"lang\":\"stored\"},\"inputs\":[],\"signature\":{\"args\":{\"company\":{\"type\":\"string\",\"valid\":false},\"date\":{\"type\":\"date\",\"valid\":true}},\"returns\":\"blob\"}}","error":null,"id":"function/blob-return","sha256":"4c1603b8f930dadc724afe3a023a53596b2f2ac6b0c963e8de99e3ba216b811e"}
@@ -1580,6 +1593,7 @@
 {"error":null,"id":"invalid/formula-arity-round","skipped":"formula"}
 {"error":null,"id":"invalid/formula-asof-as-name","skipped":"formula"}
 {"error":null,"id":"invalid/formula-bang-equals","skipped":"formula"}
+{"error":null,"id":"invalid/formula-bare-plus-year","skipped":"formula"}
 {"error":null,"id":"invalid/formula-class-dispatch-signatures","skipped":"formula"}
 {"error":null,"id":"invalid/formula-class-extension-without-keys","skipped":"formula"}
 {"error":null,"id":"invalid/formula-class-key-literal-number","skipped":"formula"}
@@ -1646,6 +1660,7 @@
 {"error":null,"id":"invalid/formula-eval-integer-square-range","skipped":"formula-eval"}
 {"error":null,"id":"invalid/formula-eval-interpolate-beyond","skipped":"formula-eval"}
 {"error":null,"id":"invalid/formula-eval-last-before-stale","skipped":"formula-eval"}
+{"error":null,"id":"invalid/formula-eval-last-before-year-none","skipped":"formula-eval"}
 {"error":null,"id":"invalid/formula-eval-last-by-all-missing","skipped":"formula-eval"}
 {"error":null,"id":"invalid/formula-eval-last-by-empty-by","skipped":"formula-eval"}
 {"error":null,"id":"invalid/formula-eval-let-eager","skipped":"formula-eval"}
@@ -1676,6 +1691,7 @@
 {"error":null,"id":"invalid/formula-eval-window-width","skipped":"formula-eval"}
 {"error":null,"id":"invalid/formula-eval-withdrawn-at","skipped":"formula-eval"}
 {"error":null,"id":"invalid/formula-eval-withdrawn-read-alone","skipped":"formula-eval"}
+{"error":null,"id":"invalid/formula-eval-year-half-annum","skipped":"formula-eval"}
 {"error":null,"id":"invalid/formula-eval-year-range-high","skipped":"formula-eval"}
 {"error":null,"id":"invalid/formula-eval-year-range-low","skipped":"formula-eval"}
 {"error":null,"id":"invalid/formula-exponent-sqrt","skipped":"formula"}
@@ -1699,6 +1715,7 @@
 {"error":null,"id":"invalid/formula-integer-of-kg","skipped":"formula"}
 {"error":null,"id":"invalid/formula-integer-return-number","skipped":"formula"}
 {"error":null,"id":"invalid/formula-integer-unit-mismatch","skipped":"formula"}
+{"error":null,"id":"invalid/formula-interpolate-month","skipped":"formula"}
 {"error":null,"id":"invalid/formula-join-keys","skipped":"formula"}
 {"error":null,"id":"invalid/formula-juxtaposed-names","skipped":"formula"}
 {"error":null,"id":"invalid/formula-juxtaposition","skipped":"formula"}
@@ -1707,7 +1724,7 @@
 {"error":null,"id":"invalid/formula-lambda-outside-map","skipped":"formula"}
 {"error":null,"id":"invalid/formula-lambda-param","skipped":"formula"}
 {"error":null,"id":"invalid/formula-lambda-read","skipped":"formula"}
-{"error":null,"id":"invalid/formula-last-before-year","skipped":"formula"}
+{"error":null,"id":"invalid/formula-last-before-year-bound","skipped":"formula"}
 {"error":null,"id":"invalid/formula-last-by-arg-bound","skipped":"formula"}
 {"error":null,"id":"invalid/formula-last-by-arg-not-open","skipped":"formula"}
 {"error":null,"id":"invalid/formula-last-by-arity-one","skipped":"formula"}
@@ -1724,8 +1741,10 @@
 {"error":null,"id":"invalid/formula-metric-latest-date","skipped":"formula"}
 {"error":null,"id":"invalid/formula-metric-string","skipped":"formula"}
 {"error":null,"id":"invalid/formula-month-compare-literal","skipped":"formula"}
+{"error":null,"id":"invalid/formula-month-minus-bare-label","skipped":"formula"}
 {"error":null,"id":"invalid/formula-month-of-year","skipped":"formula"}
-{"error":null,"id":"invalid/formula-month-plus-mo","skipped":"formula"}
+{"error":null,"id":"invalid/formula-month-plus-annum","skipped":"formula"}
+{"error":null,"id":"invalid/formula-month-plus-bare","skipped":"formula"}
 {"error":null,"id":"invalid/formula-mt-plus-kt","skipped":"formula"}
 {"error":null,"id":"invalid/formula-name-alias-uppercase","skipped":"formula"}
 {"error":null,"id":"invalid/formula-name-double-underscore","skipped":"formula"}
@@ -1750,6 +1769,7 @@
 {"error":null,"id":"invalid/formula-range-three-dots","skipped":"formula"}
 {"error":null,"id":"invalid/formula-read-integer-number","skipped":"formula"}
 {"error":null,"id":"invalid/formula-read-year-small-literal","skipped":"formula"}
+{"error":null,"id":"invalid/formula-read-year-step-bare","skipped":"formula"}
 {"error":null,"id":"invalid/formula-return-type-number","skipped":"formula"}
 {"error":null,"id":"invalid/formula-return-type","skipped":"formula"}
 {"error":null,"id":"invalid/formula-return-unit-percent","skipped":"formula"}
@@ -1802,10 +1822,14 @@
 {"error":null,"id":"invalid/formula-unknown-function","skipped":"formula"}
 {"error":null,"id":"invalid/formula-unknown-name","skipped":"formula"}
 {"error":null,"id":"invalid/formula-unresolved","skipped":"formula"}
+{"error":null,"id":"invalid/formula-within-year","skipped":"formula"}
 {"error":null,"id":"invalid/formula-year-compare-small","skipped":"formula"}
+{"error":null,"id":"invalid/formula-year-minus-bare-year","skipped":"formula"}
 {"error":null,"id":"invalid/formula-year-neg","skipped":"formula"}
-{"error":null,"id":"invalid/formula-year-plus-annum","skipped":"formula"}
+{"error":null,"id":"invalid/formula-year-plus-bare","skipped":"formula"}
 {"error":null,"id":"invalid/formula-year-plus-fraction","skipped":"formula"}
+{"error":null,"id":"invalid/formula-year-plus-let-bare","skipped":"formula"}
+{"error":null,"id":"invalid/formula-year-plus-mo","skipped":"formula"}
 {"error":null,"id":"invalid/formula-year-plus-number","skipped":"formula"}
 {"error":null,"id":"invalid/formula-year-plus-year","skipped":"formula"}
 {"error":null,"id":"invalid/formula-year-start-date","skipped":"formula"}
