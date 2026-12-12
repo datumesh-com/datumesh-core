@@ -118,7 +118,8 @@ fn every_valid_receipt_vector_with_a_keypair_round_trips_and_verifies() {
     // receipt/test-case-true and -counterexample (39). spec-0.6.2 adds receipt/licence-public,
     // -licence-public-max-length, and receipt/test-case-named-true and -counterexample (43).
     // spec 6d0a5c5 adds receipt/computed-tx-after-latest-input and receipt/slice-range-tx-after-members (45).
-    assert_eq!(count, 45);
+    // spec-0.7.3 adds receipt/integer-value, -year-value, -month-value and -year-valid-time (49).
+    assert_eq!(count, 49);
 }
 
 #[test]
