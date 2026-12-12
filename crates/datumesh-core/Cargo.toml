@@ -20,6 +20,9 @@ fetch = ["dep:ureq"]
 sign = []
 # testkit: a conformance kit for Resolver implementations, with embedded fixtures.
 testkit = []
+# roots: a verifier of result roots, draft 4.1.1 with its errata E1-E4 (datumesh-result-roots/4.1.1).
+# Not part of the spec. Empty until the module is written; the tests are gated on it.
+roots = []
 
 [dependencies]
 curve25519-dalek = { version = "5", default-features = false }
