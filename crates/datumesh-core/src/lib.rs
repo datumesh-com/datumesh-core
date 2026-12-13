@@ -69,6 +69,8 @@ mod model;
 mod normalisation;
 mod object;
 mod receipt;
+#[cfg(feature = "roots")]
+pub mod roots;
 mod schema;
 #[cfg(feature = "sign")]
 mod sign;
