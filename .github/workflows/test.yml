@@ -29,6 +29,7 @@ jobs:
       - run: cargo test -p datumesh-core --features testkit --locked
       # With sign: src/testkit/data.rs is regenerated from spec/ and compared.
       - run: cargo test -p datumesh-core --features testkit,sign --locked
+      - run: cargo test -p datumesh-core --features roots,sign --locked
       - run: cargo run -q -p datumesh-cli -- check spec/vectors
 
   lint:
@@ -43,6 +44,7 @@ jobs:
       - run: cargo clippy -p datumesh-core --features fetch --all-targets --locked -- -D warnings
       - run: cargo clippy -p datumesh-core --features sign --all-targets --locked -- -D warnings
       - run: cargo clippy -p datumesh-core --features testkit,sign --all-targets --locked -- -D warnings
+      - run: cargo clippy -p datumesh-core --features roots,sign --all-targets --locked -- -D warnings
       - name: tables are generated from spec/
         run: python3 tools/gen_tables.py && git diff --exit-code crates/datumesh-core/src/tables.rs
 
