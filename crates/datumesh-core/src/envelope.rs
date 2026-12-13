@@ -97,6 +97,17 @@ pub enum Fault {
     /// `E_WHATIF_NO_SOLUTION` (since `spec-0.6.0`, 5.9): a `whatif` request with `solve` found no
     /// value of `vary` within its bounds and fuel. A request fault, not a formula fault.
     WhatifNoSolution,
+    /// `E_PY_INPUT_UNDECLARED` (a `python` function, proposed): a read of a function the
+    /// descriptor does not list in `inputs`.
+    PyInputUndeclared,
+    /// `E_PY_RAISED` (a `python` function, proposed): the body raised.
+    PyRaised,
+    /// `E_PY_VALUE` (a `python` function, proposed): a returned value that is not one the
+    /// runtime takes (a float, say).
+    PyValue,
+    /// `E_PY_OUTPUT` (a `python` function, proposed): the returned table does not fit the
+    /// signature.
+    PyOutput,
 }
 
 impl Fault {
@@ -113,6 +124,10 @@ impl Fault {
         Fault::WhatifNoSolution,
     ];
 
+    /// The faults of a `python` function (proposed), after [`ALL`](Self::ALL), which stays as it
+    /// was: a mesh without a Python runtime never answers one.
+    pub const PYTHON: &'static [Fault] = &[Fault::PyInputUndeclared, Fault::PyRaised, Fault::PyValue, Fault::PyOutput];
+
     /// The code as written, e.g. `"E_FORMULA_DIV_ZERO"`.
     pub const fn as_str(self) -> &'static str {
         match self {
@@ -125,13 +140,17 @@ impl Fault {
             Fault::Key => "E_FORMULA_KEY",
             Fault::DispatchKey => "E_FORMULA_DISPATCH_KEY",
             Fault::WhatifNoSolution => "E_WHATIF_NO_SOLUTION",
+            Fault::PyInputUndeclared => "E_PY_INPUT_UNDECLARED",
+            Fault::PyRaised => "E_PY_RAISED",
+            Fault::PyValue => "E_PY_VALUE",
+            Fault::PyOutput => "E_PY_OUTPUT",
         }
     }
 
     /// Looks a fault up by its code; `None` for any other text (a budget, a cycle or too deep
     /// an evaluation is not a fault but the mesh's failure, SPEC 5.5).
     pub fn from_code(text: &str) -> Option<Fault> {
-        Fault::ALL.iter().copied().find(|f| f.as_str() == text)
+        Fault::ALL.iter().chain(Fault::PYTHON).copied().find(|f| f.as_str() == text)
     }
 }
 

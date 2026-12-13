@@ -190,6 +190,7 @@ impl Descriptor {
             &BTreeMap::new(),
             &BTreeMap::new(),
             None,
+            None,
         )
     }
 
@@ -235,6 +236,10 @@ pub struct FunctionDescriptor {
     /// `returns.classes` (7, `spec-0.5.0`): the function returns an object key of one of these
     /// classes (ascending, unique, at least one); `None` when absent.
     pub returns_classes: Option<Vec<String>>,
+    /// `code.runtime` (7, Python functions): `sha256:<64 lowercase hex>`, the checksum of the
+    /// component that evaluates a `python` function. Present exactly when `code.lang` is
+    /// `python`; part of the function hash. `None` otherwise.
+    pub runtime: Option<String>,
 }
 
 /// The `spec-0.5.0` members of one argument declaration (7), each absent by default.
@@ -288,6 +293,7 @@ impl FunctionDescriptor {
             &self.extents,
             &self.arg_extras,
             self.returns_classes.as_deref(),
+            self.runtime.as_deref(),
         )
     }
 
@@ -303,7 +309,7 @@ impl FunctionDescriptor {
 
     /// The `spec-0.3.0` form, when there is no `order` and no `extent`.
     pub fn to_descriptor(&self) -> Option<Descriptor> {
-        (self.order.is_none() && self.extents.is_empty()).then(|| Descriptor {
+        (self.order.is_none() && self.extents.is_empty() && self.runtime.is_none()).then(|| Descriptor {
             lang: self.lang.clone(),
             body: self.body.clone(),
             inputs: self.inputs.clone(),
@@ -329,6 +335,7 @@ impl From<Descriptor> for FunctionDescriptor {
             extents: BTreeMap::new(),
             arg_extras: BTreeMap::new(),
             returns_classes: None,
+            runtime: None,
         }
     }
 }
@@ -343,6 +350,7 @@ fn descriptor_value(
     extents: &BTreeMap<String, Extent>,
     extras: &BTreeMap<String, ArgExtras>,
     returns_classes: Option<&[String]>,
+    runtime: Option<&str>,
 ) -> Value {
     let strings = |v: &[String]| Value::Array(v.iter().map(|s| Value::String(s.clone())).collect());
     let mut sig_v = sig.to_value();
@@ -385,14 +393,26 @@ fn descriptor_value(
     Value::Object(vec![
         (
             "code".into(),
-            Value::Object(vec![
-                ("body".into(), Value::String(body.into())),
-                ("lang".into(), Value::String(lang.into())),
-            ]),
+            Value::Object(
+                vec![
+                    ("body".into(), Value::String(body.into())),
+                    ("lang".into(), Value::String(lang.into())),
+                    // (an optional member, in key order after `lang`)
+                ]
+                .into_iter()
+                .chain(runtime.map(|r| ("runtime".to_string(), Value::String(r.into()))))
+                .collect(),
+            ),
         ),
         ("inputs".into(), Value::Array(inputs.iter().map(|s| Value::String(s.clone())).collect())),
         ("signature".into(), sig_v),
     ])
+}
+
+/// `sha256:` and 64 lowercase hex digits.
+fn is_runtime_checksum(r: &str) -> bool {
+    r.strip_prefix("sha256:")
+        .is_some_and(|h| h.len() == 64 && h.bytes().all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f')))
 }
 
 pub(crate) fn unit_shape(v: &Value, path: &str) -> Result<()> {
@@ -454,9 +474,24 @@ pub(crate) fn descriptor_structure(v: &Value, extended: bool) -> Result<()> {
     let m = schema::object(v, "$")?;
     schema::exact(m, &["code", "inputs", "signature"], &[], "$", ErrorCode::Schema)?;
     let code = schema::object(schema::get(m, "code"), "$.code")?;
-    schema::exact(code, &["body", "lang"], &[], "$.code", ErrorCode::Schema)?;
+    let new_code: &[&str] = if extended { &["runtime"] } else { &[] };
+    schema::exact(code, &["body", "lang"], new_code, "$.code", ErrorCode::Schema)?;
     schema::string(code, "body", "$.code")?;
-    schema::string(code, "lang", "$.code")?;
+    let lang = schema::string(code, "lang", "$.code")?;
+    // `code.runtime` is the component of a `python` function: present exactly then, in the form `sha256:<hex>`.
+    match (schema::opt(code, "runtime"), lang == "python") {
+        (Some(Value::String(r)), true) if is_runtime_checksum(r) => {}
+        (Some(_), true) => {
+            return err(ErrorCode::Schema, "$.code.runtime", "a runtime is `sha256:` and 64 lowercase hex digits")
+        }
+        (Some(_), false) => {
+            return err(ErrorCode::Schema, "$.code.runtime", "only a `python` function has a `code.runtime`")
+        }
+        (None, true) => {
+            return err(ErrorCode::Schema, "$.code.runtime", "a `python` function names its runtime in `code.runtime`")
+        }
+        (None, false) => {}
+    }
     match schema::get(m, "inputs") {
         Value::Array(items) if items.iter().all(|i| matches!(i, Value::String(_))) => {}
         _ => return err(ErrorCode::Schema, "$.inputs", "inputs must be an array of strings"),
@@ -842,6 +877,7 @@ pub(crate) fn descriptor_canonical(v: &Value) -> Result<FunctionDescriptor> {
         extents,
         arg_extras,
         returns_classes,
+        runtime: schema::opt(code, "runtime").and_then(Value::as_str).map(str::to_string),
     })
 }
 
