@@ -4,12 +4,14 @@
 use core::cmp::Ordering;
 use std::collections::BTreeSet;
 
-use super::form::{check_group, dictionary_entries, dictionary_group, groups_of, manifest, radix, unradix};
+use super::form::{
+    check_group, dictionary_entries, dictionary_group, groups_of, is_regular, manifest, radix, regular_group, unradix,
+};
 use super::num::{Dec, Mag};
 use super::tree::{plain_node, walk, SumTriple};
 use super::value::cell_number;
 use super::verify::{entry_at, hex32, object_and_job, sum_top_leaf};
-use super::{fail, Code, Held, RootError, RootResult};
+use super::{fail, Code, Held, RootError, RootResult, WHOLE_KEY_SET_MEMBER};
 use crate::json::Value;
 use crate::lexical::to_hex;
 use crate::sha256;
@@ -172,6 +174,155 @@ pub fn check_inputs(held: &Held, stored_reads: &Value) -> RootResult<()> {
         }
     }
     Ok(())
+}
+
+/// What an audit may turn on. Every option is off by default.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct AuditOptions {
+    full_key_set: bool,
+}
+
+impl AuditOptions {
+    /// The full key set option of 9.6 (4.3): test every input against the publisher's whole
+    /// stored key set.
+    pub fn with_full_key_set(self, on: bool) -> AuditOptions {
+        AuditOptions { full_key_set: on }
+    }
+}
+
+/// How far an input's `whole_key_set` claim was taken (9.6, 4.3).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum KeySetClaim {
+    /// The option was off: the claim is accepted as the first party's word.
+    NotTested,
+    /// The option was on and the claim holds.
+    Tested,
+    /// The option was on and the claim holds, but the publisher is the first party: it proves nothing.
+    FirstParty,
+}
+
+impl KeySetClaim {
+    /// As a vector's `claim` writes it: `not tested`, `tested`, `first party`.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            KeySetClaim::NotTested => "not tested",
+            KeySetClaim::Tested => "tested",
+            KeySetClaim::FirstParty => "first party",
+        }
+    }
+}
+
+fn dict(msg: &str) -> RootError {
+    RootError::new(Code::RootDict, "", msg)
+}
+
+/// 9.6 (M4, 4.3): one input function's `entry` against the publisher's whole stored key set as of
+/// `asof` (`publisher_keys`: a list of `{key: {type, value}}`). With the option off nothing is
+/// tested, and a claim is `NotTested`. With it on, an entry with the claim must commit exactly
+/// the stored keys, and one without it exactly the stored keys within its regular groups'
+/// ranges, else `E_ROOT_DICT`. `Ok(None)`: no claim. A claim of a publisher that is the
+/// first party is `FirstParty`: it holds, and proves nothing (E3).
+pub fn check_key_set(
+    entry: &Value,
+    dictionaries: &Value,
+    publisher_keys: &Value,
+    publisher: &str,
+    first_party: &str,
+    options: &AuditOptions,
+) -> RootResult<Option<KeySetClaim>> {
+    let claim = match entry.get(WHOLE_KEY_SET_MEMBER) {
+        None => false,
+        Some(Value::Bool(true)) => true,
+        Some(_) => return manifest("the key set claim is exactly the JSON true"),
+    };
+    if claim && st(entry, "role") != "input" {
+        return manifest("the key set claim is on an input function's entry only");
+    }
+    if !options.full_key_set {
+        return Ok(claim.then_some(KeySetClaim::NotTested));
+    }
+    let groups = groups_of(entry);
+    // For each group: its key names and either a regular range or the dictionary's tuples.
+    enum Place<'a> {
+        Range(Box<super::form::Regular<'a>>),
+        Dict(BTreeSet<Vec<Vec<u8>>>),
+    }
+    let mut places = Vec::new();
+    let mut names: Vec<(&str, usize)> = Vec::new(); // key name, group index
+    let mut width: u128 = 1;
+    for (gi, g) in groups.iter().enumerate() {
+        let w = check_group(g)?;
+        width = width.saturating_mul(u128::from(w));
+        let keys: Vec<&str> = match g.get("keys") {
+            Some(Value::Array(k)) => k.iter().filter_map(Value::as_str).collect(),
+            _ => Vec::new(),
+        };
+        names.extend(keys.iter().map(|k| (*k, gi)));
+        if is_regular(g) {
+            places.push(Place::Range(Box::new(regular_group(g)?)));
+        } else {
+            let root = g.get("dictionary").and_then(|d| d.get("root")).and_then(Value::as_str).unwrap_or("");
+            let Some(list) = dictionaries.get(root) else {
+                return Err(dict("the dictionary is not held"));
+            };
+            let list = dictionary_entries(g, list)?;
+            let set = list
+                .iter()
+                .map(|e| match e {
+                    Value::Array(vs) => vs.iter().map(Value::to_jcs).collect(),
+                    _ => Vec::new(),
+                })
+                .collect();
+            places.push(Place::Dict(set));
+        }
+    }
+    let types: Vec<(String, String)> = super::form::declared_keys(entry);
+    let Value::Array(cells) = publisher_keys else {
+        return Err(dict("the publisher's keys are a list"));
+    };
+    // The distinct stored keys that the entry's rule selects, each as its tuple of values.
+    let mut selected: BTreeSet<Vec<Vec<u8>>> = BTreeSet::new();
+    for cell in cells {
+        let mut vals: Vec<&Value> = Vec::new();
+        for (k, t) in &types {
+            match cell.get(k) {
+                Some(c) if c.get("type").and_then(Value::as_str) == Some(t.as_str()) => match c.get("value") {
+                    Some(v) => vals.push(v),
+                    None => return Err(dict("a stored key has no value")),
+                },
+                _ => return Err(dict("a stored key is not of the entry's key type")),
+            }
+        }
+        let (mut inside, mut lands) = (true, true);
+        let mut tuples: Vec<Vec<Vec<u8>>> = places.iter().map(|_| Vec::new()).collect();
+        for (i, (_, gi)) in names.iter().enumerate() {
+            match &places[*gi] {
+                Place::Range(r) => {
+                    let on = match vals[i] {
+                        Value::String(x) => r.code_of(x)?.is_some(),
+                        _ => false,
+                    };
+                    inside &= on;
+                }
+                Place::Dict(_) => tuples[*gi].push(vals[i].to_jcs()),
+            }
+        }
+        for (gi, pl) in places.iter().enumerate() {
+            if let Place::Dict(set) = pl {
+                lands &= set.contains(&tuples[gi]);
+            }
+        }
+        if claim || inside {
+            if !(inside && lands) {
+                return Err(dict("a stored key is not committed"));
+            }
+            selected.insert(vals.iter().map(|v| v.to_jcs()).collect());
+        }
+    }
+    if width != selected.len() as u128 {
+        return Err(dict("the input does not commit exactly the stored keys"));
+    }
+    Ok(claim.then_some(if publisher == first_party { KeySetClaim::FirstParty } else { KeySetClaim::Tested }))
 }
 
 /// 9.6 (N10): the dictionary is checked (5.2), and its entries are exactly the distinct tuples of

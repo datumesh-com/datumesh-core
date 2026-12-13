@@ -6,10 +6,11 @@ use core::cmp::Ordering;
 use super::num::{Dec, Mag, NumErr};
 use super::tree::mth;
 use super::value::{check_value, date_days, dictionary_entry, month_index, TYPES};
-use super::{fail, Code, RootError, RootResult, LARGEST_DICTIONARY, LARGEST_DICTIONARY_BYTES};
+use super::{fail, Code, RootError, RootResult, LARGEST_DICTIONARY, LARGEST_DICTIONARY_BYTES, WHOLE_KEY_SET_MEMBER};
 use crate::json::Value;
 use crate::lexical;
 use crate::lexical::to_hex;
+use crate::ErrorCode;
 
 pub(super) fn manifest<T>(detail: impl Into<String>) -> RootResult<T> {
     fail(Code::RootManifest, detail)
@@ -186,11 +187,11 @@ pub(super) fn regular_group(g: &Value) -> RootResult<Regular<'_>> {
     for x in [lo, hi] {
         match x {
             Some(v @ Value::String(_)) => check_value(ty, v)?,
-            _ => return manifest("lo and hi are JSON strings"),
+            _ => return fail(Code::Spec(ErrorCode::CanonType), "lo and hi are JSON strings (E18)"),
         }
     }
     let Some(Value::String(step)) = r.get("step") else {
-        return manifest("a step is a JSON string");
+        return fail(Code::Spec(ErrorCode::CanonType), "a step is a JSON string (E18)");
     };
     lexical::check_number(step, "$")?;
     let step_dec =
@@ -371,13 +372,21 @@ pub(super) fn entry_widths(e: &Value, part_bits: u32) -> RootResult<Vec<u64>> {
     members(
         e,
         &["base", "fn_hash", "function", "groups", "parts", "role", "size", "tree", "type"],
-        &["abs_sum", "size_column", "size_keys", "sum"],
+        &["abs_sum", "size_column", "size_keys", "sum", WHOLE_KEY_SET_MEMBER],
     )?;
     let get = |k: &str| e.get(k).unwrap_or(&Value::Null);
     count(get("base"), 0, None, Code::RootManifest)?;
     hex64(get("fn_hash"))?;
     fn_name(get("function"))?;
     let tree = get("tree").as_str();
+    if let Some(claim) = e.get(WHOLE_KEY_SET_MEMBER) {
+        if !matches!(claim, Value::Bool(true)) {
+            return manifest("the key set claim is exactly the JSON true");
+        }
+        if get("role").as_str() != Some("input") {
+            return manifest("the key set claim is on an input function's entry only");
+        }
+    }
     if !matches!(get("role").as_str(), Some("input" | "computed")) || is_type(Some(get("type"))).is_none() {
         return manifest("role or type");
     }
@@ -497,10 +506,11 @@ pub fn check_output(output: &Value) -> RootResult<()> {
             };
             let mut names: Vec<&str> = ms.iter().map(|(n, _)| n.as_str()).collect();
             names.sort_unstable();
-            if names != ["value"] && names != ["hi", "lo"]
-                || ms.iter().any(|(_, v)| !matches!(v, Value::String(_) | Value::Bool(_)))
-            {
+            if names != ["value"] && names != ["hi", "lo"] {
                 return manifest("a selector is {value} or {lo, hi}");
+            }
+            if ms.iter().any(|(_, v)| !matches!(v, Value::String(_) | Value::Bool(_))) {
+                return fail(Code::Spec(ErrorCode::CanonType), "a read's value is of the wrong JSON kind (E18)");
             }
         }
     }
@@ -582,6 +592,17 @@ pub(super) fn unradix(mut index: u64, widths: &[u64]) -> Vec<u64> {
 
 // ------------------------------------------------------------------ 9.7: an output's reads
 
+/// E18: a read's value of the wrong JSON kind for its key's type is `E_CANON_TYPE`, the kind
+/// coming before the spelling.
+fn wrong_kind(ty: &str, v: &Value) -> RootResult<()> {
+    let ok = if ty == "boolean" { matches!(v, Value::Bool(_)) } else { matches!(v, Value::String(_)) };
+    if ok {
+        Ok(())
+    } else {
+        fail(Code::Spec(ErrorCode::CanonType), "a read's value is of the wrong JSON kind (E18)")
+    }
+}
+
 /// 9.7 (M3): each read of `output` names a function of the job and selects only its keys: a
 /// `value` by its key's lexical check, `lo` and `hi` only on a regular range's key, both on the
 /// range's grid, with `lo <= hi`. `entries` are the function entries.
@@ -624,6 +645,7 @@ pub(super) fn check_reads(output: &Value, job: &Value, entries: &[&Value]) -> Ro
                 }
             };
             if let Some(v) = s.get("value") {
+                wrong_kind(ty, v)?;
                 if check_value(ty, v).is_err() {
                     return manifest("a read's value fails its key's lexical check");
                 }
@@ -637,6 +659,7 @@ pub(super) fn check_reads(output: &Value, job: &Value, entries: &[&Value]) -> Ro
                 return manifest("lo and hi");
             };
             for x in [lo, hi] {
+                wrong_kind(ty, x)?;
                 if check_value(ty, x).is_err() {
                     return manifest("a read's lo or hi fails its key's lexical check");
                 }

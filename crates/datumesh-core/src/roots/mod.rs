@@ -1,5 +1,5 @@
-//! A verifier of result roots, draft 4.1.1 with its errata E1 to E4
-//! (`datumesh-result-roots/4.1.1`), behind the cargo feature `roots`.
+//! A verifier of result roots, draft 4.3
+//! (`datumesh-result-roots/4.3`), behind the cargo feature `roots`.
 //!
 //! The draft is not part of SPEC. This module checks what a verifier checks: the typed values
 //! and leaves (3, 4), the dense places (5), the plain and sum trees (6), the signed root object
@@ -25,8 +25,8 @@ mod value;
 mod verify;
 
 pub use audit::{
-    check_dictionary_source, check_inputs, check_size_column, check_sums, draw_by_cell, draw_by_size, draw_by_value,
-    draws_needed, CellDraw, Drawn, SizeDraw,
+    check_dictionary_source, check_inputs, check_key_set, check_size_column, check_sums, draw_by_cell, draw_by_size,
+    draw_by_value, draws_needed, AuditOptions, CellDraw, Drawn, KeySetClaim, SizeDraw,
 };
 pub use form::{check_dictionary, check_entry, check_group, check_job, check_output};
 #[cfg(feature = "sign")]
@@ -37,7 +37,10 @@ pub use value::{cell_leaf, dictionary_entry, encode_number_exact, encode_value, 
 pub use verify::{check_manifest, verify_receipt};
 
 /// The version string of the draft (8).
-pub const VERSION: &str = "datumesh-result-roots/4.1.1";
+pub const VERSION: &str = "datumesh-result-roots/4.3";
+/// The member of an input function's entry that claims the whole stored key set (5.4, 4.3 M4).
+/// The name is provisional: it is written here and nowhere else.
+pub const WHOLE_KEY_SET_MEMBER: &str = "whole_key_set";
 /// The most entries a dictionary may state (5.6).
 pub const LARGEST_DICTIONARY: u32 = 65_536;
 /// The most bytes of JCS a dictionary may have (5.6).
