@@ -119,7 +119,7 @@ pub fn without(v: &Value, names: &[&str]) -> Value {
 }
 
 pub fn hex(t: &str) -> Vec<u8> {
-    assert!(t.len() % 2 == 0, "odd hex");
+    assert!(t.len().is_multiple_of(2), "odd hex");
     (0..t.len()).step_by(2).map(|i| u8::from_str_radix(&t[i..i + 2], 16).expect("hex")).collect()
 }
 
