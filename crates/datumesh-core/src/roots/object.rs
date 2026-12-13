@@ -4,7 +4,7 @@ use super::form::{check_job, count, hex_of};
 use super::{fail, Code, RootError, RootResult};
 use crate::json::Value;
 use crate::lexical::{self, to_hex};
-use crate::{inherit_licence, sha256, verify_ed25519, Declarations, ErrorCode, Keys};
+use crate::{inherit_licence, sha256, verify_ed25519, ErrorCode, Keys, LicenceReason};
 
 const REQUIRED: [&str; 16] = [
     "version",
@@ -55,8 +55,8 @@ fn body(object: &Value) -> Vec<u8> {
 }
 
 /// 8, 8.2 (9.1 step 0): the root object's members and forms (`E_SCHEMA`), `asof <= issued`
-/// (`E_TIME_ORDER`), the key `computed_by` names (`E_KEY_UNKNOWN`, also for a host with no
-/// document), the key window at `issued` (`E_KEY_NOT_VALID`), the signature over the JCS text
+/// (`E_TIME_ORDER`), the key `computed_by` names (`E_KEY_UNAVAILABLE` or `E_KEY_DOC` for a host
+/// whose document is missing or malformed, `E_KEY_UNKNOWN` for a key it lacks, E11), the key window at `issued` (`E_KEY_NOT_VALID`), the signature over the JCS text
 /// whose SHA-256 is the id (`E_SIGNATURE`), and the interim time rule: a key with `valid_to` is
 /// `E_ROOT_TIME`, token or not. Ok: the id, 64 hex.
 pub fn check_object(object: &Value, keys: &Keys) -> RootResult<String> {
@@ -107,9 +107,10 @@ pub fn check_object(object: &Value, keys: &Keys) -> RootResult<String> {
         return fail(Code::Spec(ErrorCode::TimeOrder), "asof is after issued");
     }
     let (host, kid) = st("computed_by").split_once('#').unwrap_or((st("computed_by"), ""));
-    let unknown = |why: &str| RootError::new(Code::Spec(ErrorCode::KeyUnknown), "$.computed_by", why.to_string());
-    let doc = keys.get(host).map_err(|_| unknown("no key document for the host"))?;
-    let key = doc.key(kid).ok_or_else(|| unknown("no such key in the host's document"))?;
+    let doc = keys.get(host).map_err(RootError::from)?;
+    let key = doc.key(kid).ok_or_else(|| {
+        RootError::new(Code::Spec(ErrorCode::KeyUnknown), "$.computed_by", "no such key in the host's document")
+    })?;
     if !key.usable_at(st("issued")) {
         return fail(Code::Spec(ErrorCode::KeyNotValid), "issued is outside the key's window");
     }
@@ -147,13 +148,15 @@ pub fn check_one_job(objects: &[&Value], keys: &Keys) -> RootResult<()> {
     Ok(())
 }
 
-/// 8.4 with E2: the job's form is checked (`E_ROOT_MANIFEST`), then SPEC 8.5's inheritance with
-/// the `name` of the last entry of the job's `functions` as the function name. A refusal is
-/// `E_ROOT_LICENCE`. `declarations` are whatever the caller holds for that name.
+/// 8.4 with E2 and E6: the job's form is checked (`E_ROOT_MANIFEST`), then SPEC 8.5's inheritance
+/// with the `name` of the last entry of the job's `functions` as the function name. A refusal is
+/// `E_ROOT_LICENCE`. The declarations are those of the key document of the host of that function's
+/// namespace, read from `keys`, and only when they decide (one restricted licence, no share-alike
+/// one): a document that is not held is `E_KEY_UNAVAILABLE`, a malformed one `E_KEY_DOC`.
 pub fn result_licence(
     job: &Value,
     licences: &[&str],
-    declarations: Option<&Declarations>,
+    keys: &Keys,
     issued: &str,
     own_licence: &str,
 ) -> RootResult<String> {
@@ -162,7 +165,12 @@ pub fn result_licence(
         Some(Value::Array(f)) => f.last().and_then(|f| f.get("name")).and_then(Value::as_str).unwrap_or(""),
         _ => "",
     };
-    let r = inherit_licence(licences.iter(), declarations, last, issued, own_licence);
+    let mut r = inherit_licence(licences.iter(), None, last, issued, own_licence);
+    if r.reason == LicenceReason::NotDeclared {
+        let ns = last.rsplit_once('/').map_or(last, |(ns, _)| ns);
+        let doc = keys.get_document(ns.split('/').next().unwrap_or(ns)).map_err(RootError::from)?;
+        r = inherit_licence(licences.iter(), doc.declarations.as_ref(), last, issued, own_licence);
+    }
     match r.licence {
         Some(l) => Ok(l),
         None => fail(Code::RootLicence, format!("no licence for the result: {:?}", r.reason)),

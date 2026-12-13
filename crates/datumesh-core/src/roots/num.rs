@@ -8,6 +8,8 @@
 use core::cmp::Ordering;
 
 const LIMBS: usize = 24;
+/// The most characters a sum's canonical text may have (E9).
+pub(super) const MAX_TEXT: usize = 300;
 /// The most decimal digits any coefficient may hold (1,536 bits hold 462).
 pub(super) const MAX_DIGITS: usize = 462;
 
@@ -340,6 +342,9 @@ impl Dec {
         if !int_ok || !frac_ok || (neg && int == b"0" && frac.is_none()) {
             return Err(NumErr::Grammar);
         }
+        if text.len() > MAX_TEXT {
+            return Err(NumErr::Wide);
+        }
         let frac = frac.unwrap_or(&[]);
         let all: Vec<u8> = int.iter().chain(frac.iter()).copied().collect();
         let lead = all.iter().take_while(|&&c| c == b'0').count();
@@ -396,6 +401,25 @@ impl Dec {
         }
     }
 
+    /// The length of the canonical text, sign and point included (E9).
+    pub(super) fn text_len(&self) -> usize {
+        if self.is_zero() {
+            return 1;
+        }
+        let digits = self.mag.digit_count();
+        let sign = usize::from(self.neg);
+        if self.exp >= 0 {
+            sign.saturating_add(digits).saturating_add(self.exp as usize)
+        } else {
+            let frac = self.exp.unsigned_abs() as usize;
+            if digits > frac {
+                sign + digits + 1
+            } else {
+                sign + 2 + frac
+            }
+        }
+    }
+
     /// The exponent fits `i16le` (3.1).
     pub(super) fn exp_fits_i16(&self) -> bool {
         (-32768..=32767).contains(&self.exp)
@@ -409,6 +433,10 @@ impl Dec {
 
     /// `a + b`, exactly; `None` when it does not fit the type.
     pub(super) fn add(&self, o: &Dec) -> Option<Dec> {
+        self.add_unbounded(o).filter(|d| d.text_len() <= MAX_TEXT)
+    }
+
+    fn add_unbounded(&self, o: &Dec) -> Option<Dec> {
         if self.is_zero() {
             return Some(*o);
         }

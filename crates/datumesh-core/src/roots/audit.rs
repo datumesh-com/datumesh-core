@@ -53,8 +53,10 @@ fn sums_of(held: &Held, part_bits: u32, function: &Value) -> RootResult<Vec<u64>
             return fail(Code::RootPath, "a part is {h, S, A, top_path}");
         }
         let triple = match SumTriple::new(hex32(st(p, "h")), st(p, "S"), st(p, "A")) {
-            Err(e) if e.code() != Code::RootSum => return fail(Code::RootPath, "a part's S or A is not a number"),
-            other => other?,
+            Err(_) => {
+                return fail(Code::RootPath, "a part's S or A is not a canonical number of at most 300 characters")
+            }
+            Ok(t) => t,
         };
         let top = match p.get("top_path") {
             Some(Value::Array(t)) => t
@@ -226,23 +228,45 @@ fn modulo(h: &[u8; 32], m: u64) -> u64 {
     h.iter().fold(0u128, |r, &b| (r * 256 + u128::from(b)) % u128::from(m)) as u64
 }
 
+/// What a draw by cell gives (9.2, E14): the distinct indices drawn, in the order drawn, and
+/// `tries`, the number of labels used (`t = 0 .. tries - 1`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CellDraw {
+    /// The distinct indices, in the order drawn.
+    pub indices: Vec<u64>,
+    /// The labels used.
+    pub tries: u64,
+}
+
+/// What a draw by value or by size gives (E12): the weighted draw, or, when the total magnitude is
+/// 0 and so nothing can be weighted, the draw by cell instead (`None` when `n >= size`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Drawn<T> {
+    /// The draw weighted by `|v|`.
+    Weighted(T),
+    /// 9.2's draw by cell, in place of a weighted draw that has nothing to weight by.
+    ByCell(Option<CellDraw>),
+}
+
 /// 9.2: the draw by cell. `x_t = u(f ‖ "#" ‖ t) mod size`, for `t = 0, 1, ...`; an index already
-/// drawn is skipped; it stops at `n` distinct indices or after `50 n` tries.
-pub fn draw_by_cell(nonce: &[u8; 32], object_id: &[u8; 32], function: &str, size: u64, n: u64) -> Vec<u64> {
-    let mut got: Vec<u64> = Vec::new();
-    if size == 0 {
-        return got;
+/// drawn is skipped; it stops at the first `t` that brings it to `n` distinct indices, or after
+/// `50 n` tries. `n` must be below `size` (E14): for `n >= size`, and so for `size` 0, it is
+/// `None`, since the auditor checks every cell and draws nothing.
+pub fn draw_by_cell(nonce: &[u8; 32], object_id: &[u8; 32], function: &str, size: u64, n: u64) -> Option<CellDraw> {
+    if n >= size {
+        return None;
     }
-    let tries = n.saturating_mul(50);
+    let mut got: Vec<u64> = Vec::new();
+    let cap = n.saturating_mul(50);
     let mut t = 0u64;
-    while (got.len() as u64) < n && t < tries {
+    while (got.len() as u64) < n && t < cap {
         let x = modulo(&u(nonce, object_id, &format!("{function}#{t}")), size);
         t += 1;
         if !got.contains(&x) {
             got.push(x);
         }
     }
-    got
+    Some(CellDraw { indices: got, tries: t })
 }
 
 /// The cumulative `|v|` of a function's cells, to pick one in proportion to its magnitude.
@@ -252,7 +276,8 @@ struct Cumulative {
 }
 
 impl Cumulative {
-    fn new(cells: &[(u64, &str)]) -> RootResult<Cumulative> {
+    /// `None` when the cells total 0 (or there are none): nothing to weight by (E12).
+    fn new(cells: &[(u64, &str)]) -> RootResult<Option<Cumulative>> {
         let (mut index, mut prefix, mut acc) = (Vec::new(), Vec::new(), Dec::ZERO);
         for (i, v) in cells {
             acc = acc.add(&cell_number(v)?.abs()).ok_or_else(wide)?;
@@ -260,8 +285,8 @@ impl Cumulative {
             prefix.push(acc);
         }
         match prefix.last() {
-            Some(a) if !a.is_zero() => Ok(Cumulative { index, prefix }),
-            _ => fail(Code::RootSum, "nothing can be drawn: A is 0"),
+            Some(a) if !a.is_zero() => Ok(Some(Cumulative { index, prefix })),
+            _ => Ok(None),
         }
     }
 
@@ -296,18 +321,23 @@ impl Cumulative {
 }
 
 /// 9.3: the draw by committed value. `x = u(f ‖ "#value#" ‖ t) / 2^256 × A_f`, exactly, picks the
-/// cell whose cumulative `|v|` (cells in index order) first exceeds it. `cells` is every cell of
-/// `function` as `(index, value)`, in index order. A function whose cells are all zero cannot be
-/// drawn: `E_ROOT_SUM`.
+/// first cell, in index order, whose cumulative `|v|` exceeds it (E13): a cell of 0 is never
+/// drawn. `cells` is every cell of `function` as `(index, value)`, in index order. When `A_f` is 0
+/// there is no value draw (E12): it is 9.2's draw by cell over the `cells.len()` cells, with the
+/// same `n`.
 pub fn draw_by_value(
     nonce: &[u8; 32],
     object_id: &[u8; 32],
     function: &str,
     cells: &[(u64, &str)],
     n: u64,
-) -> RootResult<Vec<u64>> {
-    let c = Cumulative::new(cells)?;
-    (0..n).map(|t| c.pick(&u(nonce, object_id, &format!("{function}#value#{t}")))).collect()
+) -> RootResult<Drawn<Vec<u64>>> {
+    let Some(c) = Cumulative::new(cells)? else {
+        return Ok(Drawn::ByCell(draw_by_cell(nonce, object_id, function, cells.len() as u64, n)));
+    };
+    let picked: RootResult<Vec<u64>> =
+        (0..n).map(|t| c.pick(&u(nonce, object_id, &format!("{function}#value#{t}")))).collect();
+    picked.map(Drawn::Weighted)
 }
 
 /// One draw by size (9.4): the size column's cell, the candidate's code among the other groups,
@@ -331,7 +361,7 @@ pub fn draw_by_size(
     size_entry: &Value,
     size_cells: &[(u64, &str)],
     n: u64,
-) -> RootResult<Vec<SizeDraw>> {
+) -> RootResult<Drawn<Vec<SizeDraw>>> {
     let kind = st(entry, "function");
     let k = size_keys(entry);
     if k.is_empty() {
@@ -346,9 +376,11 @@ pub fn draw_by_size(
     let Some(n_other) = n_other else {
         return manifest("the other groups are wider than 2^64");
     };
-    let c = Cumulative::new(size_cells)?;
+    let Some(c) = Cumulative::new(size_cells)? else {
+        return Ok(Drawn::ByCell(draw_by_cell(nonce, object_id, kind, num(entry, "size"), n)));
+    };
     let size_groups: Vec<Vec<u8>> = groups_of(size_entry).iter().map(Value::to_jcs).collect();
-    (0..n)
+    let draws: RootResult<Vec<SizeDraw>> = (0..n)
         .map(|t| {
             let size_index = c.pick(&u(nonce, object_id, &format!("{kind}#size#{t}")))?;
             let scodes = unradix(size_index, &sw);
@@ -367,7 +399,8 @@ pub fn draw_by_size(
             }
             Ok(SizeDraw { size_index, other_code, index: radix(&codes, &fw)? })
         })
-        .collect()
+        .collect();
+    draws.map(Drawn::Weighted)
 }
 
 /// 9.5: the draws needed to find a share `s` of misstated size with confidence `1 - alpha`:

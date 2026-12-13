@@ -2,7 +2,7 @@
 
 use core::cmp::Ordering;
 
-use super::num::{Dec, NumErr};
+use super::num::{Dec, NumErr, MAX_TEXT};
 use super::value::cell_number;
 use super::{fail, Code, RootError, RootResult};
 use crate::{sha256, ErrorCode};
@@ -89,8 +89,8 @@ pub struct SumTriple {
 
 impl SumTriple {
     pub(super) fn from_dec(h: [u8; 32], s: Dec, a: Dec) -> RootResult<SumTriple> {
-        if !s.exp_fits_i16() || !a.exp_fits_i16() {
-            return fail(Code::RootSum, "an exponent past i16le");
+        if !s.exp_fits_i16() || !a.exp_fits_i16() || s.text_len() > MAX_TEXT || a.text_len() > MAX_TEXT {
+            return fail(Code::RootSum, "a sum past 300 characters");
         }
         Ok(SumTriple { h, s, a })
     }

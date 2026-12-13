@@ -200,13 +200,16 @@ fn input_receipt(held: &Held, entry: &Value, r: &Value, args: &[(&str, &str, &Va
     let Some(rc) = r.get("receipt").filter(|rc| rc.get("computed_by").and_then(Value::as_str).is_some()) else {
         return path_err("an input cell needs its publisher's receipt");
     };
-    let host = st(rc, "computed_by").split('#').next().unwrap_or("");
-    if held.keys.get(host).is_err() {
-        return fail(Code::Spec(ErrorCode::KeyUnknown), "no key document for the receipt's host");
-    }
     let jcs = rc.to_jcs();
-    if !verify(&jcs, held.keys, None, None).ok {
-        return fail(Code::Spec(ErrorCode::Signature), "the input's receipt does not verify");
+    let verdict = verify(&jcs, held.keys, None, None);
+    if !verdict.ok {
+        let cause = verdict.code.unwrap_or(ErrorCode::Signature);
+        return Err(RootError::new(
+            Code::RootInput,
+            "",
+            format!("the input's receipt fails SPEC 10.1: {}", cause.as_str()),
+        )
+        .caused_by(Code::Spec(cause)));
     }
     if rc.get("withdrawn").is_some() {
         return path_err("an input's receipt is a withdrawal");
@@ -248,12 +251,8 @@ fn sum_path(v: &Value) -> RootResult<Vec<SumTriple>> {
             let ok =
                 has_members(x, &["h", "S", "A"], &[]) && x.get("h").and_then(Value::as_str).is_some_and(lexical_hex64);
             match (ok, x.get("S").and_then(Value::as_str), x.get("A").and_then(Value::as_str)) {
-                (true, Some(s), Some(a)) => match SumTriple::new(hex32(st(x, "h")), s, a) {
-                    Err(e) if e.code() == Code::Spec(ErrorCode::CanonNumber) => {
-                        path_err("a sibling's S or A is not a number")
-                    }
-                    other => other,
-                },
+                (true, Some(s), Some(a)) => SumTriple::new(hex32(st(x, "h")), s, a)
+                    .or_else(|_| path_err("a sibling's S or A is not a canonical number of at most 300 characters")),
                 _ => path_err("a sibling is {h, S, A}"),
             }
         })

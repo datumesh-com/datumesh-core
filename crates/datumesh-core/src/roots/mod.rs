@@ -8,7 +8,8 @@
 //! global state, and none panics on any input. Inputs are parsed JSON ([`crate::json::Value`]).
 //!
 //! Sums are exact, in a fixed-width integer of 462 decimal digits written for the purpose (no
-//! dependency): a sum past it, or whose exponent does not fit `i16le`, is [`Code::RootSum`].
+//! dependency), and at most 300 characters as canonical text (E9): a computed sum past that is
+//! [`Code::RootSum`]. The errata E5 to E16 of 13 Dec 2026 are followed.
 
 use core::fmt;
 
@@ -25,7 +26,7 @@ mod verify;
 
 pub use audit::{
     check_dictionary_source, check_inputs, check_size_column, check_sums, draw_by_cell, draw_by_size, draw_by_value,
-    draws_needed, SizeDraw,
+    draws_needed, CellDraw, Drawn, SizeDraw,
 };
 pub use form::{check_dictionary, check_entry, check_group, check_job, check_output};
 #[cfg(feature = "sign")]
@@ -117,11 +118,29 @@ pub struct RootError {
     code: Code,
     path: String,
     detail: String,
+    cause: Option<Code>,
 }
 
 impl RootError {
     pub(crate) fn new(code: Code, path: impl Into<String>, detail: impl Into<String>) -> RootError {
-        RootError { code, path: path.into(), detail: detail.into() }
+        RootError { code, path: path.into(), detail: detail.into(), cause: None }
+    }
+
+    /// The same failure with the SPEC code that caused it (E7).
+    pub(crate) fn caused_by(mut self, cause: Code) -> RootError {
+        self.cause = Some(cause);
+        self
+    }
+
+    /// The SPEC 10.1 code under [`Code::RootInput`] when an input's receipt fails (E7); `None`
+    /// for every other failure.
+    pub fn cause(&self) -> Option<Code> {
+        self.cause
+    }
+
+    /// The cause as text, as a vector's `cause` is written.
+    pub fn cause_str(&self) -> Option<&'static str> {
+        self.cause.map(Code::as_str)
     }
 
     /// The code.
@@ -148,7 +167,12 @@ impl RootError {
 
 impl From<Error> for RootError {
     fn from(e: Error) -> RootError {
-        RootError { code: Code::Spec(e.code()), path: e.path().to_string(), detail: e.detail().to_string() }
+        RootError {
+            code: Code::Spec(e.code()),
+            path: e.path().to_string(),
+            detail: e.detail().to_string(),
+            cause: None,
+        }
     }
 }
 
