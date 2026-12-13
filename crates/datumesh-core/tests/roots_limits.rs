@@ -15,6 +15,7 @@
 #[path = "roots/support.rs"]
 mod support;
 
+use datumesh_core::json::Value;
 use datumesh_core::roots::{self, RootResult, SumTriple};
 use support::*;
 
@@ -198,4 +199,20 @@ fn paths_of_the_wrong_length() {
     assert_eq!(code(roots::mth(&[])), "E_ROOT_MANIFEST");
     let leaf = t(H1, "1", "1");
     assert_eq!(code(roots::walk_sum(0, 1, leaf.clone(), &[leaf])), "E_ROOT_PATH", "sum tree, too long");
+}
+
+/// Errata E19 (draft 4.2, 4.3): every count, a range's width included, is below 2^64. The vector
+/// `result/bad-range-too-wide` has the width 2^64; the widest range below it has 2^64 - 1
+/// points (0 to 2^64 - 2 by 1) and is accepted, with its width.
+#[test]
+fn e19_a_range_of_two_to_the_64_minus_1_points_is_accepted() {
+    let group = |hi: &str| {
+        object(vec![
+            ("keys", Value::Array(vec![string("i")])),
+            ("regular", object(vec![("lo", string("0")), ("hi", string(hi)), ("step", string("1"))])),
+            ("type", string("integer")),
+        ])
+    };
+    assert_eq!(roots::check_group(&group("18446744073709551614")).unwrap(), u64::MAX);
+    assert_eq!(code(roots::check_group(&group("18446744073709551615"))), "E_ROOT_MANIFEST");
 }

@@ -8,16 +8,14 @@ use datumesh_core::json::{self, Value};
 use datumesh_core::{sha256, Keys};
 
 /// The copied draft folder.
-pub const DRAFT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/roots/draft-4.1.1");
+pub const DRAFT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/roots/draft-4.3");
 
-/// The five copied files and their SHA-256, as the README lists them. `ERRATA-4.1.1-E5-E16.md`
-/// is the errata file as extended with E5 to E16; its first part is `ERRATA-4.1.1.md`.
-pub const FILES: [(&str, &str); 5] = [
-    ("SPEC-result-roots.md", "42b4ebeba291f1b4239686e06a65557ffd661b090a901786fc9e4c14af8eb8ce"),
-    ("vectors/vectors.json", "239fd9f5e6eda6d946ebabd468f9a0d522fe193fd446f145ff71bbd2c8e9d874"),
+/// The three copied files and their SHA-256, as `draft-4.3/README.md` lists them. Draft 4.3
+/// comes with no errata file: the errata E1 to E19 are in its text.
+pub const FILES: [(&str, &str); 3] = [
+    ("SPEC-result-roots.md", "66db177c529e8c8972ddcba12c9d610f8be10535875936868d50241ca599de32"),
+    ("vectors/vectors.json", "bdc6d44623eb9f5e0a7c36624682161e2dc4e7bb352789112ff986bc056288ee"),
     ("vectors/hand.json", "9b09d757a008df2279d5c73015265e063fc4fd5aa35cd6b9692b31ae77153f96"),
-    ("ERRATA-4.1.1.md", "d3372792ffadb02cc5cdc8e31bcd38553a8f75999e0116cd4c3405563d21735c"),
-    ("ERRATA-4.1.1-E5-E16.md", "1124f567327398ac2ea07637b8094cc5fa7cb468beddbaffbaa0709d8c398290"),
 ];
 
 pub fn read(rel: &str) -> Vec<u8> {
