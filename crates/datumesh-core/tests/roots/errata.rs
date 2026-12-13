@@ -1,4 +1,6 @@
-//! The cases of `roots_errata.rs`: E1, E2, M8 and `sign_object`.
+//! The cases of `roots_errata.rs`: E1, E2, M8 and `sign_object`. E2's cases read the
+//! declarations from a key document, as E6 asks; E15 is pinned by `e1_what_a_read_must_still_name`.
+//! The rebuild here is shared with `errata_e5_e16.rs`.
 
 use datumesh_core::json::Value;
 use datumesh_core::roots::{self, Held, RootResult};
@@ -6,9 +8,9 @@ use datumesh_core::{inherit_licence, verify_ed25519, Declaration, Declarations, 
 
 use super::support::*;
 
-const FIRST_PARTY: &str = "results.example.org";
+pub(crate) const FIRST_PARTY: &str = "results.example.org";
 
-fn code<T: core::fmt::Debug>(r: RootResult<T>) -> String {
+pub(crate) fn code<T: core::fmt::Debug>(r: RootResult<T>) -> String {
     match r {
         Ok(v) => format!("not refused: {v:?}"),
         Err(e) => e.code_str().to_string(),
@@ -18,22 +20,22 @@ fn code<T: core::fmt::Debug>(r: RootResult<T>) -> String {
 /// The test key that signs the rebuilt root objects. It replaces the first party's key
 /// document; the publisher's (data.example.org) is untouched, so the input receipts keep their
 /// own signatures.
-fn key() -> SigningKey {
+pub(crate) fn key() -> SigningKey {
     SigningKey::from_seed(&[0x5e; 32])
 }
 
 /// `result/example`, taken apart so that a case can change it and seal it again.
-struct Rebuilt {
-    object: Value,
-    job: Value,
-    entries: Vec<Value>,
-    tops: Vec<[u8; 32]>,
-    docs: Value,
-    dictionaries: Value,
-    receipts: Vec<Value>,
+pub(crate) struct Rebuilt {
+    pub(crate) object: Value,
+    pub(crate) job: Value,
+    pub(crate) entries: Vec<Value>,
+    pub(crate) tops: Vec<[u8; 32]>,
+    pub(crate) docs: Value,
+    pub(crate) dictionaries: Value,
+    pub(crate) receipts: Vec<Value>,
 }
 
-fn example() -> Rebuilt {
+pub(crate) fn example() -> Rebuilt {
     let all = vectors();
     let x = by_id(&all, "result/example");
     let (inp, exp) = (m(x, "input"), m(x, "expect"));
@@ -49,26 +51,26 @@ fn example() -> Rebuilt {
 }
 
 impl Rebuilt {
-    fn set_asof(&mut self, asof: &str) {
+    pub(crate) fn set_asof(&mut self, asof: &str) {
         self.job = with(&self.job, "asof", string(asof));
         self.object = with(&self.object, "asof", string(asof));
     }
 
-    fn set_issued(&mut self, issued: &str) {
+    pub(crate) fn set_issued(&mut self, issued: &str) {
         self.object = with(&self.object, "issued", string(issued));
     }
 
-    fn functions(&self) -> usize {
+    pub(crate) fn functions(&self) -> usize {
         arr(m(&self.job, "functions")).len()
     }
 
-    fn part_size(&self) -> u64 {
+    pub(crate) fn part_size(&self) -> u64 {
         1 << int(m(&self.object, "part_bits"))
     }
 
     /// Recomputes every hash and count of the object from the job, the entries and the top
     /// leaves (5.4, 6.3, 8.3, 9.7), names the test key, and signs.
-    fn seal(&mut self) {
+    pub(crate) fn seal(&mut self) {
         let nf = self.functions();
         let (mut parts, mut cells, mut input_parts) = (0u64, 0u64, 0usize);
         for e in &self.entries[..nf] {
@@ -116,20 +118,20 @@ impl Rebuilt {
         assert!(verify_ed25519(&k.public_key(), &object_body(&self.object), &sig64), "sign_object signs the JCS");
     }
 
-    fn keys(&self) -> Keys {
+    pub(crate) fn keys(&self) -> Keys {
         keys_from(&self.docs)
     }
 
-    fn id(&self) -> String {
+    pub(crate) fn id(&self) -> String {
         to_hex(&h(&object_body(&self.object)))
     }
 
-    fn verify(&self, receipt: &Value) -> RootResult<String> {
+    pub(crate) fn verify(&self, receipt: &Value) -> RootResult<String> {
         let keys = self.keys();
         roots::verify_receipt(&Held::new(&self.object, &self.job, &keys).with_dictionaries(&self.dictionaries), receipt)
     }
 
-    fn manifest(&self) -> RootResult<String> {
+    pub(crate) fn manifest(&self) -> RootResult<String> {
         let keys = self.keys();
         let entries = Value::Array(self.entries.clone());
         let held = Held::new(&self.object, &self.job, &keys).with_dictionaries(&self.dictionaries);
@@ -138,7 +140,7 @@ impl Rebuilt {
 
     /// The example's receipt of `function` at `index`, with its paths for the trees as they
     /// are now.
-    fn receipt(&self, function: &str, index: u64) -> Value {
+    pub(crate) fn receipt(&self, function: &str, index: u64) -> Value {
         let r = self
             .receipts
             .iter()
@@ -147,7 +149,7 @@ impl Rebuilt {
         self.repath(r)
     }
 
-    fn repath(&self, r: &Value) -> Value {
+    pub(crate) fn repath(&self, r: &Value) -> Value {
         let hashes: Vec<[u8; 32]> = self.entries.iter().map(entry_hash).collect();
         let ei = int(m(r, "entry_index")) as usize;
         let top = (int(m(m(r, "entry"), "base")) + int(m(r, "index")) / self.part_size()) as usize;
@@ -157,15 +159,15 @@ impl Rebuilt {
     }
 }
 
-fn empty() -> Value {
+pub(crate) fn empty() -> Value {
     Value::Object(Vec::new())
 }
 
-fn read(function: &str, select: Value) -> Value {
+pub(crate) fn read(function: &str, select: Value) -> Value {
     object(vec![("function", string(function)), ("select", select)])
 }
 
-fn output(label: &str, reads: Vec<Value>) -> Value {
+pub(crate) fn output(label: &str, reads: Vec<Value>) -> Value {
     object(vec![("output", string(label)), ("reads", Value::Array(reads)), ("role", string("output"))])
 }
 
@@ -346,7 +348,8 @@ fn e1_an_empty_select_reads_a_function_whole() {
 }
 
 /// E1 leaves 9.7's checks of a read as they were: the function must be the job's, and a
-/// selected key the function's. Both are `E_ROOT_MANIFEST`.
+/// selected key the function's. Both are `E_ROOT_MANIFEST`. E15 confirms the first case: a
+/// non-empty `select` on a function with no arguments names a key it does not have.
 #[test]
 fn e1_what_a_read_must_still_name() {
     let r = with_hist(vec![read(HIST, object(vec![("x", object(vec![("value", string("0"))]))]))]);
@@ -357,10 +360,10 @@ fn e1_what_a_read_must_still_name() {
 
 // ------------------------------------------------------------------ E2 (8.4)
 
-const RESTRICTED: &str = "https://data.example.org/terms";
-const ISSUED: &str = "2026-12-05T00:00:00.000000Z";
+pub(crate) const RESTRICTED: &str = "https://data.example.org/terms";
+pub(crate) const ISSUED: &str = "2026-12-05T00:00:00.000000Z";
 
-fn job(names: &[(&str, &str)]) -> Value {
+pub(crate) fn job(names: &[(&str, &str)]) -> Value {
     let fs = names
         .iter()
         .enumerate()
@@ -386,16 +389,50 @@ const IN_MID_LAST: [(&str, &str); 3] =
 const IN_LAST_MID: [(&str, &str); 3] =
     [("local.invalid/face", "input"), ("local.invalid/last", "computed"), ("local.invalid/mid", "computed")];
 
-fn declared(name: &str, to: Option<&str>) -> Declarations {
+pub(crate) fn declared(name: &str, to: Option<&str>) -> Declarations {
     let mut d = Declarations::new();
     d.insert(name, Declaration::new(RESTRICTED, "2020-01-01T00:00:00.000000Z", to).unwrap()).unwrap();
     d
 }
 
+/// A key document for `host`, with the test key and, when given, `declarations` (SPEC 9.2).
+pub(crate) fn key_document(host: &str, declarations: Option<&Declarations>) -> Value {
+    let k = key();
+    let mut members = vec![
+        ("host", string(host)),
+        (
+            "keys",
+            Value::Array(vec![object(vec![
+                ("alg", string("ed25519")),
+                ("id", string(k.key_id())),
+                ("public", string(&to_hex(&k.public_key()))),
+                ("valid_from", string("2020-01-01T00:00:00.000000Z")),
+            ])]),
+        ),
+        ("proto", string("datumesh/1")),
+    ];
+    if let Some(d) = declarations {
+        members.push(("declarations", d.to_value()));
+    }
+    object(members)
+}
+
+/// `docs` as `Keys`, each document checked by core first, so a refusal below is the rule's.
+pub(crate) fn checked_keys(docs: &[(&str, Value)]) -> Keys {
+    let docs = object(docs.to_vec());
+    let keys = keys_from(&docs);
+    for (host, _) in docs.as_object().unwrap() {
+        keys.get_document(host).unwrap_or_else(|e| panic!("the key document of {host}: {e}"));
+    }
+    keys
+}
+
 /// `result_licence`, and core's `inherit_licence` called with the job's last function's name:
-/// they must agree.
+/// they must agree. The declarations are in the key document of the host of the last
+/// function's namespace, `local.invalid` here (E6); with `None` that document declares nothing.
 fn licence(names: &[(&str, &str)], licences: &[&str], d: Option<&Declarations>, own: &str) -> RootResult<String> {
-    let got = roots::result_licence(&job(names), licences, d, ISSUED, own);
+    let keys = checked_keys(&[("local.invalid", key_document("local.invalid", d))]);
+    let got = roots::result_licence(&job(names), licences, &keys, ISSUED, own);
     let last = names.last().unwrap().0;
     let core = inherit_licence(licences.iter(), d, last, ISSUED, own);
     match &got {
@@ -428,7 +465,7 @@ fn e2_other_declarations_give_no_licence() {
     }
     let closed = declared("local.invalid/last", Some("2026-01-01T00:00:00.000000Z"));
     assert_eq!(code(licence(&IN_MID_LAST, &lic, Some(&closed), "CC0-1.0")), "E_ROOT_LICENCE", "closed");
-    assert_eq!(code(licence(&IN_MID_LAST, &lic, None, "CC0-1.0")), "E_ROOT_LICENCE", "none");
+    assert_eq!(code(licence(&IN_MID_LAST, &lic, None, "CC0-1.0")), "E_ROOT_LICENCE", "a document declaring nothing");
 }
 
 /// E2: with open inputs, or none, the name has no effect.
@@ -445,5 +482,5 @@ fn e2_open_inputs_and_no_inputs() {
 #[test]
 fn e2_a_malformed_job_is_e_root_manifest() {
     let bad = with(&job(&IN_MID_LAST), "functions", Value::Array(vec![]));
-    assert_eq!(code(roots::result_licence(&bad, &["CC-BY-4.0"], None, ISSUED, "CC0-1.0")), "E_ROOT_MANIFEST");
+    assert_eq!(code(roots::result_licence(&bad, &["CC-BY-4.0"], &Keys::new(), ISSUED, "CC0-1.0")), "E_ROOT_MANIFEST");
 }

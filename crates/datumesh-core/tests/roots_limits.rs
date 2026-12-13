@@ -1,7 +1,11 @@
 //! Feature `roots`: the limits of exact sums and of 3.1's number encoding, past what the
-//! vectors reach (`CONTRACT-roots-verifier.md` sections 2.3 and 5). The module keeps sums in a
-//! fixed-width type written for it (no new dependency), so these pin its floor: S = 10^128, sums
-//! wider than 34 digits (68 and 254), the exponent past `i16le`, and `A >= |S|` compared exactly.
+//! vectors reach (`CONTRACT-roots-verifier.md` sections 2.3 and 5): S = 10^128, sums wider than
+//! 34 digits (68 and 254), and `A >= |S|` compared exactly.
+//!
+//! Errata E9 (planner's ruling 2026-12-13-02): a sum is at most 300 characters as canonical
+//! text, sign and point included. A computed sum past it is `E_ROOT_SUM`; so is `num(x)` of a
+//! longer text. The exponent then stays within +-300, so the `i16le` rule of 3.1 follows from it,
+//! and a text past `i16le` is refused by its length. Both sides of 300 are pinned here.
 //!
 //! The expected bytes and hashes were computed by an independent encoder written from 3.1's
 //! table and checked against the 16 `value/number/*` vectors and `node/sum`. Written before the
@@ -37,15 +41,20 @@ fn node(l: &SumTriple, r: &SumTriple) -> SumTriple {
     roots::sum_node(l, r).unwrap_or_else(|e| panic!("{e}"))
 }
 
-/// 3.1 for sums: form 2 whenever the exponent passes `i8` or |c| reaches 2^127, any exponent in
-/// `i16le`, and nothing past it.
+/// 3.1 for sums: form 2 whenever the exponent passes `i8` or |c| reaches 2^127, up to 300
+/// characters (E9), and nothing past them. E9 replaced the `i16le` bounds this test pinned
+/// before (10^32767 was `020101ff7f`): such a text has 32768 characters and is now refused.
 #[test]
-fn number_encoding_to_the_i16_exponent() {
+fn number_encoding_to_300_characters() {
     let ten = |k: usize| format!("1{}", "0".repeat(k));
     let tenth = |k: usize| format!("0.{}1", "0".repeat(k - 1));
     assert_eq!(enc(&ten(128)), "0201018000", "S = 10^128: exponent 128, form 2");
-    assert_eq!(enc(&ten(32767)), "020101ff7f", "the largest exponent of i16le");
-    assert_eq!(enc(&tenth(32768)), "0201010080", "the smallest exponent of i16le");
+    assert_eq!((ten(299).len(), tenth(298).len()), (300, 300));
+    assert_eq!(enc(&ten(299)), "0201012b01", "10^299, 300 characters: exponent 299");
+    assert_eq!(enc(&tenth(298)), "020101d6fe", "10^-298, 300 characters: exponent -298");
+    assert_eq!(code(roots::encode_number_exact(&ten(300))), "E_ROOT_SUM", "10^300 has 301 characters (E9)");
+    assert_eq!(code(roots::encode_number_exact(&tenth(299))), "E_ROOT_SUM", "10^-299 has 301 characters (E9)");
+    assert_eq!(code(roots::encode_number_exact(&ten(32767))), "E_ROOT_SUM", "past 300 characters, within i16le");
     assert_eq!(code(roots::encode_number_exact(&ten(32768))), "E_ROOT_SUM", "exponent 32768 is past i16le");
     assert_eq!(code(roots::encode_number_exact(&tenth(32769))), "E_ROOT_SUM", "exponent -32769 is past i16le");
     // A cell is held to SPEC's 128 characters; a sum is not.
@@ -53,24 +62,63 @@ fn number_encoding_to_the_i16_exponent() {
     assert_eq!(enc(&ten(127)), to_hex(&roots::encode_value("number", &string(&ten(127))).unwrap()));
 }
 
-/// The floor of the fixed-width type: a coefficient of 300 digits, either sign (n = 125).
+/// The widest sums E9 allows: 300 characters, either sign (n = 125). The sign counts: 300
+/// nines is 300 characters, and their negative, 301, is refused (E9); 299 nines is the widest
+/// negative integer.
 #[test]
-fn a_300_digit_coefficient() {
+fn a_sum_of_300_characters() {
     let nines = "9".repeat(300);
     assert_eq!(
         enc(&nines),
         "027dffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0fddf45209455de142b4ae2e34b3a36fa3cd3f6e7a28b4f777c14bd0c8d267e0f8a8ae673bc9adb356c86c0b9d9d9500c1485b3d8abe4af436d9524de8db71c5211cf90981454a6ad8aad77c4ce1089ca59b7500883ce4170000"
     );
+    assert_eq!(code(roots::encode_number_exact(&format!("-{nines}"))), "E_ROOT_SUM", "301 characters (E9)");
     assert_eq!(
-        enc(&format!("-{nines}")),
-        "027d01000000000000000000000000000000000000000000000000000000000000000000000000f0220badf6baa21ebd4b51d1cb4c5c905c32c09185d74b08883eb42f372d981f07575198c436524ca93793f462626aff3eb7a4c27541b50bc926adb217248e3adee306f67ebab59527552883b31ef7635a648aff77c31be80000"
+        enc(&format!("-{}", "9".repeat(299))),
+        "027d01000000000000000000000000000000000000000000000000000000000000000000000000181d8144b212dd4ff9ed54fbad07d6743c38938ec0c83a67da9f2bebeb6ac21ce7bba175e06b3b21c4b80eb2d609f17fb978102df2ec5eb4ad5011c568d0a7d22f7dcd4ba692f88e1da21d8dab1cff09090ac1cc58609cfd0000"
     );
     let x = t(H1, &nines, &nines);
     assert_eq!((x.s(), x.a()), (nines.clone(), nines.clone()));
 }
 
+/// E9: a combine whose sum reaches exactly 300 characters is exact; one whose sum would pass
+/// 300 is `E_ROOT_SUM`, even when both children are within 300 (vectors
+/// `tree/sum/300-characters` and `tree/sum/bad-combine-past-300` of the next draft). The sign
+/// and the point count.
+#[test]
+fn a_combine_to_300_characters_and_past() {
+    let n299 = "9".repeat(299);
+    let ten299 = format!("1{}", "0".repeat(299));
+    let x = node(&t(H1, &n299, &n299), &t(H2, "1", "1"));
+    assert_eq!(to_hex(&x.h()), "242e8d29c9698663e1ec1d6829c946ed4b5a092e6b2b789bf7bacaf39f5106c0");
+    assert_eq!((x.s(), x.a()), (ten299.clone(), ten299.clone()), "10^299: 300 characters");
+    let n300 = "9".repeat(300);
+    let past = roots::sum_node(&t(H1, &n300, &n300), &t(H2, "1", "1"));
+    assert_eq!(code(past), "E_ROOT_SUM", "10^300: 301 characters");
+    let neg = roots::sum_node(&t(H1, &format!("-{n299}"), &n299), &t(H2, "-1", "1"));
+    assert_eq!(code(neg), "E_ROOT_SUM", "S = -10^299: 301 characters, though A = 10^299 has 300");
+    let tiny = format!("0.{}1", "0".repeat(297));
+    assert_eq!(tiny.len(), 300);
+    let one = node(&t(H1, &tiny, &tiny), &t(H2, "1", "1"));
+    assert_eq!(one.s().len(), 300, "1 + 10^-298: 300 characters");
+    let frac = roots::sum_node(&t(H1, &tiny, &tiny), &t(H2, "10", "10"));
+    assert_eq!(code(frac), "E_ROOT_SUM", "10 + 10^-298: 301 characters");
+}
+
+/// E9: a triple stated past 300 characters, or as `-0` (E16), is not a sum. `SumTriple::new`
+/// stands alone, with no structure to name, so only the refusal is pinned here; the codes of a
+/// stated value in a path, a top leaf's fields or an entry are pinned in `roots_errata.rs`.
+#[test]
+fn a_stated_triple_past_300_characters_or_minus_zero() {
+    let ten300 = format!("1{}", "0".repeat(300));
+    assert!(SumTriple::new(H1, &ten300, &ten300).is_err(), "301 characters");
+    assert!(SumTriple::new(H1, "-0", "0").is_err(), "S = -0");
+    assert!(SumTriple::new(H1, "0", "-0").is_err(), "A = -0");
+    assert!(SumTriple::new(H1, "0", "0").is_ok());
+}
+
 /// A sum whose exponent does not fit `i16le` is `E_ROOT_SUM`, whether the type refuses it when
-/// the triple is made or the combine refuses to encode it.
+/// the triple is made or the combine refuses to encode it. Under E9 its length refuses it first.
 #[test]
 fn a_sum_past_the_i16_exponent() {
     let zero = t(H2, "0", "0");

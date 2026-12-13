@@ -1,5 +1,6 @@
-//! Features `roots` and `sign`: the errata of draft 4.1.1 that change a check (E1, E2) and the
-//! M8 rule, which no vector covers (`CONTRACT-roots-verifier.md` section 4). The cases are
+//! Features `roots` and `sign`: the errata of draft 4.1.1 that change a check (E1, E2, and E5 to
+//! E16 from the planner's ruling 2026-12-13-02) and the M8 rule, which no vector covers
+//! (`CONTRACT-roots-verifier.md` sections 4 and 6). The cases are
 //! built here: `result/example` is changed, its hashes rebuilt with the support tree (checked
 //! against the vectors by `roots_harness.rs`), and its root object signed again with a test key
 //! by `roots::sign_object`. E3 and E4 are wording only and have no test.
@@ -16,3 +17,7 @@ mod support;
 #[cfg(feature = "sign")]
 #[path = "roots/errata.rs"]
 mod errata;
+
+#[cfg(feature = "sign")]
+#[path = "roots/errata_e5_e16.rs"]
+mod errata_e5_e16;

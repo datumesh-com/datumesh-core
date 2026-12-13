@@ -3,6 +3,11 @@
 //! runner reproduces the reference verifier's 223 checks: one per vector (216), one per
 //! hand-written block of section 11 (6), and one that all six were found.
 //!
+//! From the planner's ruling 2026-12-13-02 the verifier follows errata E5 to E16
+//! (`ERRATA-4.1.1-E5-E16.md`). Where an entry changes what a vector of 4.1.1 expects, the
+//! expectation is written in `ERRATA_EXPECT` with the entry it follows; the vector file is
+//! unchanged, and so are the counts (E5 corrects only the draft's sentence).
+//!
 //! The counts are written here, not read from the file, so a vector that went missing fails
 //! the run. A must-fail vector passes only with exactly its code; a must-pass one only when
 //! nothing is refused. A panic is a failed check (the module never panics on any input).
@@ -15,7 +20,7 @@ mod support;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use datumesh_core::json::Value;
-use datumesh_core::roots::{self, Code, Held, RootResult, SizeDraw, SumTriple};
+use datumesh_core::roots::{self, Code, Drawn, Held, RootResult, SizeDraw, SumTriple};
 use datumesh_core::{inherit_licence, receipt_hash, verify, Keys, LicenceReason};
 use support::*;
 
@@ -42,6 +47,11 @@ const BY_PREFIX: [(&str, usize, usize); 8] = [
     ("audit", 12, 5),
 ];
 
+/// Vectors whose expected code an errata entry changes: (id, code, cause, entry). The vector
+/// file keeps the draft's code; the verifier gives this one, with this cause.
+const ERRATA_EXPECT: [(&str, &str, &str, &str); 1] =
+    [("result/bad-input-receipt-tampered", "E_ROOT_INPUT", "E_SIGNATURE", "E7: an input receipt that fails SPEC 10.1")];
+
 type Check = Result<(), String>;
 
 fn ensure(ok: bool, what: impl Into<String>) -> Check {
@@ -60,6 +70,20 @@ fn outcome<T>(got: RootResult<T>, exp: &Value) -> Check {
         (Ok(_), _) => Err(format!("not refused, want {}", ms(exp, "code"))),
         (Err(e), _) if e.code_str() == ms(exp, "code") => Ok(()),
         (Err(e), _) => Err(format!("got {} ({e}), want {}", e.code_str(), ms(exp, "code"))),
+    }
+}
+
+/// `outcome`, with the expectation of `ERRATA_EXPECT` for the vectors it names.
+fn outcome_of<T>(i: &str, got: RootResult<T>, exp: &Value) -> Check {
+    let Some((_, code, cause, entry)) = ERRATA_EXPECT.iter().find(|x| x.0 == i) else {
+        return outcome(got, exp);
+    };
+    match got {
+        Ok(_) => Err(format!("not refused, want {code} with cause {cause} ({entry})")),
+        Err(e) if e.code_str() == *code && e.cause_str() == Some(*cause) => Ok(()),
+        Err(e) => {
+            Err(format!("got {} cause {:?} ({e}), want {code} cause {cause} ({entry})", e.code_str(), e.cause_str()))
+        }
     }
 }
 
@@ -283,7 +307,7 @@ fn run(v: &Value, all: &[Value]) -> Check {
     }
     if (i.starts_with("result/") || i.starts_with("object/")) && has("receipt") {
         let keys = keys_from(m(inp, "key_documents"));
-        return outcome(roots::verify_receipt(&held(inp, &keys), m(inp, "receipt")), exp);
+        return outcome_of(i, roots::verify_receipt(&held(inp, &keys), m(inp, "receipt")), exp);
     }
     if i.starts_with("object/") && has("entries") {
         let keys = keys_from(m(inp, "key_documents"));
@@ -302,7 +326,13 @@ fn run(v: &Value, all: &[Value]) -> Check {
             core.licence.is_none() && core.reason == LicenceReason::RestrictedConflict,
             "core gives restricted_conflict",
         )?;
-        return outcome(roots::result_licence(&licence_job("local.invalid/ym"), &lic, None, issued, "CC0-1.0"), exp);
+        // E6: the declarations are read from the key document of the host of the last
+        // function's namespace, through `Keys`. Two different restricted licences are refused
+        // whatever is declared, so no document is needed, and none is held.
+        return outcome(
+            roots::result_licence(&licence_job("local.invalid/ym"), &lic, &Keys::new(), issued, "CC0-1.0"),
+            exp,
+        );
     }
     if i.starts_with("result/bad-range-") {
         return outcome(roots::check_group(m(inp, "group")), exp);
@@ -355,9 +385,12 @@ fn run(v: &Value, all: &[Value]) -> Check {
         let n = int(m(inp, "n"));
         let kind = ms(inp, "kind");
         if i == "audit/draw-by-cell" {
-            let got = roots::draw_by_cell(&nonce, &oid, kind, int(m(inp, "size")), n);
+            // E14: the draw's result is its indices and its `tries`, and both are checked.
+            let got = roots::draw_by_cell(&nonce, &oid, kind, int(m(inp, "size")), n)
+                .ok_or_else(|| "no draw (n >= size)".to_string())?;
             let want: Vec<u64> = arr(m(exp, "indices")).iter().map(int).collect();
-            return ensure(got == want, format!("{got:?}"));
+            ensure(got.indices == want, format!("{:?}", got.indices))?;
+            return ensure(got.tries == int(m(exp, "tries")), format!("tries {}", got.tries));
         }
         let keys = keys_from(m(inp, "key_documents"));
         ensure(ms(m(inp, "object"), "root") == ms(m(m(example, "input"), "object"), "root"), "result/example's root")?;
@@ -365,7 +398,7 @@ fn run(v: &Value, all: &[Value]) -> Check {
             root_err(roots::check_sums(&held(inp, &keys), m(inp, "function")))?;
             let got = root_err(roots::draw_by_value(&nonce, &oid, kind, &cells_of(example, kind), n))?;
             let want: Vec<u64> = arr(m(exp, "indices")).iter().map(int).collect();
-            return ensure(got == want, format!("{got:?}"));
+            return ensure(got == Drawn::Weighted(want), format!("{got:?}"));
         }
         if i == "audit/draw-by-size" {
             root_err(roots::check_size_column(&held(inp, &keys), m(inp, "function"), m(inp, "size_column")))?;
@@ -380,7 +413,7 @@ fn run(v: &Value, all: &[Value]) -> Check {
                     index: int(m(d, "index")),
                 })
                 .collect();
-            return ensure(got == want, format!("{got:?}"));
+            return ensure(got == Drawn::Weighted(want), format!("{got:?}"));
         }
     }
     Err(format!("{i}: no check written"))
@@ -483,4 +516,78 @@ fn codes_of_section_13() {
     assert_eq!((e.code(), e.code_str()), (Code::Spec(datumesh_core::ErrorCode::CanonNumber), "E_CANON_NUMBER"));
     assert_eq!(roots::VERSION, "datumesh-result-roots/4.1.1");
     assert_eq!((roots::LARGEST_DICTIONARY, roots::LARGEST_DICTIONARY_BYTES), (65_536, 1_048_576));
+}
+
+/// The vectors `ERRATA_EXPECT` overrides are in the file, must fail, and still carry the
+/// draft's code, so a later draft that changes them is noticed here.
+#[test]
+fn errata_expectations_name_must_fail_vectors() {
+    let all = vectors();
+    let draft = [("result/bad-input-receipt-tampered", "E_SIGNATURE")];
+    for ((id, code), (eid, ..)) in draft.iter().zip(ERRATA_EXPECT.iter()) {
+        assert_eq!(id, eid);
+        let v = by_id(&all, id);
+        assert_eq!(ms(m(v, "expect"), "code"), *code, "{id}: the draft's code");
+    }
+}
+
+// ------------------------------------------------------------------ vectors for the next draft
+//
+// The errata E5-E16 list vectors that do not exist yet ("Vectors for the next draft"). Each
+// test below runs one through the same runner, once it is in `vectors.json`. Until then it is
+// ignored, and says which vector it waits for. Where an entry allows it, `roots_errata.rs`
+// already tests the rule on an input it builds itself.
+
+fn next_draft(id: &str) {
+    let all = vectors();
+    let v = by_id(&all, id);
+    if let Err(e) = guarded(|| run(v, &all)) {
+        panic!("{id}: {e}");
+    }
+}
+
+macro_rules! waits_for {
+    ($($name:ident: $id:literal, $entry:literal;)*) => {$(
+        #[doc = concat!("Errata ", $entry, ": vector `", $id, "` of the next draft.")]
+        #[test]
+        #[ignore = concat!("waits for draft vector ", $id)]
+        fn $name() {
+            next_draft($id);
+        }
+    )*};
+}
+
+waits_for! {
+    e6_licence_declared_by_namespace_host: "object/licence-declared-by-namespace-host", "E6";
+    e6_bad_licence_declared_by_first_party_only: "object/bad-licence-declared-by-first-party-only", "E6";
+    e7_bad_input_key_document_missing: "result/bad-input-key-document-missing", "E7, E11";
+    e7_bad_input_receipt_time_order: "result/bad-input-receipt-time-order", "E7";
+    e8_bad_signed_id_hex: "object/bad-signed-id-hex", "E8";
+    e9_bad_sum_too_long: "object/bad-sum-too-long", "E9";
+    e9_bad_path_s_too_long: "result/bad-path-S-too-long", "E9";
+    e9_sum_of_300_characters: "tree/sum/300-characters", "E9";
+    e9_bad_combine_past_300: "tree/sum/bad-combine-past-300", "E9";
+    e10_bad_revoked_far_future: "object/bad-revoked-far-future", "E10";
+    e11_bad_key_document_missing: "object/bad-key-document-missing", "E11";
+    e12_draw_by_value_all_zero: "audit/draw-by-value-all-zero", "E12";
+    e13_draw_by_value_zeros_between: "audit/draw-by-value-zeros-between", "E13";
+    e14_draw_by_cell_n_equals_size: "audit/draw-by-cell-n-equals-size", "E14";
+    e15_bad_select_on_no_arguments: "manifest/bad-select-on-no-arguments", "E15";
+    e16_bad_path_minus_zero: "result/bad-path-minus-zero", "E16";
+    e16_bad_sums_minus_zero: "audit/bad-sums-minus-zero", "E16";
+}
+
+/// Errata E8 and E10: the four time-token vectors 8.5 promises, with the imprint as E8 states it
+/// (SHA-256 of the id's 32 bytes, never of its hex). Their ids are not named yet.
+#[test]
+#[ignore = "waits for draft vector object/*token* (the four time-token vectors of 8.5)"]
+fn e8_e10_time_token_vectors() {
+    let all = vectors();
+    let tokens: Vec<&Value> = all.iter().filter(|v| id(v).starts_with("object/") && id(v).contains("token")).collect();
+    assert!(tokens.len() >= 2 + 4, "the two interim vectors and the four token vectors");
+    for v in tokens {
+        if let Err(e) = guarded(|| run(v, &all)) {
+            panic!("{}: {e}", id(v));
+        }
+    }
 }

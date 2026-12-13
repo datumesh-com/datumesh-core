@@ -10,12 +10,14 @@ use datumesh_core::{sha256, Keys};
 /// The copied draft folder.
 pub const DRAFT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/roots/draft-4.1.1");
 
-/// The four copied files and their SHA-256, as the README lists them.
-pub const FILES: [(&str, &str); 4] = [
+/// The five copied files and their SHA-256, as the README lists them. `ERRATA-4.1.1-E5-E16.md`
+/// is the errata file as extended with E5 to E16; its first part is `ERRATA-4.1.1.md`.
+pub const FILES: [(&str, &str); 5] = [
     ("SPEC-result-roots.md", "42b4ebeba291f1b4239686e06a65557ffd661b090a901786fc9e4c14af8eb8ce"),
     ("vectors/vectors.json", "239fd9f5e6eda6d946ebabd468f9a0d522fe193fd446f145ff71bbd2c8e9d874"),
     ("vectors/hand.json", "9b09d757a008df2279d5c73015265e063fc4fd5aa35cd6b9692b31ae77153f96"),
     ("ERRATA-4.1.1.md", "d3372792ffadb02cc5cdc8e31bcd38553a8f75999e0116cd4c3405563d21735c"),
+    ("ERRATA-4.1.1-E5-E16.md", "1124f567327398ac2ea07637b8094cc5fa7cb468beddbaffbaa0709d8c398290"),
 ];
 
 pub fn read(rel: &str) -> Vec<u8> {
