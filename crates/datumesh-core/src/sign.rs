@@ -39,6 +39,13 @@ impl SigningKey {
     pub fn key_id(&self) -> &str {
         &self.key_id
     }
+
+    /// The raw Ed25519 signature over `message` (RFC 8032), for the result-roots module, which
+    /// signs a root object's JCS text.
+    #[cfg(feature = "roots")]
+    pub(crate) fn sign_message(&self, message: &[u8]) -> [u8; 64] {
+        self.secret.sign(message)
+    }
 }
 
 impl fmt::Debug for SigningKey {
