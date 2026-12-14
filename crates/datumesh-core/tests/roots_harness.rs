@@ -1,4 +1,4 @@
-//! Feature `roots`: what the other `roots` tests take for granted about the copied draft 4.3,
+//! Feature `roots`: what the other `roots` tests take for granted about the copied draft 4.3.2,
 //! checked with the core that exists since 0.4.0 and without `datumesh_core::roots`. So it runs
 //! before the module is written (`cargo test --features roots --test roots_harness`):
 //!
@@ -31,9 +31,9 @@ fn draft_files_are_the_listed_bytes() {
 #[test]
 fn vectors_parse_strictly() {
     let v = vectors();
-    assert_eq!(v.len(), 250);
+    assert_eq!(v.len(), 253);
     let ids: std::collections::BTreeSet<&str> = v.iter().map(id).collect();
-    assert_eq!(ids.len(), 250, "ids are distinct");
+    assert_eq!(ids.len(), 253, "ids are distinct");
 }
 
 #[test]
@@ -156,7 +156,7 @@ fn must_fail_counts_and_codes_by_kind() {
     let v = vectors();
     let fail: Vec<&Value> =
         v.iter().filter(|x| matches!(m(x, "expect").get("verified"), Some(Value::Bool(false)))).collect();
-    assert_eq!(fail.len(), 160);
+    assert_eq!(fail.len(), 161);
     for x in &fail {
         assert!(m(x, "expect").get("code").and_then(Value::as_str).is_some_and(|c| c.starts_with("E_")), "{}", id(x));
     }

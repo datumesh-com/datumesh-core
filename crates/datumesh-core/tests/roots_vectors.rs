@@ -1,7 +1,7 @@
-//! Feature `roots`: the vectors of result roots draft 4.3 (`tests/roots/draft-4.3`), run
+//! Feature `roots`: the vectors of result roots draft 4.3.2 (`tests/roots/draft-4.3.2`), run
 //! through `datumesh_core::roots` as `CONTRACT-roots-verifier.md` section 3 maps them. One
-//! runner reproduces the reference verifier's 257 checks ("257 checks passed, 0 failed"):
-//! one per vector (250), one per hand-written block of section 11 (6), and one that all six
+//! runner reproduces the reference verifier's 260 checks ("260 checks passed, 0 failed"):
+//! one per vector (253), one per hand-written block of section 11 (6), and one that all six
 //! were found.
 //!
 //! Draft 4.3 carries errata E1 to E19 in its text and in its vectors, so nothing is overridden
@@ -29,16 +29,16 @@ use datumesh_core::roots::{self, CellDraw, Code, Drawn, Held, KeySetClaim, RootR
 use datumesh_core::{inherit_licence, receipt_hash, verify, Keys, LicenceReason};
 use support::*;
 
-/// The vectors in `vectors.json` (draft 4.3: 250).
-const VECTORS: usize = 250;
-/// Of which must fail, each with its code (160).
-const MUST_FAIL: usize = 160;
-/// Of which carry `{"verified": true}` (the others compare bytes, hashes or draws): 13, of which
-/// three also carry the claim's standing.
-const MUST_PASS_VERIFIED: usize = 13;
+/// The vectors in `vectors.json` (draft 4.3.2: 253).
+const VECTORS: usize = 253;
+/// Of which must fail, each with its code (161).
+const MUST_FAIL: usize = 161;
+/// Of which carry `{"verified": true}` (the others compare bytes, hashes or draws): 15, of which
+/// four also carry the claim's standing.
+const MUST_PASS_VERIFIED: usize = 15;
 /// Section 11's hand-written blocks.
 const HAND_BLOCKS: usize = 6;
-/// One check per vector, one per hand block, and one that all six were found: 250 + 6 + 1 = 257,
+/// One check per vector, one per hand block, and one that all six were found: 253 + 6 + 1 = 260,
 /// the reference verifier's count.
 const CHECKS: usize = VECTORS + HAND_BLOCKS + 1;
 
@@ -51,7 +51,7 @@ const BY_PREFIX: [(&str, usize, usize); 8] = [
     ("result", 66, 63),
     ("manifest", 14, 14),
     ("object", 32, 29),
-    ("audit", 23, 8),
+    ("audit", 26, 9),
 ];
 
 type Check = Result<(), String>;
@@ -387,7 +387,7 @@ fn run(v: &Value, all: &[Value]) -> Check {
         };
     }
     if has("publisher_keys") {
-        // The seven vectors of 4.3's M4. The option is the audit's, default off; the claim's
+        // The ten vectors of 4.3.2's M4. The option is the audit's, default off; the claim's
         // member is `roots::WHOLE_KEY_SET_MEMBER`, in the entry as the vector gives it.
         let on = matches!(m(m(inp, "options"), "full_key_set"), Value::Bool(true));
         let options = roots::AuditOptions::default().with_full_key_set(on);
@@ -548,7 +548,7 @@ fn guarded(f: impl FnOnce() -> Check) -> Check {
 }
 
 #[test]
-fn the_257_checks_of_draft_4_3() {
+fn the_260_checks_of_draft_4_3_2() {
     let all = vectors();
     assert_eq!(all.len(), VECTORS, "vectors in vectors.json");
     let verified = |v: &Value, b: bool| matches!(m(v, "expect").get("verified"), Some(Value::Bool(x)) if *x == b);
@@ -617,7 +617,7 @@ fn codes_of_section_13() {
     assert_eq!(Code::from_code("E_ROOT_NOPE"), None);
     let e: roots::RootError = datumesh_core::Error::new(datumesh_core::ErrorCode::CanonNumber, "$", "x").into();
     assert_eq!((e.code(), e.code_str()), (Code::Spec(datumesh_core::ErrorCode::CanonNumber), "E_CANON_NUMBER"));
-    assert_eq!(roots::VERSION, "datumesh-result-roots/4.3");
+    assert_eq!(roots::VERSION, "datumesh-result-roots/4.3.2");
     assert_eq!((roots::LARGEST_DICTIONARY, roots::LARGEST_DICTIONARY_BYTES), (65_536, 1_048_576));
 }
 

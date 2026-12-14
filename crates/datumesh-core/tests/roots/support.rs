@@ -8,13 +8,13 @@ use datumesh_core::json::{self, Value};
 use datumesh_core::{sha256, Keys};
 
 /// The copied draft folder.
-pub const DRAFT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/roots/draft-4.3");
+pub const DRAFT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/roots/draft-4.3.2");
 
-/// The three copied files and their SHA-256, as `draft-4.3/README.md` lists them. Draft 4.3
+/// The three copied files and their SHA-256, as `draft-4.3.2/README.md` lists them. Draft 4.3.2
 /// comes with no errata file: the errata E1 to E19 are in its text.
 pub const FILES: [(&str, &str); 3] = [
-    ("SPEC-result-roots.md", "66db177c529e8c8972ddcba12c9d610f8be10535875936868d50241ca599de32"),
-    ("vectors/vectors.json", "bdc6d44623eb9f5e0a7c36624682161e2dc4e7bb352789112ff986bc056288ee"),
+    ("SPEC-result-roots.md", "a134f63f14d3b6a761aec34ffc1e0c8ea66691cdd0c0dc2050abc632831f3297"),
+    ("vectors/vectors.json", "b9b1c351d7878d3b9dbb5980cc6f111727ddd03a214f0b86585a08a8e5e070e9"),
     ("vectors/hand.json", "9b09d757a008df2279d5c73015265e063fc4fd5aa35cd6b9692b31ae77153f96"),
 ];
 

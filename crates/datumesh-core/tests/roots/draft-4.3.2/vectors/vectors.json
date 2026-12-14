@@ -2039,8 +2039,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -2178,7 +2178,7 @@
    }
   },
   "expect": {
-   "object_id": "289712c7d131e8aa014a35c908bfd429b5685bf5a61930073563a855317a1136",
+   "object_id": "db41f95dc5c22ee9a7c002274ce136c0ba1e5e1832ac1cbce597e66ec715dac6",
    "manifest_root": "7ab13941320e6093fa171c19a811d427f52e60e85143fa7c1e9abf5c47c2807b",
    "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
    "entries": [
@@ -7708,8 +7708,8 @@
     "part_bits": "2",
     "parts": "3",
     "root": "6281c962ccb3fe23fa0deafca9a2fe491a1a04b867fd0d8bdf07f09a446da618",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "4ce70a0ef4e6cf597d471dac9d1102292942a0bfd11d769d700dca7a0b82cf9961cd0b46fec0d3d24ed7765d74bf3ad9cdb6fae5e7e5efec8c94ef981a95d003"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "50cbfd6396175df58b167c3e9b7222282d866f492c1f6f893de734e36911e34e2c2087b4195a6ab55a212f2281287c1683a4253fbfbffd64ff32f09dd520000c"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -7760,7 +7760,7 @@
    }
   },
   "expect": {
-   "object_id": "fe2b65d5520c46d09cb4ae6dea70892ea3880d1e54ad03bfb69b5f05c78ce066",
+   "object_id": "90bd3be75723a8cc0c19e95662d213cae607c9a24a997a5d81a58e7913621729",
    "manifest_root": "67d7e25b44b72841d51501f3245ac713a71d62306f2b8917bccfc79ace337cd7",
    "root": "6281c962ccb3fe23fa0deafca9a2fe491a1a04b867fd0d8bdf07f09a446da618",
    "entries": [
@@ -8584,8 +8584,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -8842,8 +8842,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -9100,8 +9100,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -9358,8 +9358,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -9616,8 +9616,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -9874,8 +9874,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -10132,8 +10132,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -10390,8 +10390,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -10648,8 +10648,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -10901,8 +10901,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -11159,8 +11159,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -11418,8 +11418,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -11676,8 +11676,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -11934,8 +11934,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -12192,8 +12192,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -12450,8 +12450,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -12728,8 +12728,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -12994,8 +12994,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -13271,8 +13271,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -13519,8 +13519,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -13777,8 +13777,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -14035,8 +14035,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -14296,8 +14296,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -14555,8 +14555,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "b2bfa3426b234d4f9c6d51f45a276907d991ab6bc83c7c691795325e7b05ee04",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "1d83e549e55fb2559562816fec0df9f0ecdd67da7e17507eb26a517f2c8d116c17e420f6fd896efde5a8a327c5feb4da23f0540c94b566514d77b00d467cfb0d"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "3f43d8dd31b2f712f726a9c26f5b979fa65c46824818a472a64f34790ccbe5eefa625d300de25c74c9014f7df64ec0a343818b5c13ea059fa70a4ff88a3e170d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -14813,8 +14813,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "b5cf8d10f8ed059b3dfa381b5748d3b8e2cb4c07fc1b3ba74a8201ad23b2ae70",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "763c5f1047dcf805639a5fd0fe9e31cb8e891093f241be8ce857db8688e3c451cdcb2d171bf6ced3ed87f59f0f44c8402e53235897a1b4d18d669fad1651600e"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "8f27deadbccd1b9bfd4b101b81546d313b00338826bd231f4b71ea4c65425d952e45b9e06e1e235ba85a590e7c59c0e27881f71e754be6b52e82f17a0b72b907"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -15073,8 +15073,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "f36a4c1b87ec353455e5fe7664531aca91a4eda8ddb9ff35610a8498694696ea",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "b53c286893c2428bc46b275457b79727542d1a70ef994ad261e0cca29d520345a1b882f4a8b106ffe3f56a398c0571c830d35bd1c446afbde39c98adc321f808"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "cd0f72e214acf4facbd1449c8510000f16949774ec7ce325365f92459f68538d2ebc2ed2ce820ba07b23a566e8f062364abb46e8889145996947dd9bb116cf03"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -15333,8 +15333,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "3f2ce5d3ac81852cb26d2cb589aea2402091fb4acc04a0979e0cd23263fb4c52",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "abf02811ece839f7c7a2ea3ca79ed8459d92a7c93a5cd1b4dd826db1e0065a893bff20ad54472d433a9301b6379ba2f86322123d64bd5f361ec24ba1b0327b0f"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "6206dfafcd3f7692b2cd21638b45ad67cfeaa012b90966ed5241eb15983203d242401abe7c2e67c37f3c228cf0753ec5ad93b72cf12723449273020e5a6a900c"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -15592,8 +15592,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "d147afc5e28a6bf3928fca57a786ab0f6edddfe392c11d964806d7b5623a1bed",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "9b32979ccc49a529783a714409b4dbe423bcad5661c63b76349826bdcdab8316692380dc8f42aecfdb02605be7eac1be00ca1130fada0aa1f436e6c6a278f905"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "baaea1710c7cca58b1421a36c535e1a3a32fb9dc3a76fdc2aa2d2866e0876f87e0d01714b9fb9d6c234327ad10566aaf11a4204e93f9965e08fe3924ec10f604"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -15823,8 +15823,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "882e523f4ab6a2b840c5e76c09a474d6e8d40a3d2a5801d28969819a2157b8b1",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "3877f181319f042d257b83bcef0ece9115c7481b616d84e7b5e52ad45c61206463200d175b0f6353ecec809c0a6c2457d685a519e9c38ad0a5d2506f7b478b01"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "1ef6318cd7e47e30efe174b85f4f6363df5bb02b8a0b73e1c877ae804347d6f7f8ecc7c351b91168a214726af4fac1a6ca7c4a1fb07992abdf9634b67f7b9f0c"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -16082,8 +16082,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "e8e0fc698f7e680538a98fa938e422153bd709a4e80e1b398520150167e53ede",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "afe926b698e428d92508e1ee988505477c1a4ea030635c80d75de4d6830f24cc23a729b4accfa2007a8341e49280e136e6536fb53e6c8e45ea749f0de9af3a0d"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "e5013fe1ca745381536f17e918eab0fd0bdc86c3a357ee27c8ecbafa890cfeb392f4424cfc432f5f0fd8396432e269fa9c28d98e9cecdea37545e56473ecd606"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -16341,8 +16341,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "4be00c0fa4dd4634247b1e09e0dbbd0cb0bb883720e7092e8023fe53c1d70858",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "f1c1807e5a1f5d9e32a295b96e6ddca2006b91a5261a9448c673d8cf8375112092be94cc1bf7f41bb0e1f6ed23d91fa62f807db37378f5a2949f4b8c744e1805"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "82a09103305bf6298c3d7d985174229a99c4c7ec4dcf78536477a1ef0b1ce7c9bd977857d52219fd5751ee8fd9748f78e27d96474bba900c5fde37b76646c107"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -16600,8 +16600,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "bc678966363357cc8c27c1566f76f40a5ff1716835e4fd77f2161ac9a616cc97",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "32542568d4f57586a7db58d3ab15cb1272c749063328a7ffa51e9660a9762d38697044e32e064e307d7214f45baa7e86ae6730ee3fc5d00a310362e265da220f"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "27f6e78e6275f27199cf9c92abd15bf92485f7fc984015e2f5be13cddb6811ed69ca1c1f8a437ac46267f525c8150035d3056af5de782ebcbe5404b7e9a05b07"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -16859,8 +16859,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "074372617901e103984995b737e05ff97c7b0905591259116ced0cc61325cf5f",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "59260c10a24ca760f978653817456556db19f93c291245694e34ee9f64d33f86ad17957ec38f00a3aca9636d7d2df3e4972e31941fb4123c60571f344768d805"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "93b10b48f61c3f499672bc6907948b9e279a03764e731581917b2e628e86fb207534cfa9cd0c2e1f9ac609b8d3d331ce47b5382d0502ecb389d4649b62b7ab0f"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -17091,8 +17091,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "6dfad85262c89865db4be1a4c30a2196b5b3c3e5e244a3c684358476b0da61da",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "bbf9169fcdb2ee6204170b668cef826a98a03a967f0a24c3f3c772a2559796e712db18c8ccc76aad3699fdbcd4992c2f21732a4415578e397ec7c39c7ae8d309"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "4a7cfbf3c18b669c1939771fd1f2408077a57ad8df0b97ff44d2b44cabb0310e22a381a0217e9cdf7ff543f595894278fbb899f552b3b7304f2b9075a56fac07"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -17350,8 +17350,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "1896bcc564da34c614b25b4147541e276dd9e47da93c5d4aac107c43782d1ee1",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "f78e3d1ff67a3f0e9114e7de963ccb44809b54667cb85a9e92b9c97576a138fe2f84b0610dd543986e29bcc22423635bc660b4a374d9fd1a3de20babf8b24202"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "e935ce580e050a4ac4523186273bb824997bf341ffa98545a24b9bf5b5ca097b487daacaf54942f2cf55d51810ed9b0082e0ea55c5b0c6c1a0364d4a5d2ce20f"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -17582,8 +17582,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "d20d5048edc73efee94d4baccc5c750acf600cc7ab402c5118c9599be22d562d",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "bcaf03744d32efa978f1b6f09a0c12d8b314ab08c35b3c4afc259eaea0511d1fbcadc7bae0bbbd4cfb1b711dd6164ad0e446d33946d6b06702a9ab0c8271e809"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "d4276357df47d922f83ef4c29cc1e9b299940514701ebc1643bb33871bbb68bcc61508ccb543ad22a8db79fe3d7cc924584e43ab77c6e87b8bce098a8ea53807"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -17840,8 +17840,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "785fa59c94b9b037530c8c31ea19527c1e3b3c389f70fce310ee53714568520b",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "83573e4f673c6a3972a3d231ed22fe726309b84a2ac89ca8aa092e137e5150784e53ae3441173344c5491b8f1fc82ce75aee459583216828c606947246d8510d"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "6e4321339cd9eaf968c27ec6ff9fd1cd048dbc15759b4f11b04fb289847531d8ad5dbfe346dbcbacb3ea3557986970719f3d3845e3e60c099fcb68cbb85c490c"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -18099,8 +18099,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "7ed896cd016badb2f5b5584980365db7e609e43b45feeea4e0a43fad79b81c70",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "f1f6b8cea6a10ed40acf5f06f54ab8114674d315c595ed450b27ef33c1b39e44fbf15f190696042a4f46402722da685ba36385d6f90ee8d299ded8c745fe7805"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7f8b3f6776c10f23bf1ddda9f43d4e968918ee0762439693c0662d6d32db018b64e6be41ccea55e3b16cca3eb54a0c64437510e254011aa1b92a422ff7f6ed05"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -18357,8 +18357,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "a02292861aed3724e5467e61c7ab2e0f3d545cb96154fb47ead6a6bb8f518826",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "fc043da013462a7d7dddcdb999c7962aa32260167f43f224a3e897d2a5530cc90ba89739a38690d08211adadf34f788035f9bbd63d7f8ffbd5d855bdd37f4808"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "d7556dcc36c68f4ab04b10f03c56d3cc1b7ecf5e74b8bba5b36f70101316e3186883f03c6f07c85f73330bde0e00d39806cf68bd49962a90c996e172fefdd70b"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -18616,8 +18616,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "2b878bd2baf8aea15910644acc59609c5a2bfd0dae3f851a7565c6e6c8e31e41e2ae7be36ce5c25b9cdd40d2024ec73b5d36bfaf2a938e7a1653a62557409c06"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "682e5ad6040a4b2e3cb593787a23f46a133d4d4432dbd12622485dca924421671dca0becce2c7148f6c98f771f7a65e8d7174f20ea67c4e3279d7b637ab3e50e"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -18875,8 +18875,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "a590e57fad5f03845b708b11072b4317f9cd1c63d66827a54c5e16dfc2368b526f4fe55c478f2d52ca98225bc4e6bc86f3bb7147dadf3190f46485a634364e09"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "a901b95d0f98f69ec70a736a1bc73abe51e6fe78afdec8693262471d5480a88744036611e5b6d36b11dbb40edf1524c28dab8d7b608fff94e077cbd9e39c3000"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -19134,8 +19134,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "abf1a4a639a910f8ec3745b8e0ff19560aeffbbeb446425d12b018d3a67c25b9668e5917cdcef9c86a558e2db9a45c953875a002947e0ffcbd1d10c8f9153006"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "74c42452a32944088dea41b7f3550eadfa39eb388da2f99aab5bff831f8e6ca4f3141aa2822fef28a68debb8eed56c8fb72c1cd3a14f095bf04414870ba57f0e"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -19393,8 +19393,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "8fa647726a8e0220b0fdeaa32d04570c748eff039b3d9f5ddee9f405b4c87579abd237d7053327f94544370c53d84815170dcdc8fffcdbb6325df179a7c5d80d"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "bd1cf5f61b290a2c57d6edcb9c01e850149c26c1b354a58438b7b7aa7f6db0ac45628852205b97a6438eee480bd707a5a84e28e9dcf3836e5ff1bf6616a45105"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -19626,8 +19626,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "84f30f9f7c6f6819d34b48d01c34e4168072f69f9ba4578d417b35da5e0f7309",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "b4381fe94606cda1ef6803c96236ff8c42f4dd547b7cc7273ca370cae4aa46d15a3b7cd10d86b12a4e0aa06989b9925c6fef3571856849fd42880b8cbb295e0b"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "1498b28bfd82587f08079e7b173b8f6042717b1f205b548fc86154e5ec6fbdbe8b758e4cbadde014265ed2b8f2214b67967f9896ef026b0705855af5da5c1b02"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -19884,8 +19884,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "881f4a63921ce8ed25d8b7d78340335162eaf1f31f638664e6f08e20194ac1fb",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "bcac0abf8d783e1cdeefd67261becc5acc93d79c897e9a48810ea736cedbcb37510454cb907870176afffe3188d45dc349304ff35ad15beaea6ce8ef823cbe08"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "326ee48514b80349d1adba2aa8dcfb8b1ee9b1876e231335405fcd6a651c871742c75695a932ae1860bd1d86633649bf3af7c7a410e0097d3c79eab57e4bf804"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -20142,8 +20142,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "9a65559774e57c1d62b0687a70b9b5cf048faaf411e8f98bd4287013ac7cc220",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "370860bfd256199128afaf9f8fd8cce00f2c311d585b4b792f9a1c9e6a5752e4d311cf09ca5b1d819c77fa0a3d8688171f2fc770474eea6533f9725011f8e30f"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "12ab4b9bdd3f49492173a5665ef6a167da35b65d78220a64a3f2b825a86838218282cdb7ccea9e17e0b5921b2209c845017e52a8864350d62b6f216f82cbd005"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -20399,8 +20399,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "4df6c808c79c6888758877cb7c5db7fe8d08b7f77b27f32b1a20426f2bce72ac",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "39fc9fc3bc945763ad649eb9dbb800991e7cfb27a055dd42141bc0262e8d9159018e61844cbf9ab1c5958c8954cd87d6b9a2c65be438f178df783498b88e500f"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "fe7f144c8c4d3bd5cc4f9e379c615459dcd01ed551cbf25f100608586d7caa34e11a0f13de33176e59ec04690605bc19872b965d30c6614e912c4c66c5db800e"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -20657,8 +20657,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "367eea307a162c08daffda7aefc6f4faf2672fb79c428eb256de90dee1ef5669",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "783ea14b4c3fbac94920c604ec9d55ebb666bbaa9098da8ed89bbe4e8d0527016e2a82be592ecd537f313b7861bbb7f85a670f54a4f03e198059b6cb48b4f507"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "01f4b735add86392147ec518093f7a18c19a79bb62e5d32e9e770287c807163029e9773126b8707b45f97858d4825ea9f308c42eb720b2cd7101c4c2528ff501"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -20915,8 +20915,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "3c669852f189a6337af3845725d8fb2375f9d6ec7e6c5f00acc108374f6e61c2",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "973c04ee547c9e610a1d3e6e84fb44804e0c5b19946cd1f63dcab2342492c644ac43e84083cd594ce07138d6e4fdb0d30837a7fe1700f12dc2ef577e1d1a4803"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "9d46a3200322d294daebb0579f2e1e825d732dcfdbc0b555718516c4be3973f2e4772e98780348627ed61669689cccc2b267ad51c108be00e1bbbefa97751d0d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -21387,8 +21387,8 @@
     "part_bits": "2",
     "parts": "3",
     "root": "6281c962ccb3fe23fa0deafca9a2fe491a1a04b867fd0d8bdf07f09a446da618",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "d6e146f1b95b42ba8c41f853accb9279c4fa7b903806b2cf59f0b1e0bb6ac396cf90a751eb3d92d72ef6b392c1fc2b89402a2de37efaf8ad0313d3b1a6ed6e01"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "081deaa1ff431ae658e68ef3d1181ab87b1a882ddf260b1730e49f43fd097adc70d9c9840e81735c70c0f049eaadbc5b585c792daf2499982e2414aaa24e4e04"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -25222,9 +25222,9 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
+    "version": "datumesh-result-roots/4.3.2",
     "extra": "x",
-    "sig": "6634cb5e0746d4fa3204f3be206fd66e503d5016de4907d7a5116a86a53efbaed7272d2f0cb7bf2c1a1812d441a4048431546e27fdbaec0fd841b4585c423a0e"
+    "sig": "dc18ba6a6f4d926cb0852eda525e99cd6fd4a32bd03712e3117f11b907a4406b70474c361473edc37dbdd7313eb510e61edf527fc4fc683b75c770d976255600"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -25481,8 +25481,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "43939f6760c1b240e8a0313ea8ef680f8d9344bd855e84900573ef335a345a327ea31d86759492e972a06fd3a2f9a03bbd5a53dd050b6df2913b83d643334f0b"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "dca348b46f7e7dc666a79bfb48f2a720fd8938f851e6c7562e1a6bdce6ae8b6fe57eea4e53b19f6dff47ae83bd39a1301b20c5763b25972287ed01cce9bbf90c"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -25739,8 +25739,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "65cfd360158c19f5b8c37cefd4f054971cdfb919b5b668dda410c08694cb9c972253c47d8aca9a5cb94f497557a297a192f90a2fcf6233bc93c9c53c8fd04504"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "adf11a1ace2cc0f81ea6743ef6cef0372dd3030b7a3a91ec26b1fff3c74d45f20c7c6f242141fa3588aa4883a237aa7d948aba7673218fe6446aa10ad91b2a04"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -25997,8 +25997,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "c9e25576d5f39f3025e2b77cf304b52d8adb9422f92939a3d262c77700cf44d83710e0cc7d9ad23dd8ec2bb543da47eaffaf0b30d6167bca9e811be5e9ff7e0e"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "bd8ad5cce1a54f55dc27d1f25f17646377382036baae15e79445ccf8ce8e61cad3704085836ec130c930f4a695a773e02040d0c69de157326119899fb9fab009"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -26255,8 +26255,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "005a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "0bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -26513,8 +26513,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405A70BE164DEB4D3EEDB573A14E2C112C02E8E3E4801A68F8392A2B591D6564770951969758247A5E4FA2611AAECBD3E6F0090D61C17C243C1FBAFA426FD900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7BDD4DD9B51989A2711AA5C634BF2D9052A67FCB268B9D6D368938D1984BDB324B91557AD090CCCCF8ADFFCC9512B754ADF44296FF5DEE4853ECE046D185D60D"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -26772,8 +26772,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -27031,8 +27031,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "51f77aca19dbebc2f04acaed3f29609c31a4b1b03f39f7dfc1ae927a7e5618b8530c953645e729552039910325f968da8aa62cc6cbca3664b18e9fe9955b0d02"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "236bf187025568a47222694a12095a89ef871bbb604038d435c9f92490e99717595913c4737998f9ef95b5506529e669da2499b1d7bf85b6931333dd6ebaf80b"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -27290,8 +27290,8 @@
     "part_bits": "33",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "59b1a89a5ba40b94a630bc34ce4f59ff2bcdd124362b2f51646d9726ea1f9ff34836807902252afc8c36349cbbefd09e8ff8738e432814630eb75aefa4bcdf03"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "b26cf18b75c5f1ad9669190965d8d7ad40074bda92f7c94a9fea6b72710759bc95bb15ea1305b1621d15d92c192df85832d5ad6a6bb7b4acf0052e1ed65ca60c"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -27548,9 +27548,9 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
+    "version": "datumesh-result-roots/4.3.2",
     "beacon": 34483139,
-    "sig": "d2483f90afcd87174ba2f2035d88dc55b149bdc605e8d4668883ec5bc9d462c2a6ae807daa2b214a30a79ec894dbde485a0c5f734d6c5ba4dd10292557e4fd07"
+    "sig": "b76129cc24ba5cf0bfe1fd80b4d369b86cceb0836a7960f1edadeccb965e363363bf174044bc9225f1c93bbfd6333b05ed9de97ef70f3a21fc636642a869f10a"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -27808,8 +27808,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900",
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d",
     "time": {
      "n": 1,
      "rfc3161": [
@@ -28073,8 +28073,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900",
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d",
     "time": {
      "rfc3161": "bm90IGEgdG9rZW4="
     }
@@ -28335,8 +28335,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -28595,8 +28595,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900",
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d",
     "time": {
      "rfc3161": [
       "bm90IGEgdG9rZW4="
@@ -28860,8 +28860,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -29119,8 +29119,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -29365,8 +29365,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "7a0fc20baff37c5240b89cee059c6f5d5cc5ea473feaff832aa4c6f49ed5f5ab8201c94d1c51f18140ab7458908872ce5d228ce4d132b6bef4644f3b91352501"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "bb3fcac9228e13ed053f36c200ea3cd84f552b92a0a2ea02e618d94670be48828347200d8ba51ceb738a12a2e19b60622b9f4faac230919e3ed27b7c59c61908"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -29623,8 +29623,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "27efdac3de63f2009a754d0dfab900fdb3926cf0a88f030d250cbc5a9d74aea4a6d6ce8ce63086d6f984b97131e1a50feb719ee0f3a83d0deaba2b48148a350b"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "a3486f580395e76f88a8a354ad77cb89dd2d6a2240236b19e4a68fea93f36368ff4722454f51b3c63fc15c68cd28c071fed3d715faee2c2c6cd269f506ea810b"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -29881,8 +29881,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "0000000000000000000000000000000000000000000000000000000000000000",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "6d9a53e4b60436c15e770685f702fe63d643f7f71abca730ee59503ad0083ce878c670ff2294a6f405c6e0c308ce9fb71b45003a583956ccdb04a8437b6d8a08"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "65ca29d44ef7c5b675b1f2f5496cf5b72707e9900a7933b1bf558e2fdd4b9734692d0b476ed0f9af2d1e1f194703d8260979106fcef445edadfaec3e0de3d204"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -30139,8 +30139,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "1a898f1c11171d283ffcde03028b567f7bb58a70d2e537b3286975feb8398636fcb8bb860a10f43c26c550c1e7b13f324e0fcdffc75a05a88abe8539fc82a50b"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "893a4f215ccbf465f99567dba5c15a6d498e5f1ce93fb814b0d6b73b73171998491d2dcc568be8451dafaf754bc6286f26d596b95fea9d74bafd6bf1c9f69206"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -30397,12 +30397,12 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
+    "version": "datumesh-result-roots/4.3.2",
     "beacon": {
      "chain": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
      "round": "34483139"
     },
-    "sig": "a9f87c07d7c3da26bf17a61ff7594ad4cdd70080080d5d747002cf36324487a281543f4dae32c3c00f754f4ea0c1735a25cc6f63a4b9a76e5fa4efe85ff7ed09"
+    "sig": "1ef37bb786def54c0fdb7d47fdf9d6997a8f1df4b74b56dbc5d153e6535c2bd30c10876fe3ea9f1c2f242c57bf4d1ff7ee0271f2c79966d289a1269cd8aca90a"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -30659,8 +30659,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "624e8bdc87a16f7910a676d50e9823955d3f106fe1198198acbf2193b8c0deb3bbf13c231768c04274c4e2b98724fe9768024b678597df1b6a9bac6cc02f9c06"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "9d213a6e9b944c5a2aa39efe21c20c7059b9720e5fdbf358c60d3ab9060b2f3a00853e2f770db54b41132d0aca71e3e85d5718d6584289c24108e30c111fe005"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -31132,8 +31132,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "37e41be6a413fc15e6c2ff8c04117705a9fc69b682f5c0c7dbb9386686e40eee8edc5b8acbcae50f891b95339157db7442a170b5cf0eb80a85effd8cbc70ce00"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "3e58df58ba766303e91d9d0781499943ce381f0262f4f8e84e1462a75d014e9e845e5b9e8ed328b6cb7574ea29443f7ed4d5a27f8dc5511ae266aeb17e008706"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -31601,8 +31601,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "04c3f3b070e12f77a21f61f6e66af25e48afd8910bceab85c99c0fa734f77862907fc6df2e7f28d213091de159ce9bf0ea564fe0f8c83d9e9ebecf5c5c324400"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "9a0bbec410eb5cd8f43ee42fe56fc8dcc1f6c81d28e9e4b1c2b8cbae0ea2fe6857d20345d871566e840d94306a120cb895eb29a561823c44bf3503d038c66a0c"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -32070,8 +32070,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "ef97210043f33b8aa7b001a6adc0245bb130855fef90d6c0975d818e8c1a82a8dacf980fe91e93f9be5c7d62418ded2e76de28471a8594cc4fc90d26dd28200d"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "b4a50f9fe400dc17e7dd2895cb9f85bedb3e933adc769741b985ec1d2437112ccb9379a98b862c9023a4d0b8445f0f5b3cbecb39deeacb684ecc9b4b62e10e02"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -32544,8 +32544,8 @@
      "part_bits": "2",
      "parts": "18",
      "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-     "version": "datumesh-result-roots/4.3",
-     "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+     "version": "datumesh-result-roots/4.3.2",
+     "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
     },
     {
      "arithmetic": "decimal34",
@@ -32562,8 +32562,8 @@
      "part_bits": "2",
      "parts": "18",
      "root": "1111111111111111111111111111111111111111111111111111111111111111",
-     "version": "datumesh-result-roots/4.3",
-     "sig": "1a6843a10a137135af43640defdc7e378be8ce5ad2fde372e75c8d26a874c1cff4eeb1af733d066fd2e722756718f4201b8a134b3340e0ed7e4c3aa7a155af09"
+     "version": "datumesh-result-roots/4.3.2",
+     "sig": "921ab6e621c31f6f3d84ea23aad435410c860ccc37497e9b2fb3dab1826b341fd0d9b1c82a85ad3834e647ce09114bafbd8f5536737c9d59a71eb85bda95870d"
     }
    ],
    "key_documents": {
@@ -32607,8 +32607,8 @@
      "part_bits": "2",
      "parts": "18",
      "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-     "version": "datumesh-result-roots/4.3",
-     "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+     "version": "datumesh-result-roots/4.3.2",
+     "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
     },
     {
      "arithmetic": "decimal34",
@@ -32625,8 +32625,8 @@
      "part_bits": "2",
      "parts": "18",
      "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-     "version": "datumesh-result-roots/4.3",
-     "sig": "7de3082eb86ddc170e6408cec63071decc556e168d9638a0cf86c11006e75415266daf10efeab930446bb47b720323256d87848c5edd70e2530c9f54f7c7c90f"
+     "version": "datumesh-result-roots/4.3.2",
+     "sig": "f9ee9c9909bcba1b5170caed45fe04aef4f2ab125a15bf63ba104ed851da7da31f8dc763f3b5888a501d9e2ddee2ff42bbafd1c81cd4629b6ce1ffd97fd44702"
     }
    ],
    "key_documents": {
@@ -32670,8 +32670,8 @@
      "part_bits": "2",
      "parts": "18",
      "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-     "version": "datumesh-result-roots/4.3",
-     "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+     "version": "datumesh-result-roots/4.3.2",
+     "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
     },
     {
      "arithmetic": "decimal34",
@@ -32688,8 +32688,8 @@
      "part_bits": "2",
      "parts": "18",
      "root": "1111111111111111111111111111111111111111111111111111111111111111",
-     "version": "datumesh-result-roots/4.3",
-     "sig": "3fc7750f7e15e9269602f5b3a2abcb17f35225666be98bde17a6e3c97fe889a37daef12ca6965d0a9a398957c83f82007c6e895199a04811dc9e33556abfd706"
+     "version": "datumesh-result-roots/4.3.2",
+     "sig": "3d70a3ce3c5768ee188de0a0668530e05e7bca0c1ce93d3441437761e0b073302cf5b4e1149462c01099b885fca7bd79965637e76f01f1793f928b94c9eff309"
     }
    ],
    "key_documents": {
@@ -32991,8 +32991,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "407da9162ca81654b0d7faaa15ca78d88dd9c1e97c8bc97370c223cb1d7fe30a",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "cc7ad474fa1d26a07049f14ae56d3e24219dc8d11af81c16d360f901bdf90bbce5f7c6e8087043c5ccdb6c48551f19c38e441dc1f71544264274792d06a30d08"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "de7aa08cb076d1a97e2362f4b485ae6ace82876af09c029a46a1712ba9522fe1c007c135c9d0d9b7c3a64f3b87ee702f874e1865e727ba63943f755a8bcb2f06"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -33829,8 +33829,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "407da9162ca81654b0d7faaa15ca78d88dd9c1e97c8bc97370c223cb1d7fe30a",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "cc7ad474fa1d26a07049f14ae56d3e24219dc8d11af81c16d360f901bdf90bbce5f7c6e8087043c5ccdb6c48551f19c38e441dc1f71544264274792d06a30d08"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "de7aa08cb076d1a97e2362f4b485ae6ace82876af09c029a46a1712ba9522fe1c007c135c9d0d9b7c3a64f3b87ee702f874e1865e727ba63943f755a8bcb2f06"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -34667,8 +34667,8 @@
     "part_bits": "2",
     "parts": "1",
     "root": "d4083cefbfefc21f5f000774b94520f2dd21e6ddedb4c6237b479b8ea8d98b70",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "370c5f212857ccc99afe99245f23f4b19a9a930d41f782b6d49aed171cced954f683f09cb7f31f748f8af1da0fcf9839e86d3f161403f73ea196c8b29509410c"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "0d8fe8609c2215eec8cd6b8859ac86dc8373edc3c1a6cf25d62bbb8ac49e863cdc623758c1bb1e5a812a711752b775207694d3fb9f2c1c17844b4a1f19935400"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -34750,21 +34750,21 @@
   "description": "draws by cell (9.2): uniform over the function's index space, distinct",
   "input": {
    "nonce": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
-   "object_id": "289712c7d131e8aa014a35c908bfd429b5685bf5a61930073563a855317a1136",
+   "object_id": "db41f95dc5c22ee9a7c002274ce136c0ba1e5e1832ac1cbce597e66ec715dac6",
    "kind": "local.invalid/value",
    "size": "18",
    "n": "6"
   },
   "expect": {
    "indices": [
-    6,
-    5,
-    17,
-    2,
-    13,
-    15
+    9,
+    16,
+    4,
+    14,
+    15,
+    6
    ],
-   "tries": 6
+   "tries": 7
   }
  },
  {
@@ -34786,8 +34786,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -35008,8 +35008,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "e56c75bcc0ed199cc0296e2411e012c972b8c8f1a994d17b5aef3377ea6b4809",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "8c7ade049672311e836983e7e02112dc29974db8354c2c21baf7aad59fc5110da8af3a34988ca64d1080c6f1795d4765c657f7a41d034bd94c93e5e49e42df04"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "2dd069412218a86edfc0ca402e175d320160c58434eb4ae515b410e6ed23f0550024768d38f318386791201429dd8ad8fc902843fa7f83fbabccf86440c03406"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -35289,8 +35289,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -35370,7 +35370,7 @@
     }
    },
    "nonce": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
-   "object_id": "289712c7d131e8aa014a35c908bfd429b5685bf5a61930073563a855317a1136",
+   "object_id": "db41f95dc5c22ee9a7c002274ce136c0ba1e5e1832ac1cbce597e66ec715dac6",
    "kind": "local.invalid/value",
    "n": "12",
    "function": {
@@ -35494,18 +35494,18 @@
   },
   "expect": {
    "indices": [
-    12,
-    8,
-    16,
-    15,
-    8,
-    7,
-    12,
-    1,
+    9,
     4,
+    6,
     16,
-    13,
-    14
+    10,
+    10,
+    12,
+    12,
+    9,
+    11,
+    9,
+    0
    ]
   }
  },
@@ -35528,8 +35528,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -35609,7 +35609,7 @@
     }
    },
    "nonce": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
-   "object_id": "289712c7d131e8aa014a35c908bfd429b5685bf5a61930073563a855317a1136",
+   "object_id": "db41f95dc5c22ee9a7c002274ce136c0ba1e5e1832ac1cbce597e66ec715dac6",
    "kind": "local.invalid/value",
    "n": "12",
    "function": {
@@ -35794,24 +35794,19 @@
   "expect": {
    "draws": [
     {
-     "size_index": 3,
-     "other_code": 1,
-     "index": 10
-    },
-    {
-     "size_index": 3,
-     "other_code": 1,
-     "index": 10
-    },
-    {
-     "size_index": 0,
-     "other_code": 2,
-     "index": 2
-    },
-    {
      "size_index": 2,
-     "other_code": 1,
-     "index": 7
+     "other_code": 0,
+     "index": 6
+    },
+    {
+     "size_index": 4,
+     "other_code": 0,
+     "index": 12
+    },
+    {
+     "size_index": 3,
+     "other_code": 0,
+     "index": 9
     },
     {
      "size_index": 0,
@@ -35819,19 +35814,9 @@
      "index": 0
     },
     {
-     "size_index": 3,
-     "other_code": 1,
-     "index": 10
-    },
-    {
-     "size_index": 0,
-     "other_code": 2,
-     "index": 2
-    },
-    {
-     "size_index": 3,
-     "other_code": 1,
-     "index": 10
+     "size_index": 1,
+     "other_code": 0,
+     "index": 3
     },
     {
      "size_index": 1,
@@ -35839,14 +35824,29 @@
      "index": 4
     },
     {
-     "size_index": 0,
+     "size_index": 3,
+     "other_code": 2,
+     "index": 11
+    },
+    {
+     "size_index": 3,
      "other_code": 0,
-     "index": 0
+     "index": 9
     },
     {
      "size_index": 3,
      "other_code": 2,
      "index": 11
+    },
+    {
+     "size_index": 0,
+     "other_code": 2,
+     "index": 2
+    },
+    {
+     "size_index": 0,
+     "other_code": 0,
+     "index": 0
     },
     {
      "size_index": 0,
@@ -35876,8 +35876,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "59c76e53709557b3a48fececfae6845da171c603c2d09c55defca2e093dd9671",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "65ee90a9fe6039f7d002dbe4a89dac1b218a65111ef05dd88553a152e4b69b44e63289717b86e293d402c874ff4addff495698994f56dc86cb853d85dfd3880a"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "68f5eb3869cf24c020aa04ae394b11cbcea5ced10cb555dcbe715c353b6189ddd7d9044c07504f47c633b2cba9d0e6479b4c009b6b0acdabc194491dd1931001"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -36217,8 +36217,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "a5be1ccfd3dc3a58f8e37501b605b63c08561c6e4788b2b76c51b23e617ff41a",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "f3235869648456fb73dfedb8be809435d3f19c5fcd8cc98362bc92d86436172ece49098b54292ae307a0a8dc13048fc2d2d7661e7c844c89fc55eb63168d250b"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "963573c234774d08d0b349d8018925667bc499fba76daac9d8d355759ee68b7d7474b670bb3856fc5f3f5dcd0b7b0dc11f524f2e401920cb88393496d0721404"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -36587,8 +36587,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "625979e6f7efd87c90db2c3ad386e101fed4cf8e3fd6dcd88b678c099b832b5e",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "405a70be164deb4d3eedb573a14e2c112c02e8e3e4801a68f8392a2b591d6564770951969758247a5e4fa2611aaecbd3e6f0090d61c17c243c1fbafa426fd900"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "7bdd4dd9b51989a2711aa5c634bf2d9052a67fcb268b9d6d368938d1984bdb324b91557ad090ccccf8adffcc9512b754adf44296ff5dee4853ece046d185d60d"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -36709,8 +36709,8 @@
     "part_bits": "2",
     "parts": "18",
     "root": "873b803326799f30041f1b1251f82bb09b6bae795623055c6d08e4f76d5c6dcc",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "9342f041a10d29ee1367ebd7cc5c400c52fd805641e0061c321795da54746f88452c07d7ff2a8cf67b2ffe349a576aea1fab30c8616e7d05380fbdfe32afd101"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "491ca87f4eabc6feb2c30351fa5c4bb5a05a392fdafd0478e7532d5e106d88349384912d04a947f372e87776287c41ed75f1dc624e4a6b0b80635eaf699da50a"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -37069,8 +37069,8 @@
   }
  },
  {
-  "id": "audit/bad-key-set-option-on",
-  "description": "the same, with the full key set option on: 4.2's check, a self-named dictionary that leaves out a stored key (9.6, M4)",
+  "id": "audit/bad-key-set-dictionary-incomplete",
+  "description": "the same, with the full key set option on and no claim: a dictionary group does not narrow the stored keys an input must commit, so a dictionary that leaves out a stored value is refused (9.6, 4.3.2; 4.3's audit/bad-key-set-option-on)",
   "input": {
    "entry": {
     "base": "5",
@@ -37138,6 +37138,168 @@
      "st": {
       "type": "number",
       "value": "2000000"
+     }
+    }
+   ],
+   "publisher": "data.example.org",
+   "first_party": "results.example.org",
+   "options": {
+    "full_key_set": true
+   }
+  },
+  "expect": {
+   "verified": false,
+   "code": "E_ROOT_DICT"
+  }
+ },
+ {
+  "id": "audit/key-set-dictionary-complete",
+  "description": "hold, no claim, its dictionary holds every value the publisher stores; option on: passes (9.6, 4.3.2)",
+  "input": {
+   "entry": {
+    "base": "5",
+    "fn_hash": "32d2737202e1fed4ef22a9e1fe8be7972dfc6a14551cb525211a1f2fdb007637",
+    "function": "local.invalid/hold",
+    "groups": [
+     {
+      "dictionary": {
+       "entries": "3",
+       "from": {
+        "function": "local.invalid/hold",
+        "keys": [
+         "st"
+        ]
+       },
+       "root": "ca048c43b0597f7d0dd9985ae57ffd147c6235e4e975c6541ce72983e5881e82",
+       "types": [
+        "number"
+       ]
+      },
+      "keys": [
+       "st"
+      ]
+     }
+    ],
+    "parts": "1",
+    "role": "input",
+    "size": "3",
+    "tree": "plain",
+    "type": "number"
+   },
+   "dictionaries": {
+    "ca048c43b0597f7d0dd9985ae57ffd147c6235e4e975c6541ce72983e5881e82": [
+     [
+      "0"
+     ],
+     [
+      "7"
+     ],
+     [
+      "1000000"
+     ]
+    ]
+   },
+   "publisher_keys": [
+    {
+     "st": {
+      "type": "number",
+      "value": "0"
+     }
+    },
+    {
+     "st": {
+      "type": "number",
+      "value": "7"
+     }
+    },
+    {
+     "st": {
+      "type": "number",
+      "value": "1000000"
+     }
+    }
+   ],
+   "publisher": "data.example.org",
+   "first_party": "results.example.org",
+   "options": {
+    "full_key_set": true
+   }
+  },
+  "expect": {
+   "verified": true
+  }
+ },
+ {
+  "id": "audit/bad-key-set-not-stored",
+  "description": "face commits pos 1..6 by a regular range; the publisher stores 1..8 without 3; option on, no claim: a committed key the publisher does not store (9.6, 4.3.1)",
+  "input": {
+   "entry": {
+    "base": "0",
+    "fn_hash": "531f31cab5895b6b0d0f9ca3ef99ef15dd4026f711699982c0f4c02ce41a508b",
+    "function": "local.invalid/face",
+    "groups": [
+     {
+      "keys": [
+       "pos"
+      ],
+      "regular": {
+       "lo": "1",
+       "hi": "6",
+       "step": "1"
+      },
+      "type": "number"
+     }
+    ],
+    "parts": "2",
+    "role": "input",
+    "size": "6",
+    "tree": "sum",
+    "type": "number",
+    "sum": "1953000",
+    "abs_sum": "1953000"
+   },
+   "dictionaries": {},
+   "publisher_keys": [
+    {
+     "pos": {
+      "type": "number",
+      "value": "1"
+     }
+    },
+    {
+     "pos": {
+      "type": "number",
+      "value": "2"
+     }
+    },
+    {
+     "pos": {
+      "type": "number",
+      "value": "4"
+     }
+    },
+    {
+     "pos": {
+      "type": "number",
+      "value": "5"
+     }
+    },
+    {
+     "pos": {
+      "type": "number",
+      "value": "6"
+     }
+    },
+    {
+     "pos": {
+      "type": "number",
+      "value": "7"
+     }
+    },
+    {
+     "pos": {
+      "type": "number",
+      "value": "8"
      }
     }
    ],
@@ -37244,7 +37406,7 @@
  },
  {
   "id": "audit/key-set-claim",
-  "description": "hold carries whole_key_set and commits every stored key; option on: the claim is tested and holds (9.6, M4)",
+  "description": "hold carries all_rows_traced and commits every stored key; option on: the claim is tested and holds (9.6, M4)",
   "input": {
    "entry": {
     "base": "5",
@@ -37275,7 +37437,7 @@
     "size": "3",
     "tree": "plain",
     "type": "number",
-    "whole_key_set": true
+    "all_rows_traced": true
    },
    "dictionaries": {
     "ca048c43b0597f7d0dd9985ae57ffd147c6235e4e975c6541ce72983e5881e82": [
@@ -37323,7 +37485,7 @@
  },
  {
   "id": "audit/bad-key-set-claim-false",
-  "description": "face carries whole_key_set but commits pos 1..6 of the stored 1..8; option on: the claim is false (9.6, M4)",
+  "description": "face carries all_rows_traced but commits pos 1..6 of the stored 1..8; option on: the claim is false (9.6, M4)",
   "input": {
    "entry": {
     "base": "0",
@@ -37349,7 +37511,7 @@
     "type": "number",
     "sum": "1953000",
     "abs_sum": "1953000",
-    "whole_key_set": true
+    "all_rows_traced": true
    },
    "dictionaries": {},
    "publisher_keys": [
@@ -37441,7 +37603,7 @@
     "type": "number",
     "sum": "1953000",
     "abs_sum": "1953000",
-    "whole_key_set": true
+    "all_rows_traced": true
    },
    "dictionaries": {},
    "publisher_keys": [
@@ -37507,7 +37669,7 @@
  },
  {
   "id": "audit/key-set-claim-first-party",
-  "description": "hold carries whole_key_set and its publisher is the first party; option on: the claim holds and proves nothing beyond the first party's word (9.6, M4, E3)",
+  "description": "hold carries all_rows_traced and its publisher is the first party; option on: the claim holds and proves nothing beyond the first party's word (9.6, M4, E3)",
   "input": {
    "entry": {
     "base": "5",
@@ -37538,7 +37700,7 @@
     "size": "3",
     "tree": "plain",
     "type": "number",
-    "whole_key_set": true
+    "all_rows_traced": true
    },
    "dictionaries": {
     "ca048c43b0597f7d0dd9985ae57ffd147c6235e4e975c6541ce72983e5881e82": [
@@ -37585,8 +37747,93 @@
   }
  },
  {
+  "id": "audit/key-set-claim-first-party-false",
+  "description": "hold carries all_rows_traced, its publisher is the first party, and it leaves out a stored key; option on: reported as first party and never tested, true or false (9.6, 4.3.1)",
+  "input": {
+   "entry": {
+    "base": "5",
+    "fn_hash": "32d2737202e1fed4ef22a9e1fe8be7972dfc6a14551cb525211a1f2fdb007637",
+    "function": "local.invalid/hold",
+    "groups": [
+     {
+      "dictionary": {
+       "entries": "3",
+       "from": {
+        "function": "local.invalid/hold",
+        "keys": [
+         "st"
+        ]
+       },
+       "root": "ca048c43b0597f7d0dd9985ae57ffd147c6235e4e975c6541ce72983e5881e82",
+       "types": [
+        "number"
+       ]
+      },
+      "keys": [
+       "st"
+      ]
+     }
+    ],
+    "parts": "1",
+    "role": "input",
+    "size": "3",
+    "tree": "plain",
+    "type": "number",
+    "all_rows_traced": true
+   },
+   "dictionaries": {
+    "ca048c43b0597f7d0dd9985ae57ffd147c6235e4e975c6541ce72983e5881e82": [
+     [
+      "0"
+     ],
+     [
+      "7"
+     ],
+     [
+      "1000000"
+     ]
+    ]
+   },
+   "publisher_keys": [
+    {
+     "st": {
+      "type": "number",
+      "value": "0"
+     }
+    },
+    {
+     "st": {
+      "type": "number",
+      "value": "7"
+     }
+    },
+    {
+     "st": {
+      "type": "number",
+      "value": "1000000"
+     }
+    },
+    {
+     "st": {
+      "type": "number",
+      "value": "2000000"
+     }
+    }
+   ],
+   "publisher": "results.example.org",
+   "first_party": "results.example.org",
+   "options": {
+    "full_key_set": true
+   }
+  },
+  "expect": {
+   "verified": true,
+   "claim": "first party"
+  }
+ },
+ {
   "id": "result/key-set-claim",
-  "description": "face's entry carries whole_key_set: true, re-signed: a legal member of an input entry; a cell of face verifies (5.7, M4)",
+  "description": "face's entry carries all_rows_traced: true, re-signed: a legal member of an input entry; a cell of face verifies (5.7, M4)",
   "input": {
    "object": {
     "arithmetic": "decimal34",
@@ -37594,17 +37841,17 @@
     "cells": "57",
     "computed_by": "results.example.org#e5a4aabc22970745",
     "entries": "10",
-    "inputs_root": "22a5e2867c320abe76d301e8cb2ddb42753f51b23a7824b16efad30a8cd4525c",
+    "inputs_root": "935f9a6d728c091bd2393666ee511547eee425e98d8274586a17aaf9da76d230",
     "issued": "2026-12-05T00:00:00.000000Z",
-    "job": "c6dd72cf488cf505d2ecaa07645bfd729748431a64c0cf68311a8033b2ac5eb8",
+    "job": "5671ea7f648b036b7102bf84ad8d8bd66beb020a2e155b61f8b3b4ae140c8ab3",
     "kind": "result",
     "licence": "CC-BY-4.0",
-    "manifest_root": "f6e095e75b04e62511843f3a0e5fa79e29648987547f38f8872f656a85af49ea",
+    "manifest_root": "ec904a9b801a19ac5a9c30472097fe8beb001f85ea9e222b3149f57e780488e4",
     "part_bits": "2",
     "parts": "18",
-    "root": "697eeca2861304588cb3e287ecee6942b9542014261276a1b9a855c87f2de841",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "73d497851d3dda57279b03eb22886e0e71f75e977fe97e6119274aa30fa9c2ba000b609242abbe0706fd6f36bc50cec73e89e37f85f576deb07a68374a7d7c07"
+    "root": "e38dd171b0e967a5884c12c535ad7f67170b982ada48eecfce883f6e321762c0",
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "ca45edfed0ca559e52ecc65e1ece6b5460216af821c314380f44e6c6c6bf75ef321e838f561bcb060f96da88951bd52a03c40641660afc9319a2ab8060490b02"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -37651,7 +37898,7 @@
       "role": "computed"
      }
     ],
-    "inputs_root": "22a5e2867c320abe76d301e8cb2ddb42753f51b23a7824b16efad30a8cd4525c",
+    "inputs_root": "935f9a6d728c091bd2393666ee511547eee425e98d8274586a17aaf9da76d230",
     "outputs": [
      "kr",
      "values_st0"
@@ -37775,7 +38022,7 @@
      "type": "number",
      "sum": "1953000",
      "abs_sum": "1953000",
-     "whole_key_set": true
+     "all_rows_traced": true
     },
     "entry_index": "0",
     "manifest_path": [
@@ -37799,7 +38046,7 @@
      }
     ],
     "top_path": [
-     "66d0c1f91f8391004980e3bc22400c0625c41e8d5a1428d20303a36d56cb2809",
+     "01b18f5dbc83073e66223dac350e35b5d79d89f53ab11d6c76b53d88795a3382",
      "ecd339bdd8235cce1a7364ede1b72362298723d998a3e2f87675a0554a462a76",
      "db805eff8fc4d501f8948c5586a9a41676ebd09313c7c41d2f72f795fa2718ee",
      "738a6e5e681eaa601bed1e54d097c4f39579b15411a3c610ede62f0fec19bb5f",
@@ -37843,7 +38090,7 @@
  },
  {
   "id": "result/bad-key-set-claim-string",
-  "description": "whole_key_set as the JSON string \"true\", re-signed: the claim is the JSON true or absent (5.7, M4)",
+  "description": "all_rows_traced as the JSON string \"true\", re-signed: the claim is the JSON true or absent (5.7, M4)",
   "input": {
    "object": {
     "arithmetic": "decimal34",
@@ -37851,17 +38098,17 @@
     "cells": "57",
     "computed_by": "results.example.org#e5a4aabc22970745",
     "entries": "10",
-    "inputs_root": "43897fc67ff3ff79250ecea56f4ae47350e939c5d0bac113cac99857f89c5488",
+    "inputs_root": "d8bb29a6dc08ab142ee87302592eaaeefae0e0b5a416cc75a7d6f914cd98e2b3",
     "issued": "2026-12-05T00:00:00.000000Z",
-    "job": "09e6da944ef363d9ff9ad392a669de7121cb1ed2f9ff6917507668d1ec53b50a",
+    "job": "b8253a9042992266a11271a06858dc6e32e2f4b2c33ea6db40dc1e7e77702c09",
     "kind": "result",
     "licence": "CC-BY-4.0",
-    "manifest_root": "007da02882a53d979d204014e29d678f4c25f99ab317917883bccef4e982f388",
+    "manifest_root": "e7fa7054162c3ed6f23a006bdf1b1a62f9d78594e101fd7752081ab8152c3bb3",
     "part_bits": "2",
     "parts": "18",
-    "root": "2b3ff864d507ecd222208b6305e051c9a4384701e75036d199fca84f44588a1c",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "6070234cc2623fe55b00ec65011e70886592c5937e242e3800971d3c24686e710240f41a2d78534cb130414f428d7b05cb256ebce62d85c0123b270875540302"
+    "root": "717d5598ab03bb76b884cba97155c6afa29765a842fe5757682e36288f211526",
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "e18418f96cecaef30c008de93660b6d6f29f3a2e3fdf3b60b6d3330504e18a17dd14c98ebce7f4de67d02f4c34b1b04106fe6ddea2ec29f79e6fefdd3f642b03"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -37908,7 +38155,7 @@
       "role": "computed"
      }
     ],
-    "inputs_root": "43897fc67ff3ff79250ecea56f4ae47350e939c5d0bac113cac99857f89c5488",
+    "inputs_root": "d8bb29a6dc08ab142ee87302592eaaeefae0e0b5a416cc75a7d6f914cd98e2b3",
     "outputs": [
      "kr",
      "values_st0"
@@ -38032,7 +38279,7 @@
      "type": "number",
      "sum": "1953000",
      "abs_sum": "1953000",
-     "whole_key_set": "true"
+     "all_rows_traced": "true"
     },
     "entry_index": "0",
     "manifest_path": [
@@ -38056,7 +38303,7 @@
      }
     ],
     "top_path": [
-     "f563f4a048436d06b2f0a4181df36bfbc7951e6b0829c1e78bd704db2834e962",
+     "b7c00a71477535fd8496fce2645054250d1e9cebab79bf007ee99b2a9f97345f",
      "ecd339bdd8235cce1a7364ede1b72362298723d998a3e2f87675a0554a462a76",
      "db805eff8fc4d501f8948c5586a9a41676ebd09313c7c41d2f72f795fa2718ee",
      "738a6e5e681eaa601bed1e54d097c4f39579b15411a3c610ede62f0fec19bb5f",
@@ -38101,7 +38348,7 @@
  },
  {
   "id": "result/bad-key-set-claim-false-member",
-  "description": "whole_key_set: false, re-signed: a member that does not apply is absent (5.4, 5.7, M4)",
+  "description": "all_rows_traced: false, re-signed: a member that does not apply is absent (5.4, 5.7, M4)",
   "input": {
    "object": {
     "arithmetic": "decimal34",
@@ -38109,17 +38356,17 @@
     "cells": "57",
     "computed_by": "results.example.org#e5a4aabc22970745",
     "entries": "10",
-    "inputs_root": "b10dc0f90464d8bed702f1fd0e2464cf89098b80d28e0514d8633263eb99647c",
+    "inputs_root": "25d9add513d251e83b4e81447fe977f4875540ef493beae277eb2415090d8113",
     "issued": "2026-12-05T00:00:00.000000Z",
-    "job": "e76fb2a9d10a6c0c555319fc86b769dd0b8a014fdb4f30e03f4aa4f4b53236dd",
+    "job": "075360177df41fa027f9d72a3445b191915f2b64af3434eb5c17ba1a5044e10f",
     "kind": "result",
     "licence": "CC-BY-4.0",
-    "manifest_root": "6ac4c6f86777bbc4173bf3ec23b78edb4fab1a2b81756d82f82b75ad431659ec",
+    "manifest_root": "da5a222b230893a73be88c7ab260335372255036597f38f18804d9045a3a3ee7",
     "part_bits": "2",
     "parts": "18",
-    "root": "8cb9beee740f667d2a54c6071ea91897c7da47e04f4b928c148d36ed8f70043a",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "b3382f0c62587bff7bee64c7971c6c0bd6bb7f468716b61cc59b34f7fa603a566206095236a5cf0612721ac86eb7df23241f336a4ecbc26600b77148602aac09"
+    "root": "3080ea627499364e6bf927899d241819cd3a6ad3706581dd1e0bde6ecd65403f",
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "ae709c1c8b5da8a2e1a0c60741511c77cc4b86df74f427187357decc6317eaa9777e33c943a7607c440c50ab76b766dcd55af4e6553faaf96b7fd9fee1e46f06"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -38166,7 +38413,7 @@
       "role": "computed"
      }
     ],
-    "inputs_root": "b10dc0f90464d8bed702f1fd0e2464cf89098b80d28e0514d8633263eb99647c",
+    "inputs_root": "25d9add513d251e83b4e81447fe977f4875540ef493beae277eb2415090d8113",
     "outputs": [
      "kr",
      "values_st0"
@@ -38290,7 +38537,7 @@
      "type": "number",
      "sum": "1953000",
      "abs_sum": "1953000",
-     "whole_key_set": false
+     "all_rows_traced": false
     },
     "entry_index": "0",
     "manifest_path": [
@@ -38314,7 +38561,7 @@
      }
     ],
     "top_path": [
-     "3aaa80c863ffc4cf65026a023d7c8b372db2c2fad9f74d6383bbf422ee1f33fc",
+     "5b10354d32d7f29fd94ca26f30c3f688e2fedf74557d13933033f1935f216b56",
      "ecd339bdd8235cce1a7364ede1b72362298723d998a3e2f87675a0554a462a76",
      "db805eff8fc4d501f8948c5586a9a41676ebd09313c7c41d2f72f795fa2718ee",
      "738a6e5e681eaa601bed1e54d097c4f39579b15411a3c610ede62f0fec19bb5f",
@@ -38359,7 +38606,7 @@
  },
  {
   "id": "result/bad-key-set-claim-on-computed",
-  "description": "whole_key_set on a computed function's entry, re-signed: the claim is about a publisher's stored key set (5.7, M4)",
+  "description": "all_rows_traced on a computed function's entry, re-signed: the claim is about a publisher's stored key set (5.7, M4)",
   "input": {
    "object": {
     "arithmetic": "decimal34",
@@ -38372,12 +38619,12 @@
     "job": "5a4e9da80d59ee8f9dd46bd63ff025ce6494acbd55a96b4b1bf2ab155533bd25",
     "kind": "result",
     "licence": "CC-BY-4.0",
-    "manifest_root": "98d0839e4360f6f0c4791c989546a2d8d1aa476894c2368eceb1f8ebc6218fe7",
+    "manifest_root": "785d0c0c0faf66eb707d59ed9194449456882eae43526d222e2d750debbc0f26",
     "part_bits": "2",
     "parts": "18",
-    "root": "16f27c401e925814b00c3316422014719e962839932fb7e18d9dc1ff34a8bf37",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "1daae4b1a7b6fd5b18cfddbbeea050c8ea76cb047c7b0a9f5c6aeb1d88a2121605b954a2b257ea3c1253c60c848c1fd3ab7b0bfaa699d8edc72617b9f1d9b30a"
+    "root": "eb70c06841a53e2ec35f5c6d98412c0acb0a245166c575c896342d2f3cde8d99",
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "139b7695f5c2314b5a8b5d3ce8cfe86104f4b25e4796c1d9345d4b32a113f631b4f4e432801f3f85d7079cb3556a106ae6cf5cb0c38ccc5e0f34e5383f4c1909"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -38575,7 +38822,7 @@
      "size_keys": [
       "pos"
      ],
-     "whole_key_set": true
+     "all_rows_traced": true
     },
     "entry_index": "6",
     "manifest_path": [
@@ -38601,7 +38848,7 @@
     "top_path": [
      "3c7e51c47ead07bf96e4e73e8e8618ef6a56f95c5c62df80f1044c2892704d02",
      "0d528af11f862868d11b9b66f985e2326e4402c6c5e1688fc5a673326ef0dc08",
-     "5767f0551a08cd722fce814e6e7adb232d3cad17e66957f2c75f3ff9b0c110b4",
+     "0da4dd1fe6f87fe581789dd92493331859cf3056018f48b9516b4a01e3f941dc",
      "2a97c000b72d52bfa31e6f85fb584adef6d14b5545e79ed3a0267f5042a1a062",
      "4fa07d89d141559862ea3c5e760bb7ff19bb4ae7b472593dde6eb2acda3943ba"
     ],
@@ -38635,8 +38882,8 @@
     "part_bits": "2",
     "parts": "5",
     "root": "c7d31b96372c215c66208c312fd8c4c65efe8fa3eee1fb44710304cfd67ed818",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "877b6145b43cecc5958d659690d1749f8d702d3a2ff0011af6f1a7217d2ca1801aa8ac7fa3dc5f92d544176a9295981fe2dbeb8382e7d4f10e57ba321266d700"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "04eaf4c13e3b2d1e557d5193b0a9db91a4428d4e68c32627eabca82be89e4eacc3767a20b2f0c76a637289be37521259662488bc8c95d35fe5f6bafd29d4d102"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -38685,7 +38932,7 @@
     }
    },
    "nonce": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
-   "object_id": "5b80c510dd2cba9810606413f47540ec7f5c1d9450e11cd13903bc0fee571dc4",
+   "object_id": "3207b002cebd2f5fd5dc08658054994890cba049a1fd67f456bc00cb6dfce6da",
    "kind": "local.invalid/zero",
    "n": "3",
    "function": {
@@ -38747,10 +38994,10 @@
    "by": "cell",
    "indices": [
     1,
-    2,
-    0
+    4,
+    3
    ],
-   "tries": 6
+   "tries": 4
   }
  },
  {
@@ -38772,8 +39019,8 @@
     "part_bits": "2",
     "parts": "5",
     "root": "c7d31b96372c215c66208c312fd8c4c65efe8fa3eee1fb44710304cfd67ed818",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "877b6145b43cecc5958d659690d1749f8d702d3a2ff0011af6f1a7217d2ca1801aa8ac7fa3dc5f92d544176a9295981fe2dbeb8382e7d4f10e57ba321266d700"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "04eaf4c13e3b2d1e557d5193b0a9db91a4428d4e68c32627eabca82be89e4eacc3767a20b2f0c76a637289be37521259662488bc8c95d35fe5f6bafd29d4d102"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -38822,7 +39069,7 @@
     }
    },
    "nonce": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
-   "object_id": "5b80c510dd2cba9810606413f47540ec7f5c1d9450e11cd13903bc0fee571dc4",
+   "object_id": "3207b002cebd2f5fd5dc08658054994890cba049a1fd67f456bc00cb6dfce6da",
    "kind": "local.invalid/zeros",
    "n": "12",
    "function": {
@@ -39664,17 +39911,17 @@
   },
   "expect": {
    "indices": [
-    8,
-    5,
-    5,
-    8,
+    10,
     10,
     10,
     10,
     8,
+    10,
+    8,
+    8,
     8,
     5,
-    5,
+    8,
     8
    ]
   }
@@ -39684,7 +39931,7 @@
   "description": "n = 18 = size_f: not a draw; the auditor checks every cell (9.2, E14)",
   "input": {
    "nonce": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
-   "object_id": "289712c7d131e8aa014a35c908bfd429b5685bf5a61930073563a855317a1136",
+   "object_id": "db41f95dc5c22ee9a7c002274ce136c0ba1e5e1832ac1cbce597e66ec715dac6",
    "kind": "local.invalid/value",
    "size": "18",
    "n": "18"
@@ -39713,8 +39960,8 @@
     "part_bits": "2",
     "parts": "5",
     "root": "c7d31b96372c215c66208c312fd8c4c65efe8fa3eee1fb44710304cfd67ed818",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "877b6145b43cecc5958d659690d1749f8d702d3a2ff0011af6f1a7217d2ca1801aa8ac7fa3dc5f92d544176a9295981fe2dbeb8382e7d4f10e57ba321266d700"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "04eaf4c13e3b2d1e557d5193b0a9db91a4428d4e68c32627eabca82be89e4eacc3767a20b2f0c76a637289be37521259662488bc8c95d35fe5f6bafd29d4d102"
    },
    "job": {
     "arithmetic": "decimal34",
@@ -39853,8 +40100,8 @@
     "part_bits": "2",
     "parts": "5",
     "root": "c7d31b96372c215c66208c312fd8c4c65efe8fa3eee1fb44710304cfd67ed818",
-    "version": "datumesh-result-roots/4.3",
-    "sig": "877b6145b43cecc5958d659690d1749f8d702d3a2ff0011af6f1a7217d2ca1801aa8ac7fa3dc5f92d544176a9295981fe2dbeb8382e7d4f10e57ba321266d700"
+    "version": "datumesh-result-roots/4.3.2",
+    "sig": "04eaf4c13e3b2d1e557d5193b0a9db91a4428d4e68c32627eabca82be89e4eacc3767a20b2f0c76a637289be37521259662488bc8c95d35fe5f6bafd29d4d102"
    },
    "job": {
     "arithmetic": "decimal34",

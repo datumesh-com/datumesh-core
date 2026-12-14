@@ -1,15 +1,19 @@
 # Result roots: a commitment to every cell of a calculation
 
-**Draft 4.3, for the build session.** Version string `datumesh-result-roots/4.3`, the `result` kind only. Drafts 1–4, 4.1, 4.1.1 and 4.2 are kept in `draft1/` to `draft4/`, `draft4.1/`, `draft4.1.1/` and `draft4.2/`.
+**Draft 4.3.2, for the build session.** Version string `datumesh-result-roots/4.3.2`, the `result` kind only. Drafts 1–4, 4.1, 4.1.1, 4.2, 4.3 and 4.3.1 are kept in `draft1/` to `draft4/`, `draft4.1/`, `draft4.1.1/`, `draft4.2/`, `draft4.3/` and `draft4.3.1/`.
 
-This draft answers the build session's review of draft 4 (`REVIEW-result-roots-draft4.md`: findings N1–N15 and 62 probes) and the owner's rulings on it. Where a ruling differs from the review's fix, the ruling is followed. Section 14.1 lists every finding and every probe that draft 4 handled wrongly, with how it is closed and its vectors. Section 14.2 keeps draft 4's table for the draft 3 review. **4.1.1** answers the second review (`REVIEW-result-roots-draft4.1.md`: findings M1–M9 and 37 probes) and the planner's rulings on it (instruction 2026-12-12-06); section 14.0 lists them. **4.2** folds in the nineteen accepted errata of 4.1.1 (`ERRATA-4.1.1.md`: E1–E4 from U's commitment, E5–E16 answering the Rust verifier's twelve questions, E17–E19 on three of its choices); section 14.00 lists them. **4.3** changes only what review point M4 needs, by the owner's ruling of 13 Dec 2026; section 14.000 says where.
+This draft answers the build session's review of draft 4 (`REVIEW-result-roots-draft4.md`: findings N1–N15 and 62 probes) and the owner's rulings on it. Where a ruling differs from the review's fix, the ruling is followed. Section 14.1 lists every finding and every probe that draft 4 handled wrongly, with how it is closed and its vectors. Section 14.2 keeps draft 4's table for the draft 3 review. **4.1.1** answers the second review (`REVIEW-result-roots-draft4.1.md`: findings M1–M9 and 37 probes) and the planner's rulings on it (instruction 2026-12-12-06); section 14.0 lists them. **4.2** folds in the nineteen accepted errata of 4.1.1 (`ERRATA-4.1.1.md`: E1–E4 from U's commitment, E5–E16 answering the Rust verifier's twelve questions, E17–E19 on three of its choices); section 14.00 lists them. **4.3** changes only what review point M4 needs, by the owner's ruling of 13 Dec 2026; section 14.000 says where. **4.3.1** gives the claim its final name, `all_rows_traced` (the owner's choice of 13 Dec 2026), and states three rulings of the planner on the full key set option (instruction 2026-12-13-19); section 14.0000 says where. **4.3.2** withdraws the third of those rulings (instruction 2026-12-14-01): with the option on and no claim, a dictionary group does not narrow which stored keys an input must commit, as in 4.3; section 14.0000 says where.
 
-**4.3 changes no byte of sections 3, 4, 6 and 11.** It adds one optional member to an input function's entry (`whole_key_set`, whose name is provisional), which is in the entry hash when present, and it changes the version string. So every `sig`, every object id, and every draw that an object id seeds differ from 4.2's. No job, manifest, leaf or root of a 4.2 vector changes.
+**4.3 changes no byte of sections 3, 4, 6 and 11.** It adds one optional member to an input function's entry (`whole_key_set` in 4.3, `all_rows_traced` since 4.3.1), which is in the entry hash when present, and it changes the version string. So every `sig`, every object id, and every draw that an object id seeds differ from 4.2's. No job, manifest, leaf or root of a 4.2 vector changes.
+
+**4.3.2 changes no byte of sections 3, 4, 6 and 11 either,** nor any object's form: only the version string, and so every `sig`, object id and draw seeded by an object id.
+
+**4.3.1 changes no byte of sections 3, 4, 6 and 11 either.** It renames the member, so an entry that carries it hashes differently, and it changes the version string. So every `sig`, object id and draw seeded by an object id differs from 4.3's. No job, manifest, leaf or root of a vector without the member changes.
 
 **Sections 3, 4 and 6 are unchanged in their bytes since 4.1.1.** 4.2 changes which values are accepted (the JSON kind first, E18; a sum at most 300 characters and never `-0`, E9, E16; every count below 2⁶⁴, E19), not how any accepted value is encoded. Section 11's six hand-written preimages hold no version string, so they and `vectors/hand.json` are byte-identical to draft 4's. Only the root object carries the version, so every signed root object, and so every `sig`, differs from 4.1.1's; no job, manifest, leaf or root does.
 
 **Files:**
-- **The vectors:** `vectors/vectors.json`, 250 vectors, of which 160 must fail. Every must-fail vector carries its expected code, and one refused for an input's receipt also its cause (E7). A vector made for a probe of the review names it (`"probe": "D10"`).
+- **The vectors:** `vectors/vectors.json`, 253 vectors, of which 161 must fail. Every must-fail vector carries its expected code, and one refused for an input's receipt also its cause (E7). A vector made for a probe of the review names it (`"probe": "D10"`).
 - **`gen_vectors.py`** generates the vectors from this text. It imports only the standard library and `tools/canon.py` of the spec repository at commit `776dffbff9b36c136292e26b3f0dbdbb467c1424` (copied to `spec776/`).
 - **`verify_vectors.py`** checks the vectors. It imports nothing from the generator, only the standard library, `canon.py` and PyNaCl. It has its own encoders, trees, index rule, object, manifest and audit checks, written from this text. It also reads the hand-written bytes of section 11 from this file and compares their SHA-256 with its own results.
 
@@ -19,11 +23,23 @@ This draft answers the build session's review of draft 4 (`REVIEW-result-roots-d
 
 Key words: **must**, **must not**, **should** and **may** are used as in RFC 2119.
 
+**What changed since 4.3.1 (4.3.2):**
+- **A dictionary group does not narrow the set, with the option on and no claim** (9.6). An input without the claim must commit every key the publisher stores inside its regular groups' ranges, whatever its dictionaries hold. So a dictionary that leaves out a value the publisher stores is refused with `E_ROOT_DICT`, as in 4.3. 4.3.1's reading, that a dictionary group was unrestricted, is withdrawn: with it, `--check-all-rows` would not catch an input that names its rows in a dictionary and leaves some out.
+- `audit/key-set-dictionary-option-on` (passed in 4.3.1) is refused again, as `audit/bad-key-set-dictionary-incomplete`. New vector `audit/key-set-dictionary-complete` passes: a dictionary that holds every value the publisher stores. 253 vectors in all, 161 must fail.
+- Everything else of 4.3.1 stands: the name `all_rows_traced`, a first party's claim never tested, `false` refused at the form check, and `audit/bad-key-set-not-stored`.
+
+**What changed since 4.3 (4.3.1):**
+- **The claim is named `all_rows_traced`**, final (it was `whole_key_set`, provisional, in 4.3). In words for a reader: every row the publisher had as of `asof` is traced (5.4).
+- **A claim on a first party input is never tested.** With the option on it is reported as `first party`, whether it is true or false, since the first party can make its own key set anything it likes (9.6).
+- **`false` is refused at the form check whatever the option** (5.4), as in 4.3; now said in words.
+- **Without the claim, a dictionary group is unrestricted, with the option on** (withdrawn in 4.3.2). Only regular groups select by range. 4.3's vectors read "the keys of K that lie in its regular groups' ranges" as requiring a dictionary to hold every stored value inside the ranges; the ruling is the other way (9.6). So `audit/bad-key-set-option-on` now passes, renamed `audit/key-set-dictionary-option-on`.
+- 2 new vectors (252 in all, 160 must fail): `audit/bad-key-set-not-stored` and `audit/key-set-claim-first-party-false`.
+
 **What changed since 4.2 (4.3), by the owner's ruling on M4:**
 - **An input's key set is the first party's declared selection** (1, 9.6). "Within the declared key space" is all that is claimed. A dictionary of an input that names that input itself is legal and carries no check of completeness.
 - **The count is fixed, and deeper levels are not counted.** The number of cells committed for each input function is its entry's `size`, fixed by the signed object, as in 4.2. What an input was computed from is fixed by that input's own receipt, and a result does not walk or count it (9.6).
 - **The full key set option** belongs to the audit, not to the object. With it on, the auditor checks every input against the publisher's whole stored key set obtained from the mesh, as 4.2 checked a self-named input dictionary (9.6).
-- **An optional claim, `whole_key_set`** (the name is provisional): the first party may state, in an input's entry, that it committed the publisher's whole stored key set as of `asof`. With the option off it is accepted as a claim and not tested. With it on, it must hold. Where the publisher is the first party it proves nothing (5.4, 5.7, 9.6).
+- **An optional claim, `all_rows_traced`** (`whole_key_set` in 4.3): the first party may state, in an input's entry, that it committed the publisher's whole stored key set as of `asof`. With the option off it is accepted as a claim and not tested. With it on, it must hold. Where the publisher is the first party it proves nothing (5.4, 5.7, 9.6).
 - 11 new vectors (250 in all, 160 must fail); no 4.2 vector rested on the full key set check, so none is split. Every other vector is 4.2's, apart from the version string and what it changes.
 
 **What changed since 4.1.1 (4.2):** the errata E1–E19, each as `ERRATA-4.1.1.md` proposed it (14.00).
@@ -64,7 +80,7 @@ A first party runs a calculation, which may have millions of cells. It wants to 
 
 Four properties follow:
 - **One value per cell.** After signing, the first party can't change a cell, including one it was never asked about. Nor can it prove two values for one cell. Every cell has exactly one computed place (5), so this holds by structure.
-- **Within the declared key space.** The commitment covers the key space the manifest declares: the product of each function's groups (5). A key outside it has no place, and no draw reaches it. The first party chooses the groups, so it could leave a key out. For a dictionary built from another function, that is checked by the 9.6 auditor against the input the dictionary names as its source (`from`, 5.2) (N10). **For an input function, the key set is the first party's declared selection of the publisher's cells, and "within the declared key space" is all that is claimed for it (M4, 4.3).** A dictionary of an input that names that input itself is legal and carries no check of completeness. The number of the input's cells is fixed by the signed object (5.3, 5.4), but a root made this way says nothing about whether the publisher stores keys that were left out. Two optional things go further (9.6): the first party may claim, in the input's entry, that it committed the publisher's whole stored key set (`whole_key_set`, 5.4); and an auditor may turn on the full key set option, which tests that claim, or else that the input is a selection by regular ranges, against the publisher's stored keys obtained from the mesh. **A key list the first party publishes itself is its declared selection and no more** (E3), and a claim on it proves nothing.
+- **Within the declared key space.** The commitment covers the key space the manifest declares: the product of each function's groups (5). A key outside it has no place, and no draw reaches it. The first party chooses the groups, so it could leave a key out. For a dictionary built from another function, that is checked by the 9.6 auditor against the input the dictionary names as its source (`from`, 5.2) (N10). **For an input function, the key set is the first party's declared selection of the publisher's cells, and "within the declared key space" is all that is claimed for it (M4, 4.3).** A dictionary of an input that names that input itself is legal and carries no check of completeness. The number of the input's cells is fixed by the signed object (5.3, 5.4), but a root made this way says nothing about whether the publisher stores keys that were left out. Two optional things go further (9.6): the first party may claim, in the input's entry, that it committed the publisher's whole stored key set (`all_rows_traced`, 5.4); and an auditor may turn on the full key set option, which tests that claim (unless the first party is the publisher), or else that the input commits every stored key inside its regular groups' ranges and no other, against the publisher's stored keys obtained from the mesh. **A key list the first party publishes itself is its declared selection and no more** (E3), and a claim on it proves nothing.
 - **Audits by draw.** An auditor draws cells with its own nonce, chosen after it holds the object. A first party that falsified a share of its cells, or a share of a summed total, is then caught with a probability the auditor can state (9.5).
 - **Fixed inputs.** Input leaves bind the publishers' signed receipts. An auditor who holds the pinned inputs rebuilds the inputs' root and compares it (9.6).
 
@@ -314,7 +330,7 @@ This holds by construction, not by a check on ranges.
 - **`tree`** is `plain` or `sum`. A sum tree's type must be `number` or `integer`, else `E_ROOT_MANIFEST` (vector `result/bad-sum-type`).
 - **`sum` and `abs_sum`** (sum trees only) are the function's exact S and A over all its parts, as canonical numbers with no length limit. They are checked against the parts by 6.3 and 9.3 step 0 (N2).
 - **`size_column` and `size_keys`** (sum trees, optional, both or neither) name the input function the draw by size uses, and its keys. `size_keys` are the keys of whole groups of the function, and `size_column` is an input of the job (9.1 step 2, `E_ROOT_MANIFEST`; vectors `result/bad-size-keys-unknown`, `result/bad-size-column-unknown`). 9.4 step 0 checks the rest.
-- **`whole_key_set`** (4.3, M4; **the name is provisional** and may change before anything is released): on an input function's entry only, optional, and then exactly the JSON `true`. It is the first party's claim that the function's committed cells are the publisher's whole stored key set as of `asof`. Like every member it is covered by the object's signature, through the entry hash. It is a claim and no more: only the full key set option of 9.6 tests it, and where the publisher is the first party it proves nothing (E3). `false` (a member that does not apply is absent), any other JSON value, or the member on a computed function's entry is `E_ROOT_MANIFEST`. Vectors `result/key-set-claim` (passes), `result/bad-key-set-claim-string`, `result/bad-key-set-claim-false-member`, `result/bad-key-set-claim-on-computed`.
+- **`all_rows_traced`** (4.3, M4; the owner's name, final in 4.3.1): on an input function's entry only, optional, and then exactly the JSON `true`. It is the first party's claim that the function's committed cells are the publisher's whole stored key set as of `asof`: in words, every row the publisher had as of that time is traced. Like every member it is covered by the object's signature, through the entry hash. It is a claim and no more: only the full key set option of 9.6 tests it, and where the publisher is the first party it proves nothing (E3). `false` (a member that does not apply is absent), any other JSON value, or the member on a computed function's entry is `E_ROOT_MANIFEST`, at the form check and whatever the full key set option. Vectors `result/key-set-claim` (passes), `result/bad-key-set-claim-string`, `result/bad-key-set-claim-false-member`, `result/bad-key-set-claim-on-computed`.
 
 **An entry's hash and the manifest root:**
 
@@ -375,7 +391,7 @@ The counts behind draft 4's proposal still hold. They were counted from their ow
 | | `size` | count ≥ 1, equal to the product of the groups' widths (5.3) |
 | | `parts` | count, equal to ⌈size / P⌉, and below 2³² |
 | | `sum`, `abs_sum` | sum trees only, and then both: canonical numbers (3), no `-0`, **at most 300 characters** (E9, E16; vector `object/bad-sum-too-long`), and `abs_sum ≥ |sum|`, so `abs_sum ≥ 0` (M7) |
-| | `whole_key_set` | input entries only, optional: exactly the JSON `true` (5.4; 4.3, M4; the name is provisional) |
+| | `all_rows_traced` | input entries only, optional: exactly the JSON `true` (5.4; 4.3, M4; named in 4.3.1) |
 | | `size_column`, `size_keys` | sum trees only, both or neither: a function name, which is an input of the job (9.1 step 2; E17, vector `result/bad-size-column-computed`); a non-empty list of distinct argument names that are the keys of whole groups |
 | **group, regular** (5.1) | `keys` | a list of exactly one argument name |
 | | `type` | `number`, `integer`, `date`, `year` or `month` |
@@ -465,17 +481,17 @@ inputs_root = SHA-256("")                                      when the result h
 **One object, kind `result`, with exactly these members:**
 
 ```json
-{"version": "datumesh-result-roots/4.3", "kind": "result",
+{"version": "datumesh-result-roots/4.3.2", "kind": "result",
  "job": "5a4e…bd25", "manifest_root": "7ab1…807b", "root": "6259…2b5e", "inputs_root": "2a97…a062",
  "asof": "2026-12-04T00:00:00.000000Z", "issued": "2026-12-05T00:00:00.000000Z",
  "computed_by": "results.example.org#e5a4aabc22970745", "licence": "CC-BY-4.0", "arithmetic": "decimal34",
  "cells": "57", "entries": "10", "parts": "18", "part_bits": "2",
- "sig": "405a…d900"}
+ "sig": "7bdd…d60d"}
 ```
 
 | member | form and meaning |
 |---|---|
-| `version` | `datumesh-result-roots/4.3` |
+| `version` | `datumesh-result-roots/4.3.2` |
 | `kind` | `result`. `publish-batch` and `write-log` are reserved (8.6). |
 | `job` | 64 lower-case hex: SHA-256 of the job's JCS (8.3) |
 | `manifest_root`, `root`, `inputs_root` | 64 lower-case hex each (5.4, 6.3) |
@@ -767,11 +783,11 @@ An auditor who holds the pinned inputs, the signed receipts valid at `asof`, reb
   - **The count is fixed.** The number of cells committed for each input function is its entry's `size`: the product of its groups' widths, recomputed by every verifier (5.3), with a cell at every index. The entry hash binds `size`, the manifest root binds the entry hash, and the signature binds the manifest root (5.4, 8). The object's `cells` is the sum of the sizes (9.7).
   - **Deeper levels are not counted.** What an input was computed from is fixed by that input's own receipt. A result does not walk it or count it.
 - **The full key set option (4.3).** It belongs to the audit: whoever checks turns it on, and nothing in the object records whether it was run. With it on, for every input function, the auditor obtains the publisher's whole stored key set of that function as of `asof` from the mesh, not from the first party (for example by a slice read). Call it K.
-  - An input whose entry carries `whole_key_set` (5.4) must commit exactly K.
-  - An input without it must commit exactly the keys of K that lie in its regular groups' ranges: a declared selection by regular ranges, as 4.2 had it for a self-named dictionary.
+  - An input whose entry carries `all_rows_traced` (5.4) must commit exactly K: every row the publisher had as of `asof` is traced. **When the input's publisher is the first party, the claim is never tested** (4.3.1): it is reported as `first party`, true or false, since the first party can make its own key set anything it likes (E3).
+  - An input without it must commit exactly the keys of K that lie inside its regular groups' ranges. **A regular group narrows the set by its range; a dictionary group does not narrow it** (4.3.2, as 4.3). In plain words: with the option on, an input without the claim must hold every row the publisher stores within its ranges. If its dictionary leaves out a value the publisher stores there, it is refused; if it commits a key the publisher does not store, it is refused too.
   - Otherwise `E_ROOT_DICT`.
 
-  With the option off, none of this is tested, and `whole_key_set` is accepted as the first party's claim. A verifier that reports on a claim says which it is: not tested, tested, or made by the first party (the vectors' `claim`: `not tested`, `tested`, `first party`). **When the input's publisher is the first party,** the check confirms only that the list is stored as signed, and the claim proves nothing: the key set is the first party's declared selection, as in every other case (E3). In the vectors' input the option is `options.full_key_set`; the name of a command's flag is not this document's. Vectors: `audit/key-set-option-off` and `audit/bad-key-set-option-on` (4.2's check of a self-named dictionary, off and on), `audit/key-set-selection-by-range`, `audit/key-set-claim`, `audit/bad-key-set-claim-false`, `audit/key-set-claim-option-off`, `audit/key-set-claim-first-party`.
+  With the option off, none of this is tested, and `all_rows_traced` is accepted as the first party's claim. A verifier that reports on a claim says which it is: not tested, tested, or made by the first party (the vectors' `claim`: `not tested`, `tested`, `first party`). With the option off every claim is `not tested`. With it on, a claim on a first party input is `first party` and is never tested, whether it is true or false: the key set is the first party's declared selection, as in every other case (E3). In the vectors' input the option is `options.full_key_set`; the name of a command's flag is not this document's. Vectors: `audit/key-set-option-off` and `audit/bad-key-set-dictionary-incomplete` (a self-named dictionary that leaves out a stored key, off and on), `audit/key-set-dictionary-complete`, `audit/key-set-selection-by-range`, `audit/bad-key-set-not-stored`, `audit/key-set-claim`, `audit/bad-key-set-claim-false`, `audit/key-set-claim-option-off`, `audit/key-set-claim-first-party`, `audit/key-set-claim-first-party-false`.
 - **Only the full key set check speaks of a whole book.** A root checked without it says nothing about whether rows were left out.
 - **Keep the original receipts (M5).** When a publisher rotates its key, rows never given out are issued again under the new key (the 30 Nov ruling Q5). A receipt issued again has a new hash, and no longer matches the committed input leaf. So whoever audits must keep the original receipt bytes.
 - **The receipt hashes are a column (the owner's ruling).** A runtime keeps each input cell's receipt hash in a column beside its input columns, written once when the receipt is stored. The mesh holds each receipt's hash, so building the input leaves re-reads and re-hashes no receipt (10). The auditor, who does not trust that column, rebuilds it from the receipts it holds.
@@ -912,7 +928,7 @@ h `2f5a2f6177caa9786ca464c4e36aeec1f906ff55421b09f315bb7a929875b9d7`, S = −791
 
 ## 12. Test vectors
 
-`vectors/vectors.json` holds 250 vectors, each `{"id", "description", "input", "expect"}`, and `"probe"` when it was made for a probe of the draft 4 review. A must-fail vector has `"expect": {"verified": false, "code": …}`, and `"cause"` when the code is `E_ROOT_INPUT` for an input's receipt that fails SPEC 10.1 (E7). There are 160 of them, and every one has its code. A must-pass vector whose check is a refusal or none has `"expect": {"verified": true}` (13 of them; three also carry `claim`, 9.6). The audit draws expect their indices (and `tries` for a draw by cell); at `A_f = 0`, `{"by": "cell", "indices", "tries"}` (E12); for `n ≥ size_f`, `{"draw": false, "check_every_cell": true}` (E14).
+`vectors/vectors.json` holds 253 vectors, each `{"id", "description", "input", "expect"}`, and `"probe"` when it was made for a probe of the draft 4 review. A must-fail vector has `"expect": {"verified": false, "code": …}`, and `"cause"` when the code is `E_ROOT_INPUT` for an input's receipt that fails SPEC 10.1 (E7). There are 161 of them, and every one has its code. A must-pass vector whose check is a refusal or none has `"expect": {"verified": true}` (15 of them; four also carry `claim`, 9.6). The audit draws expect their indices (and `tries` for a draw by cell); at `A_f = 0`, `{"by": "cell", "indices", "tries"}` (E12); for `n ≥ size_f`, `{"draw": false, "check_every_cell": true}` (E14).
 
 | ids | count | of which must fail | what they cover |
 |---|---|---|---|
@@ -923,14 +939,18 @@ h `2f5a2f6177caa9786ca464c4e36aeec1f906ff55421b09f315bb7a929875b9d7`, S = −791
 | `tree/sum/*` | 14 | 2 | sum trees with proofs; S = 10¹²⁸; exact 34-digit sums; a sum of exactly 300 characters; `bad-A-below-S`, `bad-combine-past-300` (E9) |
 | `tree/bad-empty` | 1 | 1 | no tree is empty |
 | `result/example`, `result/no-inputs`, `result/key-set-claim` | 3 | 0 | two results, each with its job, manifest, dictionaries, signed root object, key documents and a receipt for every cell (57 and 11), checked also by 9.7 |
-| `result/bad-*` | 63 | 63 | 9.1's must-fail receipts, the `whole_key_set` member's form (5.4, 4.3), input faults with their cause (E7); the ranges, widths and steps of 5.1 and the product of 5.3 (E18, E19); the dictionaries of 5.2 and 5.6; the forms of 5.7, `S` too long or `-0` (E9, E16); the job (8.3) |
+| `result/bad-*` | 63 | 63 | 9.1's must-fail receipts, the `all_rows_traced` member's form (5.4, 4.3), input faults with their cause (E7); the ranges, widths and steps of 5.1 and the product of 5.3 (E18, E19); the dictionaries of 5.2 and 5.6; the forms of 5.7, `S` too long or `-0` (E9, E16); the job (8.3) |
 | `manifest/bad-*` | 14 | 14 | the five objects of 5.7 alone: extra and missing members, the job's names and order, the parts limit, a dictionary's arity and byte cap; a select on a function with no arguments (E15) |
 | `object/*` | 32 | 29 | the members and forms of 8, counts below 2⁶⁴, the key and its document, the signed bytes, time and time order (8.1, 8.2), the root, the job, one host and one job (8.3), the licence and whose declarations (8.4), the cells count, an entry's `sum` and the outputs' reads (9.7); `object/beacon`, `object/two-hosts-one-job` and `object/licence-declared-by-namespace-host` must pass |
-| `audit/*` | 23 | 8 | the full key set option, off and on, with and without the claim (9.6, 4.3); the three draws from a nonce, with `tries`, all-zero and zeros-between value draws, and `n = size_f` (E12–E14); the sums check, `-0` in a top leaf (E16); the size column's checks, the inputs and dictionaries of 9.6, and the bound |
+| `audit/*` | 26 | 9 | the full key set option, off and on, with and without the claim, a first party's claim, a dictionary complete and incomplete, and a committed key not stored (9.6, 4.3, 4.3.1, 4.3.2); the three draws from a nonce, with `tries`, all-zero and zeros-between value draws, and `n = size_f` (E12–E14); the sums check, `-0` in a top leaf (E16); the size column's checks, the inputs and dictionaries of 9.6, and the bound |
 
-**The vectors are deterministic.** Two generations give the same `vectors.json`, SHA-256 `bdc6d446…88ee`, and `hand.json`, `9b09d757…3f96` as in draft 4 (see `gen.log`). `verify_vectors.py` runs one check per vector (250), six for the hand-written blocks of 11, and one that all six were found: 257 in all, and all pass (`verify.log`). It refuses every malformed input with a code: a check that raises anything else counts as failed.
+**The vectors are deterministic.** Two generations give the same `vectors.json`, SHA-256 `b9b1c351…70e9`, and `hand.json`, `9b09d757…3f96` as in draft 4 (see `gen.log`). `verify_vectors.py` runs one check per vector (253), six for the hand-written blocks of 11, and one that all six were found: 260 in all, and all pass (`verify.log`). It refuses every malformed input with a code: a check that raises anything else counts as failed.
 
 **What the generator tests itself.** A function missing a cell cannot be built (5.3). A verifier cannot see a missing cell, so draft 4's `result/bad-not-dense` is now this test, printed in `gen.log`.
+
+**New in 4.3.2:** `audit/key-set-dictionary-complete`. **Changed in 4.3.2:** `audit/key-set-dictionary-option-on` is refused again (`E_ROOT_DICT`, as in 4.3), renamed `audit/bad-key-set-dictionary-incomplete`. Every other vector changed only by the version string and what it changes.
+
+**New in 4.3.1:** `audit/bad-key-set-not-stored` and `audit/key-set-claim-first-party-false`. **Changed in 4.3.1:** `audit/bad-key-set-option-on` (expected `E_ROOT_DICT`) is now `audit/key-set-dictionary-option-on` and passes, by the ruling on dictionary groups (9.6). Every vector that carries the claim changed by the member's name; every other changed only by the version string and what it changes.
 
 **New in 4.3:** the 11 vectors of 5.4 and 9.6 named there. No 4.2 vector changed its expected code or description; 97 changed only by the version string and what it changes (`sig`, object ids, and draws seeded by an object id).
 
@@ -950,9 +970,9 @@ h `2f5a2f6177caa9786ca464c4e36aeec1f906ff55421b09f315bb7a929875b9d7`, S = −791
 | `E_KEY_UNAVAILABLE`, `E_KEY_DOC` | SPEC 9.3, 9.2 | no key document for the host of `computed_by`, or one that fails SPEC 9.2 (8.2 step 2, E11); for an input's publisher, a cause under `E_ROOT_INPUT`; the namespace host's document missing when the licence is recomputed (8.4, E6) |
 | `E_KEY_UNKNOWN`, `E_KEY_NOT_VALID`, `E_SIGNATURE` | SPEC 9.5, 10.1 | the key, its window at `issued`, the signature of the root object; for an input's receipt, a cause under `E_ROOT_INPUT` (E7) |
 | `E_ROOT_TIME` | this document | a key with `valid_to` and no passing time token; until token vectors exist, every object whose key has `valid_to`, however far off (8.2, E10) |
-| `E_ROOT_MANIFEST` | this document | the job's or an entry's form (5.7), `whole_key_set` included (5.4, 4.3), a stated `sum` or `abs_sum` too long or `-0` (E9, E16), a count, width or product of widths at or past 2⁶⁴ (E19), the job hash, the job against the object or the entry, the entry's index or manifest path, a range, a size, a sum type, a size column, an empty tree, the whole manifest's counts (9.7) |
+| `E_ROOT_MANIFEST` | this document | the job's or an entry's form (5.7), `all_rows_traced` included (5.4, 4.3), a stated `sum` or `abs_sum` too long or `-0` (E9, E16), a count, width or product of widths at or past 2⁶⁴ (E19), the job hash, the job against the object or the entry, the entry's index or manifest path, a range, a size, a sum type, a size column, an empty tree, the whole manifest's counts (9.7) |
 | `E_ROOT_PLACE` | this document | a key with no place: wrong arguments, off a range, not in a dictionary, or a stated index or part that is not the computed one |
-| `E_ROOT_DICT` | this document | a dictionary past either cap, of the wrong size or arity, not strictly sorted, not the committed one, or not its source's key set; with the full key set option on, an input that is not the publisher's whole stored key set where it claims to be, or not a selection of it by regular ranges (9.6, 4.3) |
+| `E_ROOT_DICT` | this document | a dictionary past either cap, of the wrong size or arity, not strictly sorted, not the committed one, or not its source's key set; with the full key set option on, an input that is not the publisher's whole stored key set where it claims to be (other than a first party's), or, without the claim, not exactly the publisher's stored keys within its regular groups' ranges: a stored key left out (a dictionary does not narrow the set) or a key not stored (9.6, 4.3, 4.3.2) |
 | `E_ROOT_PATH` | this document | a receipt not of its form, a path node's or top leaf's `S` or `A` too long or `-0` (E9, E16), a part path or top path that does not reach its root, or an input whose receipt is missing, a withdrawal, or not this cell |
 | `E_ROOT_SUM` | this document | `A < |S|` at a combine, a computed sum past 300 characters (so past `i16le`, E9), or a function's parts that do not total its entry's `sum` and `abs_sum` |
 | `E_ROOT_INPUT` | this document, new in 4.1 | an input's receipt of another function or version than the entry's (M1); an input's receipt after the result's `asof`; an input's receipt that fails SPEC 10.1 through step 6, reported with SPEC's code as its cause (E7); or a stored function the calculation reads that is not an input of the job. The `asof` relation is SPEC 10.1 step 7.5's, which SPEC reports as `E_TIME_ORDER`: it is kept under a root code on purpose, with the other input faults, and a verifier that shares code with SPEC's receipt verifier must not report it as `E_TIME_ORDER` (M8). |
@@ -963,6 +983,17 @@ h `2f5a2f6177caa9786ca464c4e36aeec1f906ff55421b09f315bb7a929875b9d7`, S = −791
 
 "Structure" means the case can no longer be written. "Check" means a verifier step refuses it, with a code and vectors. "Text" means the rule is stated where a verifier of one cell cannot check it, with the auditor's step and its vectors.
 
+### 14.0000 The claim's name and three rulings (4.3.1), the third withdrawn (4.3.2)
+
+The owner chose the name on 13 Dec 2026 (instruction 2026-12-13-21); the planner's three rulings answer the Rust verifier's questions on 4.3 (instruction 2026-12-13-19).
+
+| point | where | vectors |
+|---|---|---|
+| the member is `all_rows_traced`, final; in words, every row the publisher had as of `asof` is traced | 1, 5.4, 5.7, 9.6, 13 | every vector of 14.000 that carries it, by its new name |
+| a claim on a first party input, with the option on, is reported as `first party` and never tested, true or false | 9.6 | `audit/key-set-claim-first-party`, `audit/key-set-claim-first-party-false` |
+| `false` is refused at the form check whatever the option | 5.4 | `result/bad-key-set-claim-false-member` |
+| with the option on and no claim, a dictionary group is unrestricted (**withdrawn in 4.3.2**: it does not narrow the set, as in 4.3) | 9.6, 13 | `audit/bad-key-set-dictionary-incomplete` (4.3's `audit/bad-key-set-option-on`; it passed in 4.3.1 as `audit/key-set-dictionary-option-on`), `audit/key-set-dictionary-complete`, `audit/key-set-selection-by-range`, `audit/bad-key-set-not-stored` |
+
 ### 14.000 The owner's ruling on M4 (4.3)
 
 The owner ruled on 13 Dec 2026, through the planner (instructions 2026-12-13-15 and -16): the declared selection by default; the full check only when whoever checks asks for it; the count stated; and an optional signed statement for each input.
@@ -970,10 +1001,10 @@ The owner ruled on 13 Dec 2026, through the planner (instructions 2026-12-13-15 
 | point | where | vectors |
 |---|---|---|
 | an input's key set is the first party's declared selection; "within the declared key space" is all that is claimed; a self-named input dictionary is legal and unchecked | 1, 9.6 | `audit/key-set-option-off` |
-| the full key set option belongs to the audit; with it on, every input against the publisher's whole stored key set from the mesh, as 4.2 | 9.6 | `audit/bad-key-set-option-on`, `audit/key-set-selection-by-range` |
+| the full key set option belongs to the audit; with it on, every input against the publisher's whole stored key set from the mesh, as 4.2 | 9.6 | `audit/bad-key-set-option-on` (in 4.3; since 4.3.2 `audit/bad-key-set-dictionary-incomplete`), `audit/key-set-selection-by-range` |
 | the count of each input's committed cells is fixed by the signed object | 9.6 (5.3, 5.4, 8, 9.7) | none new: `result/bad-entry-size`, `object/bad-cells` |
 | deeper levels are fixed by each input's own receipt, and not walked or counted | 9.6 | text only |
-| the optional claim `whole_key_set` (provisional name): its form, tested only with the option on, proves nothing for a first party input | 5.4, 5.7, 9.6, 13 | `result/key-set-claim`, `result/bad-key-set-claim-string`, `result/bad-key-set-claim-false-member`, `result/bad-key-set-claim-on-computed`, `audit/key-set-claim`, `audit/bad-key-set-claim-false`, `audit/key-set-claim-option-off`, `audit/key-set-claim-first-party` |
+| the optional claim (`whole_key_set` in 4.3, `all_rows_traced` since 4.3.1): its form, tested only with the option on, proves nothing for a first party input | 5.4, 5.7, 9.6, 13 | `result/key-set-claim`, `result/bad-key-set-claim-string`, `result/bad-key-set-claim-false-member`, `result/bad-key-set-claim-on-computed`, `audit/key-set-claim`, `audit/bad-key-set-claim-false`, `audit/key-set-claim-option-off`, `audit/key-set-claim-first-party` |
 
 ### 14.00 Errata of 4.1.1 (4.2)
 
