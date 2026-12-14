@@ -269,7 +269,7 @@ fn items(v: &Value) -> &[Value] {
     }
 }
 
-fn key_cmp(ty: &str, a: &Value, b: &Value) -> Ordering {
+pub(super) fn key_cmp(ty: &str, a: &Value, b: &Value) -> Ordering {
     let (sa, sb) = (a.as_str().unwrap_or(""), b.as_str().unwrap_or(""));
     match ty {
         "number" | "integer" => match (Dec::parse(sa), Dec::parse(sb)) {
@@ -297,10 +297,20 @@ pub(super) fn dictionary_entries<'a>(group: &Value, entries: &'a Value) -> RootR
 
 /// 5.2: the checks of a dictionary's fetched list against its descriptor.
 pub(super) fn dictionary_list<'a>(d: &Dictionary<'_>, entries: &'a Value) -> RootResult<&'a [Value]> {
+    let list = dictionary_shape(d.entries, &d.types, entries)?;
+    if to_hex(&dictionary_root(&d.types, list)?) != d.root {
+        return fail(Code::RootDict, "the entries do not make the root");
+    }
+    Ok(list)
+}
+
+/// 5.2 checks 2 to 4: the count and size, the form and lexical check of every value, and the
+/// strict order. `stated` is the descriptor's `entries`.
+pub(super) fn dictionary_shape<'a>(stated: u64, types: &[&str], entries: &'a Value) -> RootResult<&'a [Value]> {
     let Value::Array(list) = entries else {
         return fail(Code::RootDict, "a dictionary is a list");
     };
-    if list.len() as u64 > u64::from(LARGEST_DICTIONARY) || list.len() as u64 != d.entries {
+    if list.len() as u64 > u64::from(LARGEST_DICTIONARY) || list.len() as u64 != stated {
         return fail(Code::RootDict, "the dictionary does not have the entries its descriptor states");
     }
     if entries.to_jcs().len() > LARGEST_DICTIONARY_BYTES {
@@ -308,8 +318,8 @@ pub(super) fn dictionary_list<'a>(d: &Dictionary<'_>, entries: &'a Value) -> Roo
     }
     for e in list {
         match e {
-            Value::Array(vs) if vs.len() == d.types.len() => {
-                for (t, v) in d.types.iter().zip(vs) {
+            Value::Array(vs) if vs.len() == types.len() => {
+                for (t, v) in types.iter().zip(vs) {
                     check_value(t, v)?;
                 }
             }
@@ -318,21 +328,22 @@ pub(super) fn dictionary_list<'a>(d: &Dictionary<'_>, entries: &'a Value) -> Roo
     }
     for w in list.windows(2) {
         let (a, b) = (items(&w[0]), items(&w[1]));
-        let ord =
-            d.types.iter().zip(a.iter().zip(b)).map(|(t, (x, y))| key_cmp(t, x, y)).find(|o| *o != Ordering::Equal);
+        let ord = types.iter().zip(a.iter().zip(b)).map(|(t, (x, y))| key_cmp(t, x, y)).find(|o| *o != Ordering::Equal);
         if ord != Some(Ordering::Less) {
             return fail(Code::RootDict, "the entries are not strictly ascending");
         }
     }
+    Ok(list)
+}
+
+/// 5.2: the root of checked entries, `MTH` over the entry leaves.
+pub(super) fn dictionary_root(types: &[&str], list: &[Value]) -> RootResult<[u8; 32]> {
     let mut leaves = Vec::with_capacity(list.len());
     for (code, e) in list.iter().enumerate() {
-        let key: Vec<(&str, &Value)> = d.types.iter().copied().zip(items(e).iter()).collect();
+        let key: Vec<(&str, &Value)> = types.iter().copied().zip(items(e).iter()).collect();
         leaves.push(dictionary_entry(code as u32, &key)?);
     }
-    if to_hex(&mth(&leaves)?) != d.root {
-        return fail(Code::RootDict, "the entries do not make the root");
-    }
-    Ok(list)
+    mth(&leaves)
 }
 
 /// 5.2: the group's form, then the five checks of a fetched dictionary in order.

@@ -18,6 +18,8 @@ use crate::{Error, ErrorCode, Keys};
 
 mod audit;
 mod form;
+#[cfg(feature = "sign")]
+pub mod make;
 mod num;
 mod object;
 mod tree;

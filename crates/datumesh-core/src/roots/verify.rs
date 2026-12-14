@@ -107,17 +107,31 @@ pub(super) fn entry_at(
     let Ok(path) = hex_path(manifest_path, "manifest path") else {
         return manifest("the manifest path is a list of hashes");
     };
-    let mut pre = vec![0x06];
-    pre.extend(entry.to_jcs());
-    let eh = sha256(&pre);
+    let eh = entry_hash(entry);
     match walk(i, num(held.object, "entries"), eh, &path, |l, r| Ok(plain_node(l, r))) {
         Ok(top) if to_hex(&top) == st(held.object, "manifest_root") => Ok((eh, widths)),
         _ => manifest("the manifest path does not reach manifest_root"),
     }
 }
 
+/// 5.4: an entry's hash, `SHA-256(0x06 ‖ JCS(entry))`.
+pub(super) fn entry_hash(entry: &Value) -> [u8; 32] {
+    let mut b = vec![0x06];
+    b.extend(entry.to_jcs());
+    sha256(&b)
+}
+
+/// 6.3: a plain part's top leaf, `SHA-256(0x05 ‖ entry hash ‖ u32le j ‖ h)`.
+pub(super) fn plain_top_leaf(eh: &[u8; 32], j: u32, h: &[u8; 32]) -> [u8; 32] {
+    let mut b = vec![0x05];
+    b.extend(eh);
+    b.extend(j.to_le_bytes());
+    b.extend(h);
+    sha256(&b)
+}
+
 /// Each dictionary's `from` and the `size_column` name inputs of the job.
-fn check_sources(job: &Value, entry: &Value) -> RootResult<()> {
+pub(super) fn check_sources(job: &Value, entry: &Value) -> RootResult<()> {
     let is_input = |n: &str| functions(job).iter().any(|f| st(f, "name") == n && st(f, "role") == "input");
     for g in groups_of(entry) {
         if let Some(d) = g.get("dictionary") {
@@ -133,7 +147,12 @@ fn check_sources(job: &Value, entry: &Value) -> RootResult<()> {
 }
 
 /// The codes of the arguments in each group, in group order (5.1, 5.2, 9.1 step 5).
-fn key_codes(held: &Held, known: Option<&Known>, entry: &Value, args: &[(&str, &str, &Value)]) -> RootResult<Vec<u64>> {
+pub(super) fn key_codes(
+    held: &Held,
+    known: Option<&Known>,
+    entry: &Value,
+    args: &[(&str, &str, &Value)],
+) -> RootResult<Vec<u64>> {
     let mut declared = declared_keys(entry);
     declared.sort();
     let mut given: Vec<(String, String)> = args.iter().map(|(n, t, _)| (n.to_string(), t.to_string())).collect();
@@ -233,6 +252,22 @@ fn input_receipt(held: &Held, entry: &Value, r: &Value, args: &[(&str, &str, &Va
         )
         .caused_by(Code::Spec(cause)));
     }
+    input_cell(entry, r, args, rc, &jcs, st(held.object, "asof"), Some(st(held.object, "issued")))
+}
+
+/// 9.1 step 7 after the publisher's signature: the receipt `rc` (whose JCS is `jcs`) is not a
+/// withdrawal, is of the entry's function and version, is the cell `r` (its `type` and `value`)
+/// at `args`, and is not after `asof` (nor after `issued`, when that is known). The maker, which
+/// holds no publisher key document, runs exactly this. Gives the input leaf.
+pub(super) fn input_cell(
+    entry: &Value,
+    r: &Value,
+    args: &[(&str, &str, &Value)],
+    rc: &Value,
+    jcs: &[u8],
+    asof: &str,
+    issued: Option<&str>,
+) -> RootResult<[u8; 32]> {
     if rc.get("withdrawn").is_some() {
         return path_err("an input's receipt is a withdrawal");
     }
@@ -254,13 +289,13 @@ fn input_receipt(held: &Held, entry: &Value, r: &Value, args: &[(&str, &str, &Va
     if rc.get("value") != r.get("value") || rc.get("type") != r.get("type") || !same_args {
         return path_err("the receipt is not this cell");
     }
-    if st(rc, "asof") > st(held.object, "asof") {
+    if st(rc, "asof") > asof {
         return fail(Code::RootInput, "the input's receipt is after the result's asof");
     }
-    if st(rc, "issued") > st(held.object, "issued") {
+    if issued.is_some_and(|i| st(rc, "issued") > i) {
         return fail(Code::Spec(ErrorCode::TimeOrder), "the input's receipt was issued after the result");
     }
-    let hash = receipt_hash(&jcs)?;
+    let hash = receipt_hash(jcs)?;
     Ok(input_leaf(&hex32(&hash)))
 }
 
@@ -309,7 +344,7 @@ pub fn verify_receipt(held: &Held, receipt: &Value) -> RootResult<String> {
 }
 
 /// The dictionaries checked so far, by root, types and entries, with the result of the check.
-type Known = std::sync::Mutex<std::collections::HashMap<(String, Vec<String>, u64), RootResult<()>>>;
+pub(super) type Known = std::sync::Mutex<std::collections::HashMap<(String, Vec<String>, u64), RootResult<()>>>;
 
 /// What [`Held::prepare`] gives: a root's receipt-independent checks, done once. Its
 /// [`verify_receipt`](PreparedHeld::verify_receipt) gives what [`verify_receipt`] gives for the
@@ -430,11 +465,7 @@ fn verify_one(held: &Held, known: Option<&Known>, oid: &str, part_bits: u32, rec
             return path_err("part_sums on a plain part");
         }
         let top_h = walk(at, psize, leaf, &path, |l, r| Ok(plain_node(l, r)))?;
-        let mut b = vec![0x05];
-        b.extend(eh);
-        b.extend(jp32.to_le_bytes());
-        b.extend(top_h);
-        sha256(&b)
+        plain_top_leaf(&eh, jp32, &top_h)
     };
     let reached = walk(num(e, "base").saturating_add(jp), num(o, "parts"), tl, &top, |l, r| Ok(plain_node(l, r)))?;
     if to_hex(&reached) != st(o, "root") {
@@ -491,14 +522,7 @@ pub fn check_manifest(held: &Held, entries: &Value, top_leaves: Option<&[[u8; 32
         }
         check_reads(e, j, &fn_entries)?;
     }
-    let hashes: Vec<[u8; 32]> = list
-        .iter()
-        .map(|e| {
-            let mut b = vec![0x06];
-            b.extend(e.to_jcs());
-            sha256(&b)
-        })
-        .collect();
+    let hashes: Vec<[u8; 32]> = list.iter().map(entry_hash).collect();
     if to_hex(&mth(&hashes)?) != st(o, "manifest_root") {
         return manifest("the entries do not make manifest_root");
     }
