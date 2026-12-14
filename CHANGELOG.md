@@ -7,10 +7,10 @@ each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
 Python functions, stage P1 (DRAFT-spec-python-p1.md, section 7 and 17). Proposed; nothing here is in a spec tag yet.
 
-- **`code.runtime`.** A descriptor's `code` may carry `runtime`, `sha256:` and 64 lowercase hex digits: the checksum of the
+- **`code.sandbox_checksum`.** A descriptor's `code` may carry `sandbox_checksum`, `sha256:` and 64 lowercase hex digits: the checksum of the
   component that evaluates a `python` function. It is accepted only when `code.lang` is `python`, and a `python` descriptor
-  without it is `E_SCHEMA` (as a `runtime` on any other language, or one that is not in the form). `FunctionDescriptor`
-  gains `runtime: Option<String>` (the struct is `#[non_exhaustive]`); the runtime is part of the canonical form and so of
+  without it is `E_SCHEMA` (as a `sandbox_checksum` on any other language, or one that is not in the form). `FunctionDescriptor`
+  gains `sandbox_checksum: Option<String>` (the struct is `#[non_exhaustive]`); the sandbox_checksum is part of the canonical form and so of
   `fn_hash`. The 0.3.0 form `Descriptor` has no place for it: a `python` descriptor is `E_SCHEMA` there, and
   `FunctionDescriptor::to_descriptor` gives `None` for one.
 - **Faults of a Python function.** `Fault::PyInputUndeclared` (`E_PY_INPUT_UNDECLARED`), `PyRaised` (`E_PY_RAISED`),

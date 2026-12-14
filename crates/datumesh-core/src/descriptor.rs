@@ -9,6 +9,9 @@ use crate::model::{self, Arg, Cell, Scalar, Type};
 use crate::normalisation::KeyNormalisation;
 use crate::schema;
 
+/// The member of `code` that names the sandbox of a `python` function (7); the one place its name is written.
+pub(crate) const SANDBOX_CHECKSUM_MEMBER: &str = "sandbox_checksum";
+
 /// One side of a rate: a currency code or an argument reference. The `per` side may also be
 /// the literal `shares` (`units.md` 2.3, `spec-0.6.2`), held here as a `Currency` side: it is
 /// never a currency code, and only the `per` side of a rate holds it.
@@ -236,10 +239,10 @@ pub struct FunctionDescriptor {
     /// `returns.classes` (7, `spec-0.5.0`): the function returns an object key of one of these
     /// classes (ascending, unique, at least one); `None` when absent.
     pub returns_classes: Option<Vec<String>>,
-    /// `code.runtime` (7, Python functions): `sha256:<64 lowercase hex>`, the checksum of the
+    /// `code.sandbox_checksum` (7, Python functions): `sha256:<64 lowercase hex>`, the checksum of the
     /// component that evaluates a `python` function. Present exactly when `code.lang` is
     /// `python`; part of the function hash. `None` otherwise.
-    pub runtime: Option<String>,
+    pub sandbox_checksum: Option<String>,
 }
 
 /// The `spec-0.5.0` members of one argument declaration (7), each absent by default.
@@ -293,7 +296,7 @@ impl FunctionDescriptor {
             &self.extents,
             &self.arg_extras,
             self.returns_classes.as_deref(),
-            self.runtime.as_deref(),
+            self.sandbox_checksum.as_deref(),
         )
     }
 
@@ -309,7 +312,7 @@ impl FunctionDescriptor {
 
     /// The `spec-0.3.0` form, when there is no `order` and no `extent`.
     pub fn to_descriptor(&self) -> Option<Descriptor> {
-        (self.order.is_none() && self.extents.is_empty() && self.runtime.is_none()).then(|| Descriptor {
+        (self.order.is_none() && self.extents.is_empty() && self.sandbox_checksum.is_none()).then(|| Descriptor {
             lang: self.lang.clone(),
             body: self.body.clone(),
             inputs: self.inputs.clone(),
@@ -335,7 +338,7 @@ impl From<Descriptor> for FunctionDescriptor {
             extents: BTreeMap::new(),
             arg_extras: BTreeMap::new(),
             returns_classes: None,
-            runtime: None,
+            sandbox_checksum: None,
         }
     }
 }
@@ -350,7 +353,7 @@ fn descriptor_value(
     extents: &BTreeMap<String, Extent>,
     extras: &BTreeMap<String, ArgExtras>,
     returns_classes: Option<&[String]>,
-    runtime: Option<&str>,
+    sandbox_checksum: Option<&str>,
 ) -> Value {
     let strings = |v: &[String]| Value::Array(v.iter().map(|s| Value::String(s.clone())).collect());
     let mut sig_v = sig.to_value();
@@ -400,7 +403,7 @@ fn descriptor_value(
                     // (an optional member, in key order after `lang`)
                 ]
                 .into_iter()
-                .chain(runtime.map(|r| ("runtime".to_string(), Value::String(r.into()))))
+                .chain(sandbox_checksum.map(|r| (SANDBOX_CHECKSUM_MEMBER.to_string(), Value::String(r.into()))))
                 .collect(),
             ),
         ),
@@ -410,7 +413,7 @@ fn descriptor_value(
 }
 
 /// `sha256:` and 64 lowercase hex digits.
-fn is_runtime_checksum(r: &str) -> bool {
+fn is_sandbox_checksum(r: &str) -> bool {
     r.strip_prefix("sha256:")
         .is_some_and(|h| h.len() == 64 && h.bytes().all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f')))
 }
@@ -474,21 +477,33 @@ pub(crate) fn descriptor_structure(v: &Value, extended: bool) -> Result<()> {
     let m = schema::object(v, "$")?;
     schema::exact(m, &["code", "inputs", "signature"], &[], "$", ErrorCode::Schema)?;
     let code = schema::object(schema::get(m, "code"), "$.code")?;
-    let new_code: &[&str] = if extended { &["runtime"] } else { &[] };
+    let new_code: &[&str] = if extended { &[SANDBOX_CHECKSUM_MEMBER] } else { &[] };
     schema::exact(code, &["body", "lang"], new_code, "$.code", ErrorCode::Schema)?;
     schema::string(code, "body", "$.code")?;
     let lang = schema::string(code, "lang", "$.code")?;
-    // `code.runtime` is the component of a `python` function: present exactly then, in the form `sha256:<hex>`.
-    match (schema::opt(code, "runtime"), lang == "python") {
-        (Some(Value::String(r)), true) if is_runtime_checksum(r) => {}
+    // `code.sandbox_checksum` is the component of a `python` function: present exactly then, in the form `sha256:<hex>`.
+    match (schema::opt(code, SANDBOX_CHECKSUM_MEMBER), lang == "python") {
+        (Some(Value::String(r)), true) if is_sandbox_checksum(r) => {}
         (Some(_), true) => {
-            return err(ErrorCode::Schema, "$.code.runtime", "a runtime is `sha256:` and 64 lowercase hex digits")
+            return err(
+                ErrorCode::Schema,
+                "$.code.sandbox_checksum",
+                "a sandbox_checksum is `sha256:` and 64 lowercase hex digits",
+            )
         }
         (Some(_), false) => {
-            return err(ErrorCode::Schema, "$.code.runtime", "only a `python` function has a `code.runtime`")
+            return err(
+                ErrorCode::Schema,
+                "$.code.sandbox_checksum",
+                "only a `python` function has a `code.sandbox_checksum`",
+            )
         }
         (None, true) => {
-            return err(ErrorCode::Schema, "$.code.runtime", "a `python` function names its runtime in `code.runtime`")
+            return err(
+                ErrorCode::Schema,
+                "$.code.sandbox_checksum",
+                "a `python` function names its sandbox in `code.sandbox_checksum`",
+            )
         }
         (None, false) => {}
     }
@@ -877,7 +892,7 @@ pub(crate) fn descriptor_canonical(v: &Value) -> Result<FunctionDescriptor> {
         extents,
         arg_extras,
         returns_classes,
-        runtime: schema::opt(code, "runtime").and_then(Value::as_str).map(str::to_string),
+        sandbox_checksum: schema::opt(code, SANDBOX_CHECKSUM_MEMBER).and_then(Value::as_str).map(str::to_string),
     })
 }
 
