@@ -16,6 +16,10 @@ compile_error!("the errata tests sign root objects again: run them with --featur
 mod support;
 
 #[cfg(feature = "sign")]
+#[path = "roots/rebuilt.rs"]
+mod rebuilt;
+
+#[cfg(feature = "sign")]
 #[path = "roots/errata.rs"]
 mod errata;
 
