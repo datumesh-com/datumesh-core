@@ -51,7 +51,7 @@ fn e18_a_read_of_the_wrong_json_kind_is_e_canon_type() {
     }
 }
 
-/// The right kind with a spelling that is not canonical gets the key's lexical code (draft 4.3.2 section 3, E18): here the key is an integer, so E_CANON_INTEGER.
+/// The right kind with a spelling that is not canonical gets the key's lexical code (draft 4.3.2 section 3, E18): here both keys are numbers, so E_CANON_NUMBER.
 #[test]
 fn e18_a_wrong_spelling_in_a_read_gets_the_key_code() {
     let cases = [
@@ -59,7 +59,6 @@ fn e18_a_wrong_spelling_in_a_read_gets_the_key_code() {
         ("lo", reading(range(string("01"), string("6")), exact(string("0")))),
         ("hi", reading(range(string("1"), string("6.0")), exact(string("0")))),
     ];
-    for (what, r) in cases {
-        assert_eq!(code(r.manifest()), "E_CANON_INTEGER", "a read's {what} spelled wrongly");
-    }
+    let got: Vec<(&str, String)> = cases.into_iter().map(|(what, r)| (what, code(r.manifest()).to_string())).collect();
+    assert!(got.iter().all(|(_, c)| c == "E_CANON_NUMBER"), "a read's value, lo and hi spelled wrongly: {got:?}");
 }
