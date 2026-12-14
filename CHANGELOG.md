@@ -3,6 +3,20 @@
 All notable changes to `datumesh-core`. The crate follows the specification revision named in
 each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
+## Unreleased (branch python-p1)
+
+Python functions, stage P1 (DRAFT-spec-python-p1.md, section 7 and 17). Proposed; nothing here is in a spec tag yet.
+
+- **`code.sandbox_checksum`.** A descriptor's `code` may carry `sandbox_checksum`, `sha256:` and 64 lowercase hex digits: the checksum of the
+  component that evaluates a `python` function. It is accepted only when `code.lang` is `python`, and a `python` descriptor
+  without it is `E_SCHEMA` (as a `sandbox_checksum` on any other language, or one that is not in the form). `FunctionDescriptor`
+  gains `sandbox_checksum: Option<String>` (the struct is `#[non_exhaustive]`); the sandbox_checksum is part of the canonical form and so of
+  `fn_hash`. The 0.3.0 form `Descriptor` has no place for it: a `python` descriptor is `E_SCHEMA` there, and
+  `FunctionDescriptor::to_descriptor` gives `None` for one.
+- **Faults of a Python function.** `Fault::PyInputUndeclared` (`E_PY_INPUT_UNDECLARED`), `PyRaised` (`E_PY_RAISED`),
+  `PyValue` (`E_PY_VALUE`) and `PyOutput` (`E_PY_OUTPUT`), listed in `Fault::PYTHON`. `Fault::ALL` is unchanged (a mesh
+  without a Python runtime never answers one); `Fault::from_code` knows both lists.
+
 ## 0.4.0 (2026-12-12)
 
 Specification: `spec-0.7.3` (the units, integer, year and month round, D136 to D141; released 2026-12-12. Vendored in
