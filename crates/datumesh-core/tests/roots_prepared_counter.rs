@@ -46,14 +46,37 @@ fn the_prepared_path_checks_the_dictionaries_once_not_per_receipt() {
     let per_call = DICTIONARY_CHECKS.load(Relaxed) - c0;
     assert!(per_call >= n / 2, "the control: today's path counted {per_call} dictionary checks in {n} calls");
 
-    // Prepare: every dictionary the entries name is checked, and then no more.
+    // The distinct dictionaries the receipts name, counted from their entries (a dictionary is
+    // its root, its types and its entries).
+    let mut named = std::collections::BTreeSet::new();
+    for r in receipts {
+        for g in arr(m(m(r, "entry"), "groups")) {
+            if let Some(d) = g.get("dictionary") {
+                named.insert((ms(d, "root").to_string(), m(d, "types").to_jcs(), ms(d, "entries").to_string()));
+            }
+        }
+    }
+    let distinct = named.len() as u64;
+    assert!(distinct >= 1, "the example's receipts name dictionaries");
+
+    // Prepare does the object and job checks, and may check no dictionary. Each dictionary is
+    // checked the first time a receipt names it, so over all the verifications the count grows
+    // by at most one a distinct dictionary.
     let c1 = DICTIONARY_CHECKS.load(Relaxed);
     let prepared = held().prepare().unwrap();
     let c2 = DICTIONARY_CHECKS.load(Relaxed);
-    assert!(c2 > c1, "prepare checks the dictionaries");
-    for r in receipts.iter().chain(receipts.iter()) {
+    assert!(c2 - c1 <= distinct, "prepare alone checked {} dictionaries of {distinct}", c2 - c1);
+    for r in receipts {
         prepared.verify_receipt(r).unwrap();
     }
-    assert_eq!(DICTIONARY_CHECKS.load(Relaxed), c2, "114 prepared verifications, no dictionary check");
-    assert!(c2 - c1 < per_call, "one check a dictionary is fewer than one a call ({} against {per_call})", c2 - c1);
+    let c3 = DICTIONARY_CHECKS.load(Relaxed);
+    let grown = c3 - c1;
+    assert!(grown <= distinct, "{grown} dictionary checks for {distinct} distinct dictionaries");
+    assert!(grown < per_call, "one check a dictionary is fewer than one a call ({grown} against {per_call})");
+
+    // A second pass over the same receipts adds none.
+    for r in receipts {
+        prepared.verify_receipt(r).unwrap();
+    }
+    assert_eq!(DICTIONARY_CHECKS.load(Relaxed), c3, "a second pass of {n} prepared verifications, no dictionary check");
 }
