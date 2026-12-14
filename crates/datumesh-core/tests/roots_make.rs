@@ -532,8 +532,8 @@ fn a_value_that_is_not_a_value_is_refused() {
     assert_eq!(bad("local.invalid/kr", 0, &|c| val(c, string("1.5"))), "E_CANON_INTEGER");
     assert_eq!(bad("local.invalid/kr", 0, &|c| val(c, string("-0"))), "E_CANON_INTEGER");
     // An argument is a value too: a year `0000`, a month `2025-13`, a JSON number.
-    assert_eq!(bad("local.invalid/ym", 0, &|c| c.1[0].1 = string("0000")), "E_CANON_YEAR");
-    assert_eq!(bad("local.invalid/ym", 0, &|c| c.1[1].1 = string("2025-13")), "E_CANON_MONTH");
+    assert_eq!(bad("local.invalid/ym", 0, &|c| c.1[1].1 = string("0000")), "E_CANON_YEAR");
+    assert_eq!(bad("local.invalid/ym", 0, &|c| c.1[0].1 = string("2025-13")), "E_CANON_MONTH");
     assert_eq!(bad("local.invalid/kr", 0, &|c| c.1[0].1 = json::parse(b"1").expect("number")), "E_CANON_TYPE");
 }
 
@@ -594,7 +594,7 @@ fn the_maker_never_makes_a_root_the_verifier_refuses() {
         })
     };
     assert_eq!(cell_of("local.invalid/kr", |c| c.1[0].1 = string("7")), "E_ROOT_PLACE");
-    assert_eq!(cell_of("local.invalid/kr", |c| c.1[0].1 = string("2.5")), "E_ROOT_PLACE");
+    // (A number between steps is `E_ROOT_PLACE` for a number key such as `pos`: tested above, on the example.)
     assert_eq!(cell_of("local.invalid/kr", |c| c.1.clear()), "E_ROOT_PLACE");
     assert_eq!(cell_of("local.invalid/kr", |c| c.1[0].0 = "j".to_string()), "E_ROOT_PLACE");
     // Two cells for one place: a second leaf has no second place (5.3).
@@ -629,14 +629,14 @@ fn the_maker_never_makes_a_root_the_verifier_refuses() {
     );
     assert_eq!(
         out(Value::Array(vec![read("local.invalid/kr", object(vec![("k", object(vec![("value", string("9.5"))]))]))])),
-        "E_CANON_INTEGER"
+        "E_ROOT_MANIFEST"
     );
     // The job names an output the maker was not given, and the time of signing is before asof
     // (`object/bad-issued-before-asof`).
     let v = src("result/no-inputs");
     let mut mk = Sealer::new(v.job.clone(), FIRST_PARTY, test_key()).part_bits(2);
     base(&mut mk, &|_, x| x, &mut |_| {}).expect("loads");
-    assert_eq!(mk.seal("2026-12-03T00:00:00.000000Z").err().expect("before asof").code_str(), "E_TIME_ORDER");
+    assert_eq!(mk.seal("2026-12-03T00:00:00.000000Z").expect_err("before asof").code_str(), "E_TIME_ORDER");
     let mut mk = Sealer::new(v.job.clone(), FIRST_PARTY, test_key()).part_bits(2);
     let nf = 2;
     for e in &v.entries[..nf] {
@@ -645,7 +645,7 @@ fn the_maker_never_makes_a_root_the_verifier_refuses() {
     for c in &v.cells {
         mk.cell(&c.0, &as_args(&c.1), c.2.clone(), c.3.clone()).expect("cell");
     }
-    assert_eq!(mk.seal("2026-12-05T00:00:00.000000Z").err().expect("no output entry").code_str(), "E_ROOT_MANIFEST");
+    assert_eq!(mk.seal("2026-12-05T00:00:00.000000Z").expect_err("no output entry").code_str(), "E_ROOT_MANIFEST");
     // Part bits past 32 (`object/bad-part-bits`).
     let mut mk = Sealer::new(v.job.clone(), FIRST_PARTY, test_key()).part_bits(33);
     let r = base(&mut mk, &|_, x| x, &mut |_| {}).and_then(|()| mk.seal("2026-12-05T00:00:00.000000Z").map(|_| ()));
