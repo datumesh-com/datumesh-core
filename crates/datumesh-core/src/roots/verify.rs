@@ -1,8 +1,8 @@
 //! One cell's receipt (9.1) and the whole manifest (9.7).
 
 use super::form::{
-    check_output, check_reads, count, declared_keys, dictionary_entries, entry_widths, groups_of, is_regular, manifest,
-    radix, regular_group,
+    check_output, check_reads, count, declared_keys, dictionary_entries, dictionary_group, entry_widths, groups_of,
+    is_regular, manifest, radix, regular_group,
 };
 use super::num::Dec;
 use super::object::check_object;
@@ -133,7 +133,7 @@ fn check_sources(job: &Value, entry: &Value) -> RootResult<()> {
 }
 
 /// The codes of the arguments in each group, in group order (5.1, 5.2, 9.1 step 5).
-fn key_codes(held: &Held, entry: &Value, args: &[(&str, &str, &Value)]) -> RootResult<Vec<u64>> {
+fn key_codes(held: &Held, known: Option<&Known>, entry: &Value, args: &[(&str, &str, &Value)]) -> RootResult<Vec<u64>> {
     let mut declared = declared_keys(entry);
     declared.sort();
     let mut given: Vec<(String, String)> = args.iter().map(|(n, t, _)| (n.to_string(), t.to_string())).collect();
@@ -160,7 +160,29 @@ fn key_codes(held: &Held, entry: &Value, args: &[(&str, &str, &Value)]) -> RootR
             let Some(list) = held.dictionaries.and_then(|d| d.get(root)) else {
                 return fail(Code::RootDict, "the dictionary is not supplied");
             };
-            let entries = dictionary_entries(g, list)?;
+            let entries = match known {
+                // Checked the first time a receipt names this dictionary with these types; the
+                // result, the error too, is kept.
+                Some(k) => {
+                    let d = dictionary_group(g)?;
+                    let key = (root.to_string(), d.types.iter().map(|t| t.to_string()).collect(), d.entries);
+                    let kept = k.lock().unwrap_or_else(|p| p.into_inner()).get(&key).cloned();
+                    let r = match kept {
+                        Some(r) => r,
+                        None => {
+                            let r = dictionary_entries(g, list).map(|_| ());
+                            k.lock().unwrap_or_else(|p| p.into_inner()).insert(key, r.clone());
+                            r
+                        }
+                    };
+                    r?;
+                    match list {
+                        Value::Array(l) => l.as_slice(),
+                        _ => &[],
+                    }
+                }
+                None => dictionary_entries(g, list)?,
+            };
             let want: Vec<&Value> = match g.get("keys") {
                 Some(Value::Array(k)) => k.iter().filter_map(Value::as_str).filter_map(value_of).collect(),
                 _ => Vec::new(),
@@ -282,6 +304,39 @@ fn decimal_field(v: &Value, k: &str) -> RootResult<Dec> {
 /// 9.1: the verification of one cell's receipt, steps 0 to 9, stopping at the first failure.
 /// Ok: the object's id.
 pub fn verify_receipt(held: &Held, receipt: &Value) -> RootResult<String> {
+    let (oid, part_bits) = object_and_job(held)?;
+    verify_one(held, None, &oid, part_bits, receipt)
+}
+
+/// The dictionaries checked so far, by root, types and entries, with the result of the check.
+type Known = std::sync::Mutex<std::collections::HashMap<(String, Vec<String>, u64), RootResult<()>>>;
+
+/// What [`Held::prepare`] gives: a root's receipt-independent checks, done once. Its
+/// [`verify_receipt`](PreparedHeld::verify_receipt) gives what [`verify_receipt`] gives for the
+/// same root and receipt.
+#[derive(Debug)]
+pub struct PreparedHeld<'a> {
+    held: Held<'a>,
+    id: String,
+    part_bits: u32,
+    known: Known,
+}
+
+pub(super) fn prepare(held: Held<'_>) -> RootResult<PreparedHeld<'_>> {
+    let (id, part_bits) = object_and_job(&held)?;
+    let known = Known::default();
+    Ok(PreparedHeld { held, id, part_bits, known })
+}
+
+impl PreparedHeld<'_> {
+    /// 9.1 for one receipt: the same arguments and the same result as
+    /// [`verify_receipt`] with the held root.
+    pub fn verify_receipt(&self, receipt: &Value) -> RootResult<String> {
+        verify_one(&self.held, Some(&self.known), &self.id, self.part_bits, receipt)
+    }
+}
+
+fn verify_one(held: &Held, known: Option<&Known>, oid: &str, part_bits: u32, receipt: &Value) -> RootResult<String> {
     const CELL: [&str; 11] = [
         "args",
         "entry",
@@ -296,7 +351,6 @@ pub fn verify_receipt(held: &Held, receipt: &Value) -> RootResult<String> {
         "value",
     ];
     let (o, j) = (held.object, held.job);
-    let (oid, part_bits) = object_and_job(held)?;
     let p = 1u64 << part_bits;
     if !has_members(receipt, &CELL, &["part_sums", "receipt"]) {
         return path_err("the receipt's members");
@@ -323,7 +377,7 @@ pub fn verify_receipt(held: &Held, receipt: &Value) -> RootResult<String> {
         check_value(t, v)?;
     }
     check_value(st(r, "type"), get("value"))?;
-    let codes = key_codes(held, e, &args)?;
+    let codes = key_codes(held, known, e, &args)?;
     let index = radix(&codes, &widths)?;
     if get("index").as_str() != Some(index.to_string().as_str()) {
         return fail(Code::RootPlace, "the index is not the one computed from the key");
@@ -386,7 +440,7 @@ pub fn verify_receipt(held: &Held, receipt: &Value) -> RootResult<String> {
     if to_hex(&reached) != st(o, "root") {
         return path_err("the top path does not reach the root");
     }
-    Ok(oid)
+    Ok(oid.to_string())
 }
 
 /// 9.7: the whole manifest, with the job. The entries number `entries`; the first are the job's

@@ -286,10 +286,17 @@ fn key_cmp(ty: &str, a: &Value, b: &Value) -> Ordering {
 /// 5.2: a dictionary's fetched list, checked in the order of the draft: the count and size, the
 /// form and lexical check of every value, the strict order, and the root.
 pub(super) fn dictionary_entries<'a>(group: &Value, entries: &'a Value) -> RootResult<&'a [Value]> {
+    #[cfg(feature = "test-switches")]
+    super::DICTIONARY_CHECKS.fetch_add(1, core::sync::atomic::Ordering::Relaxed);
     if is_regular(group) {
         return manifest("a regular group has no dictionary");
     }
     let d = dictionary_group(group)?;
+    dictionary_list(&d, entries)
+}
+
+/// 5.2: the checks of a dictionary's fetched list against its descriptor.
+pub(super) fn dictionary_list<'a>(d: &Dictionary<'_>, entries: &'a Value) -> RootResult<&'a [Value]> {
     let Value::Array(list) = entries else {
         return fail(Code::RootDict, "a dictionary is a list");
     };

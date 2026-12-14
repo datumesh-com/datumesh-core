@@ -1,5 +1,5 @@
-//! A verifier of result roots, draft 4.3
-//! (`datumesh-result-roots/4.3`), behind the cargo feature `roots`.
+//! A verifier of result roots, draft 4.3.2
+//! (`datumesh-result-roots/4.3.2`), behind the cargo feature `roots`.
 //!
 //! The draft is not part of SPEC. This module checks what a verifier checks: the typed values
 //! and leaves (3, 4), the dense places (5), the plain and sum trees (6), the signed root object
@@ -34,13 +34,19 @@ pub use object::sign_object;
 pub use object::{check_object, check_one_job, result_licence};
 pub use tree::{mth, sum_node, walk_plain, walk_sum, SumTriple};
 pub use value::{cell_leaf, dictionary_entry, encode_number_exact, encode_value, input_leaf};
-pub use verify::{check_manifest, verify_receipt};
+pub use verify::{check_manifest, verify_receipt, PreparedHeld};
+
+/// How many times a dictionary has been checked (5.2) in this process. For the tests of the
+/// checked-once verifier only; compiled with the feature `test-switches`.
+#[cfg(feature = "test-switches")]
+#[doc(hidden)]
+pub static DICTIONARY_CHECKS: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(0);
 
 /// The version string of the draft (8).
-pub const VERSION: &str = "datumesh-result-roots/4.3";
-/// The member of an input function's entry that claims the whole stored key set (5.4, 4.3 M4).
-/// The name is provisional: it is written here and nowhere else.
-pub const WHOLE_KEY_SET_MEMBER: &str = "whole_key_set";
+pub const VERSION: &str = "datumesh-result-roots/4.3.2";
+/// The member of an input function's entry that claims the whole stored key set (5.4, 4.3.2).
+/// The name is written here and nowhere else.
+pub const WHOLE_KEY_SET_MEMBER: &str = "all_rows_traced";
 /// The most entries a dictionary may state (5.6).
 pub const LARGEST_DICTIONARY: u32 = 65_536;
 /// The most bytes of JCS a dictionary may have (5.6).
@@ -218,5 +224,15 @@ impl<'a> Held<'a> {
     /// Adds the dictionaries, `{"<root hex>": [[v, ...], ...], ...}` as the vectors give them.
     pub fn with_dictionaries(self, dictionaries: &'a Value) -> Held<'a> {
         Held { dictionaries: Some(dictionaries), ..self }
+    }
+}
+
+impl<'a> Held<'a> {
+    /// Runs once the checks that do not depend on a receipt: the object and the job (9.1
+    /// steps 0 and 1). The prepared value then verifies any number of receipts with the same
+    /// results as [`verify_receipt`]. Each dictionary is checked (5.2) the first time a receipt
+    /// names it, with the types that receipt's entry gives, and the result is kept.
+    pub fn prepare(self) -> RootResult<PreparedHeld<'a>> {
+        verify::prepare(self)
     }
 }

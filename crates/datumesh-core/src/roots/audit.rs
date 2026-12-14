@@ -190,14 +190,14 @@ impl AuditOptions {
     }
 }
 
-/// How far an input's `whole_key_set` claim was taken (9.6, 4.3).
+/// How far an input's `all_rows_traced` claim was taken (9.6, 4.3.2).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum KeySetClaim {
-    /// The option was off: the claim is accepted as the first party's word.
+    /// The option was off, and the publisher is not the first party: the claim is accepted as the first party's word.
     NotTested,
     /// The option was on and the claim holds.
     Tested,
-    /// The option was on and the claim holds, but the publisher is the first party: it proves nothing.
+    /// The publisher is the first party, with the option on or off: the claim is not tested and proves nothing.
     FirstParty,
 }
 
@@ -216,12 +216,14 @@ fn dict(msg: &str) -> RootError {
     RootError::new(Code::RootDict, "", msg)
 }
 
-/// 9.6 (M4, 4.3): one input function's `entry` against the publisher's whole stored key set as of
+/// 9.6 (4.3.2): one input function's `entry` against the publisher's whole stored key set as of
 /// `asof` (`publisher_keys`: a list of `{key: {type, value}}`). With the option off nothing is
 /// tested, and a claim is `NotTested`. With it on, an entry with the claim must commit exactly
 /// the stored keys, and one without it exactly the stored keys within its regular groups'
-/// ranges, else `E_ROOT_DICT`. `Ok(None)`: no claim. A claim of a publisher that is the
-/// first party is `FirstParty`: it holds, and proves nothing (E3).
+/// ranges, else `E_ROOT_DICT`: a dictionary group does not narrow the set, so a dictionary that
+/// leaves out a stored value, or a committed key the publisher does not store, is refused.
+/// `Ok(None)`: no claim. A claim of a publisher that is the first party is `FirstParty` and is
+/// never tested; `false` is refused as `E_ROOT_MANIFEST`.
 pub fn check_key_set(
     entry: &Value,
     dictionaries: &Value,
@@ -237,6 +239,10 @@ pub fn check_key_set(
     };
     if claim && st(entry, "role") != "input" {
         return manifest("the key set claim is on an input function's entry only");
+    }
+    if claim && publisher == first_party {
+        // The first party can make its own key set anything it likes: the claim is never tested.
+        return Ok(Some(KeySetClaim::FirstParty));
     }
     if !options.full_key_set {
         return Ok(claim.then_some(KeySetClaim::NotTested));
