@@ -629,7 +629,7 @@ fn the_maker_never_makes_a_root_the_verifier_refuses() {
     );
     assert_eq!(
         out(Value::Array(vec![read("local.invalid/kr", object(vec![("k", object(vec![("value", string("9.5"))]))]))])),
-        "E_ROOT_MANIFEST"
+        "E_CANON_INTEGER"
     );
     // The job names an output the maker was not given, and the time of signing is before asof
     // (`object/bad-issued-before-asof`).
