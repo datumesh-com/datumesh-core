@@ -26,3 +26,7 @@ mod errata_e5_e16;
 #[cfg(feature = "sign")]
 #[path = "roots/draft_4_3.rs"]
 mod draft_4_3;
+
+#[cfg(feature = "sign")]
+#[path = "roots/prepared_timing.rs"]
+mod prepared_timing;

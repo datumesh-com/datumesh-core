@@ -23,6 +23,8 @@ testkit = []
 # roots: a verifier of result roots, draft 4.1.1 with its errata E1-E4 (datumesh-result-roots/4.1.1).
 # Not part of the spec. Empty until the module is written; the tests are gated on it.
 roots = []
+# test-switches: counters the tests read (roots::DICTIONARY_CHECKS). Not for users; off by default.
+test-switches = []
 
 [dependencies]
 curve25519-dalek = { version = "5", default-features = false }
