@@ -664,9 +664,7 @@ pub(super) fn check_reads(output: &Value, job: &Value, entries: &[&Value]) -> Ro
             };
             if let Some(v) = s.get("value") {
                 wrong_kind(ty, v)?;
-                if check_value(ty, v).is_err() {
-                    return manifest("a read's value fails its key's lexical check");
-                }
+                check_value(ty, v)?;
                 continue;
             }
             if !is_regular(g) {
@@ -678,9 +676,7 @@ pub(super) fn check_reads(output: &Value, job: &Value, entries: &[&Value]) -> Ro
             };
             for x in [lo, hi] {
                 wrong_kind(ty, x)?;
-                if check_value(ty, x).is_err() {
-                    return manifest("a read's lo or hi fails its key's lexical check");
-                }
+                check_value(ty, x)?;
                 if reg.code_of(x.as_str().unwrap_or(""))?.is_none() {
                     return manifest("a read's lo or hi is not on the range's grid");
                 }
