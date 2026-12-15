@@ -3,9 +3,20 @@
 All notable changes to `datumesh-core`. The crate follows the specification revision named in
 each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
-## Unreleased (branch python-p1)
+## 0.5.0 (2026-12-15)
 
-Python functions, stage P1 (DRAFT-spec-python-p1.md, section 7 and 17). Proposed; nothing here is in a spec tag yet.
+A minor version: four fault codes are added to the faults of a Python function, and a closed list that gains codes breaks
+code that matches on it exhaustively.
+
+### Result roots (feature `roots`, off by default)
+
+- **The verifier and the maker of result roots, draft 4.3.2** (`datumesh-core::roots`). `check_manifest`, `verify_receipt`
+  and `PreparedHeld` (a held set checked once and verified against many receipts); `roots::make` builds a root with the
+  verifier's own checks. Errors are `RootError` with the draft's codes (`roots::Code`). A read's `value`, `lo` or `hi`
+  that fails its key's lexical check gives the key's `E_CANON_*` code (draft 4.3.2, E18).
+- **Feature `test-switches`** (off by default, not for users): the counters the tests read (`roots::DICTIONARY_CHECKS`).
+
+### Python functions, stage P1 (DRAFT-spec-python-p1.md, sections 7 and 17)
 
 - **`code.sandbox_checksum`.** A descriptor's `code` may carry `sandbox_checksum`, `sha256:` and 64 lowercase hex digits: the checksum of the
   component that evaluates a `python` function. It is accepted only when `code.lang` is `python`, and a `python` descriptor

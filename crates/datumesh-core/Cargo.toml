@@ -1,6 +1,6 @@
 [package]
 name = "datumesh-core"
-version = "0.4.0"
+version = "0.5.0"
 description = "Datumesh protocol core: strict JSON and JCS, canonical forms, cell URIs, receipts, keys, envelopes and offline verification."
 edition.workspace = true
 rust-version.workspace = true
@@ -20,7 +20,7 @@ fetch = ["dep:ureq"]
 sign = []
 # testkit: a conformance kit for Resolver implementations, with embedded fixtures.
 testkit = []
-# roots: a verifier of result roots, draft 4.1.1 with its errata E1-E4 (datumesh-result-roots/4.1.1).
+# roots: the verifier and maker of result roots, draft 4.3.2.
 # Not part of the spec. Empty until the module is written; the tests are gated on it.
 roots = []
 # test-switches: counters the tests read (roots::DICTIONARY_CHECKS). Not for users; off by default.
