@@ -3,10 +3,13 @@
 All notable changes to `datumesh-core`. The crate follows the specification revision named in
 each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
-## 0.5.0 (2026-12-15)
+## 0.4.1 (2026-12-15)
 
-A minor version: four fault codes are added to the faults of a Python function, and a closed list that gains codes breaks
-code that matches on it exhaustively.
+A patch number, but not "nothing new". 0.4.1 adds Python function descriptors (`code.sandbox_checksum`), four fault codes
+of a Python function (`Fault::PYTHON`), and the result roots module behind the `roots` feature (off by default). Every
+addition is to a `#[non_exhaustive]` type or behind a feature, so no code that built on 0.4.0 stops building. The one
+change of behaviour: a descriptor with `code.lang` `python`, which 0.4.0 refused, is now accepted when it carries a
+well-formed `sandbox_checksum` (and refused, `E_SCHEMA`, without one). `Fault::ALL` does not list the four new codes.
 
 ### Result roots (feature `roots`, off by default)
 
