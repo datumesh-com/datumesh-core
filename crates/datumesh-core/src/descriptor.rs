@@ -481,6 +481,14 @@ pub(crate) fn descriptor_structure(v: &Value, extended: bool) -> Result<()> {
     schema::exact(code, &["body", "lang"], new_code, "$.code", ErrorCode::Schema)?;
     schema::string(code, "body", "$.code")?;
     let lang = schema::string(code, "lang", "$.code")?;
+    #[cfg(not(feature = "python"))]
+    if lang == "python" {
+        return err(
+            ErrorCode::Schema,
+            "$.code.lang",
+            "this build does not take Python functions (datumesh-core's `python` feature is off)",
+        );
+    }
     // `code.sandbox_checksum` is the component of a `python` function: present exactly then, in the form `sha256:<hex>`.
     match (schema::opt(code, SANDBOX_CHECKSUM_MEMBER), lang == "python") {
         (Some(Value::String(r)), true) if is_sandbox_checksum(r) => {}

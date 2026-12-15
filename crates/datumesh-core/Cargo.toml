@@ -25,6 +25,8 @@ testkit = []
 roots = []
 # test-switches: counters the tests read (roots::DICTIONARY_CHECKS). Not for users; off by default.
 test-switches = []
+# python: accept function descriptors with code.lang "python" (spec-0.8.0). Off by default, so a host that cannot run Python refuses them.
+python = []
 
 [dependencies]
 curve25519-dalek = { version = "5", default-features = false }

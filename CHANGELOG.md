@@ -8,8 +8,13 @@ each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 A patch number, but not "nothing new". 0.4.1 adds Python function descriptors (`code.sandbox_checksum`), four fault codes
 of a Python function (`Fault::PYTHON`), and the result roots module behind the `roots` feature (off by default). Every
 addition is to a `#[non_exhaustive]` type or behind a feature, so no code that built on 0.4.0 stops building. The one
-change of behaviour: a descriptor with `code.lang` `python`, which 0.4.0 refused, is now accepted when it carries a
-well-formed `sandbox_checksum` (and refused, `E_SCHEMA`, without one). `Fault::ALL` does not list the four new codes.
+change of behaviour: a descriptor with `code.lang` `python`, which 0.4.0 refused, is accepted only with the `python`
+feature, and then only when it carries a well-formed `sandbox_checksum` (and refused, `E_SCHEMA`, without one). `Fault::ALL` does not list the four new codes.
+
+Python descriptors are accepted only with the new `python` feature, off by default. Without it every `python` descriptor, with or
+without `sandbox_checksum`, is `E_SCHEMA`, which is stricter than 0.4.0 (which accepted a `python` descriptor without a checksum).
+A program that links both datumesh-local and datumesh-http gets the feature through Cargo's feature merging; datumesh-http closes
+this itself in its next version by refusing any language it cannot run.
 
 ### Result roots (feature `roots`, off by default)
 
