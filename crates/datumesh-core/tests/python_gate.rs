@@ -11,7 +11,7 @@
 //! Written before the implementation: the feature-off tests fail until the gate exists, and the feature-on tests
 //! do not compile with `--features python` until the feature is declared.
 
-use datumesh_core::{ErrorCode, FunctionDescriptor};
+use datumesh_core::FunctionDescriptor;
 
 const CHECKSUM: &str = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
@@ -39,6 +39,7 @@ fn stored() -> String {
 #[cfg(not(feature = "python"))]
 mod feature_off {
     use super::*;
+    use datumesh_core::ErrorCode;
 
     fn assert_refused(text: &str) {
         let e = FunctionDescriptor::from_json(text.as_bytes()).expect_err("a python function is refused");
