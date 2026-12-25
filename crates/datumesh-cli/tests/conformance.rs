@@ -55,8 +55,8 @@ fn every_vector_passes() {
     let files = vectors();
     assert_eq!(
         files.len(),
-        2772,
-        "spec-0.7.3 (not yet released) has 2660 vectors: the 2300 of spec-0.7.1 and 0.7.2, 53 decimal samples and 307 new; and 112 of the class layer"
+        2775,
+        "spec-0.7.3 (not yet released) has 2660 vectors: the 2300 of spec-0.7.1 and 0.7.2, 53 decimal samples and 307 new; and 115 of the class layer"
     );
     let mut failures = Vec::new();
     let mut applicable = 0;
@@ -72,8 +72,8 @@ fn every_vector_passes() {
         }
     }
     assert_eq!(
-        applicable, 1563,
-        "vectors a verifier library runs (1554 and 9 of the class layer: 8 class, 1 function)"
+        applicable, 1566,
+        "vectors a verifier library runs (1554 and 12 of the class layer: 8 class, 1 function, 3 receipt)"
     );
     assert_eq!(
         files.len() - applicable,
