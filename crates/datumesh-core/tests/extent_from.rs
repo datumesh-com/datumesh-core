@@ -257,6 +257,9 @@ fn a_subclass_that_adds_a_key_cannot_name_a_parents_method() {
 fn env_of(vector: &Value) -> ClassEnv {
     let env = vector.get("env").unwrap();
     let mut out = ClassEnv::new(env.get("definer").and_then(Value::as_str).unwrap());
+    if let Some(Value::Array(ms)) = env.get("generated") {
+        out.allow_generated(&ms.iter().filter_map(Value::as_str).collect::<Vec<_>>());
+    }
     if let Some(Value::Array(a)) = env.get("functions") {
         for f in a {
             out.insert_function(FunctionDescriptor::from_value(f).unwrap());

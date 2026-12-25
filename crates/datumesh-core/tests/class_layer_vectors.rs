@@ -25,11 +25,9 @@ fn layer(group: &str, kind: &str) -> Vec<Value> {
 
 fn env_of(v: &Value) -> ClassEnv {
     let env = v.get("env").unwrap();
-    // without `env.definer` the definer is the namespace of the vector's own class name (up to its last "/"), as
-    // `datumesh_cli::class_env` has it
-    let name = str_of(v, "name");
-    let own = name.rsplit_once('/').map_or(name, |(ns, _)| ns);
-    let definer = env.get("definer").and_then(Value::as_str).unwrap_or(own);
+    // the class layer's class vectors all state `env.definer`
+    let definer =
+        env.get("definer").and_then(Value::as_str).unwrap_or_else(|| panic!("{}: env.definer", str_of(v, "id")));
     let mut out = ClassEnv::new(definer);
     if let Some(Value::Array(ms)) = env.get("generated") {
         out.allow_generated(&ms.iter().filter_map(Value::as_str).collect::<Vec<_>>());
