@@ -268,6 +268,10 @@ pub struct ArgExtras {
     /// [`KeyNormalisation::NoRule`]. An absent member means `none`, so `"none"` written out is
     /// `E_SCHEMA`.
     pub key_normalisation: Option<KeyNormalisation>,
+    /// `view` (7, the class layer): `true` when the declaration says `"view": true`, an argument
+    /// that says how the books are looked at (a balance date). Absent otherwise: `false` is
+    /// `E_SCHEMA`. Hashed. The member name is provisional.
+    pub view: bool,
 }
 
 impl FunctionDescriptor {
@@ -377,6 +381,9 @@ fn descriptor_value(
                         if let Some(r) = x.key_normalisation {
                             dm.push(("key_normalisation".into(), Value::String(r.as_str().into())));
                         }
+                        if x.view {
+                            dm.push(("view".into(), Value::Bool(true)));
+                        }
                     }
                 }
             }
@@ -472,7 +479,7 @@ fn extent_shape(v: &Value, path: &str) -> Result<()> {
 pub(crate) fn descriptor_structure(v: &Value, extended: bool) -> Result<()> {
     let new_sig: &[&str] = if extended { &["order"] } else { &[] };
     let new_arg: &[&str] =
-        if extended { &["extent", "unit", "classes", "default", "key_normalisation"] } else { &["unit"] };
+        if extended { &["extent", "unit", "classes", "default", "key_normalisation", "view"] } else { &["unit"] };
     let new_ret: &[&str] = if extended { &["unit", "classes"] } else { &["unit"] };
     let m = schema::object(v, "$")?;
     schema::exact(m, &["code", "inputs", "signature"], &[], "$", ErrorCode::Schema)?;
@@ -563,6 +570,12 @@ pub(crate) fn descriptor_structure(v: &Value, extended: bool) -> Result<()> {
                         "a rule of 16.4 other than none (an absent member means none)",
                     )
                 }
+            }
+        }
+        // The view mark (7): only the value true; an absent member is the way to say no.
+        if let Some(v) = schema::opt(dm, "view") {
+            if !matches!(v, Value::Bool(true)) {
+                return err(ErrorCode::Schema, &member(&p, "view"), "view is true or absent");
             }
         }
         schema::string(dm, "type", &p)?;
@@ -828,6 +841,7 @@ pub(crate) fn descriptor_canonical(v: &Value) -> Result<FunctionDescriptor> {
             }
             extras.key_normalisation = k.as_str().and_then(KeyNormalisation::from_name);
         }
+        extras.view = schema::opt(dm, "view").is_some();
         if extras != ArgExtras::default() {
             arg_extras.insert(k.clone(), extras);
         }

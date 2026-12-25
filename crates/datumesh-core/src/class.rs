@@ -199,6 +199,17 @@ impl ClassDescriptor {
     }
 }
 
+/// The prefix of the method names reserved for the methods define makes for `super` (16.3).
+const RESERVED_PREFIX: &str = "super_";
+
+/// Whether a method name is reserved (16.3, the class layer): `super_a` is the parent's `a` as the
+/// class sees it, a method define makes. A class as its author writes it has none
+/// ([`define_class`], `E_CLASS_MEMBER`); a flattened descriptor may hold them
+/// ([`ClassDescriptor::from_json`] takes them), and a subclass does not inherit them.
+pub fn is_reserved_method(name: &str) -> bool {
+    name.starts_with(RESERVED_PREFIX)
+}
+
 /// At most 32 keys in a class (16.1).
 const MAX_KEYS: usize = 32;
 
@@ -511,13 +522,14 @@ pub struct ClassEnv {
     definer: String,
     functions: BTreeMap<String, FunctionDescriptor>,
     classes: BTreeMap<String, ClassDescriptor>,
+    generated: BTreeSet<String>,
 }
 
 impl ClassEnv {
     /// An environment for `definer`, the namespace defining (a class is defined under it, its own
     /// namespace or one below: `E_CLASS_OWNER`).
     pub fn new(definer: &str) -> ClassEnv {
-        ClassEnv { definer: definer.into(), functions: BTreeMap::new(), classes: BTreeMap::new() }
+        ClassEnv { definer: definer.into(), ..ClassEnv::default() }
     }
 
     /// The definer's namespace.
@@ -533,6 +545,13 @@ impl ClassEnv {
     /// A flattened class descriptor the definer knows, under its class hash.
     pub fn insert_class(&mut self, c: ClassDescriptor) {
         self.classes.insert(c.hash(), c);
+    }
+
+    /// Names of the reserved methods (16.3, `super_...`) that the caller made for the class it
+    /// defines with this environment. Any other reserved name in the class's own `methods` is the
+    /// author's, and refused (`E_CLASS_MEMBER`).
+    pub fn allow_generated(&mut self, names: &[&str]) {
+        self.generated.extend(names.iter().map(|n| n.to_string()));
     }
 
     /// The function descriptor with this hash.
@@ -553,11 +572,12 @@ impl ClassEnv {
 ///
 /// 1. `name` is a full name (2.3, `E_CANON_NAME`) under `env.definer()`, its namespace being the
 ///    definer's or below it (`E_CLASS_OWNER`);
-/// 2. the descriptor as written ([`ClassDescriptor::from_json`]);
+/// 2. the descriptor as written ([`ClassDescriptor::from_json`]), with no reserved method name
+///    ([`is_reserved_method`], `E_CLASS_MEMBER`) but those of [`ClassEnv::allow_generated`];
 /// 3. the parent, when there is one: known to `env` (`E_CLASS_PARENT`), no parent key declared
 ///    again (`E_CLASS_INHERIT`); then flattening (keys: the parent's then the class's own;
-///    `order`: the parent's then the class's own; `methods`: the parent's overlaid by the
-///    class's own; `implements`: the union; every other member the class's own; `parent`
+///    `order`: the parent's then the class's own; `methods`: the parent's, without
+///    its reserved ones, overlaid by the class's own; `implements`: the union; every other member the class's own; `parent`
 ///    stays);
 /// 4. overrides (`E_CLASS_FINAL`, then `E_CLASS_OVERRIDE`);
 /// 5. the flattened descriptor, by 16.1;
@@ -578,6 +598,14 @@ pub fn define_class(name: &str, descriptor_json: &[u8], env: &ClassEnv) -> Resul
     }
     // 2. the descriptor as written
     let own = ClassDescriptor::from_json(descriptor_json)?;
+    // Reserved names (16.3): only the methods the caller made may have one.
+    if let Some(m) = own.methods.keys().find(|m| is_reserved_method(m) && !env.generated.contains(*m)) {
+        return err(
+            ErrorCode::ClassMember,
+            &format!("$.methods.{m}"),
+            format!("{m}: names beginning with super_ are reserved for the methods define makes (16.3)"),
+        );
+    }
     // 3. the parent, and flattening
     let parent = match &own.parent {
         None => None,
@@ -614,7 +642,9 @@ pub fn define_class(name: &str, descriptor_json: &[u8], env: &ClassEnv) -> Resul
         }
         flat.keys = parent.keys.iter().chain(own.keys.iter()).map(|(k, v)| (k.clone(), v.clone())).collect();
         flat.order = parent.order.iter().chain(own.order.iter()).cloned().collect();
-        flat.methods = parent.methods.iter().chain(own.methods.iter()).map(|(k, v)| (k.clone(), v.clone())).collect();
+        // The parent's reserved methods stay the parent's (16.3): each class makes its own.
+        let inherited = parent.methods.iter().filter(|(m, _)| !is_reserved_method(m));
+        flat.methods = inherited.chain(own.methods.iter()).map(|(k, v)| (k.clone(), v.clone())).collect();
         let mut implements: BTreeSet<String> = parent.implements.iter().cloned().collect();
         implements.extend(own.implements.iter().cloned());
         flat.implements = implements.into_iter().collect();

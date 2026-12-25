@@ -3,6 +3,13 @@
 All notable changes to `datumesh-core`. The crate follows the specification revision named in
 each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
+## Unreleased: reserved method names (the class layer, SPEC 16.3)
+
+- **Method names beginning `super_` are reserved** for the methods define makes for `super`. `define_class` refuses one in a
+  class as its author writes it (`E_CLASS_MEMBER`), unless the caller made it and names it with
+  `ClassEnv::allow_generated`. Flattening leaves the parent's out. `ClassDescriptor::from_json` takes them as before, so a
+  class another mesh defined is read, checked and verified as any other. New: `is_reserved_method`.
+
 ## 0.4.1 (2026-12-15)
 
 A patch number, but not "nothing new". 0.4.1 adds Python function descriptors (`code.sandbox_checksum`), four fault codes

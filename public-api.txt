@@ -728,6 +728,7 @@ pub datumesh_core::ArgExtras::classes: core::option::Option<alloc::vec::Vec<allo
 pub datumesh_core::ArgExtras::default_asof: bool
 pub datumesh_core::ArgExtras::default_literal: core::option::Option<alloc::string::String>
 pub datumesh_core::ArgExtras::key_normalisation: core::option::Option<datumesh_core::KeyNormalisation>
+pub datumesh_core::ArgExtras::view: bool
 impl core::clone::Clone for datumesh_core::ArgExtras
 pub fn datumesh_core::ArgExtras::clone(&self) -> Self
 impl core::cmp::Eq for datumesh_core::ArgExtras
@@ -814,6 +815,7 @@ pub fn datumesh_core::ClassDescriptor::fmt(&self, &mut core::fmt::Formatter<'_>)
 impl core::marker::StructuralPartialEq for datumesh_core::ClassDescriptor
 pub struct datumesh_core::ClassEnv
 impl datumesh_core::ClassEnv
+pub fn datumesh_core::ClassEnv::allow_generated(&mut self, &[&str])
 pub fn datumesh_core::ClassEnv::class(&self, &str) -> core::option::Option<&datumesh_core::ClassDescriptor>
 pub fn datumesh_core::ClassEnv::definer(&self) -> &str
 pub fn datumesh_core::ClassEnv::function(&self, &str) -> core::option::Option<&datumesh_core::FunctionDescriptor>
@@ -1739,6 +1741,7 @@ pub fn datumesh_core::format_uri(&datumesh_core::CellRef) -> alloc::string::Stri
 pub fn datumesh_core::function_hash(&[u8]) -> datumesh_core::Result<alloc::string::String>
 pub fn datumesh_core::https_url(&str, &str) -> datumesh_core::Result<alloc::string::String>
 pub fn datumesh_core::inherit_licence<I, S>(I, core::option::Option<&datumesh_core::Declarations>, &str, &str, &str) -> datumesh_core::Inheritance where I: core::iter::traits::collect::IntoIterator<Item = S>, S: core::convert::AsRef<str>
+pub fn datumesh_core::is_reserved_method(&str) -> bool
 pub fn datumesh_core::is_unrooted(&str) -> bool
 pub fn datumesh_core::is_unrooted_namespace(&str) -> datumesh_core::Result<bool>
 pub fn datumesh_core::key_document_from_response(&str, u16, core::option::Option<&[u8]>) -> datumesh_core::Result<datumesh_core::KeyDocument>
