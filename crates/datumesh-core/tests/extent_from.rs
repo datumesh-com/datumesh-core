@@ -244,7 +244,7 @@ fn a_subclass_that_adds_a_key_cannot_name_a_parents_method() {
     env.insert_class(p.clone());
     let keys = r#"{"y": {"key_normalisation": "none", "type": "string"}}"#;
     let src = sub_text(&p, keys, r#"["y"]"#, "", Some(r#"{"from": ["net"]}"#));
-    let e = define_class(S, src.as_bytes(), &env).err().expect("refused");
+    let e = define_class(S, src.as_bytes(), &env).expect_err("refused");
     assert_eq!(e.code(), ErrorCode::ClassMember, "{e:?}");
     // naming a method of its own that takes both keys (stored, x then y) is accepted
     let src =
