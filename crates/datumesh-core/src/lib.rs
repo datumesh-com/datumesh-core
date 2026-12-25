@@ -90,7 +90,7 @@ pub use answer::{
 };
 pub use class::{define_class, is_reserved_method, ClassDescriptor, ClassEnv, ClassExtent, ClassKey, Steward};
 pub use crypto::{key_id, sha256, sha256_hex, verify_ed25519};
-pub use define::check_define;
+pub use define::{check_define, check_return_value};
 pub use describe::{
     check_describe, check_describe_with, check_find_result, DescribeExtension, DescribeKind, DescribeSource,
     DescribeTests, Described, FindResult, FunctionAnswer,
