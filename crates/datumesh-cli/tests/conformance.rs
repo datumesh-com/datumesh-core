@@ -37,8 +37,9 @@ fn vectors() -> Vec<PathBuf> {
     files
 }
 
-/// The kinds for formula evaluators, not for verifier libraries (SPEC 11, spec-0.4.0).
-const FORMULA_KINDS: [&str; 5] = ["formula", "formula-eval", "excel", "decimal", "call"];
+/// The kinds for formula evaluators, not for verifier libraries (SPEC 11, spec-0.4.0). The class layer's `subclass` kind (what
+/// defining a subclass makes, 16.3: run by datumesh-formula) is one of them.
+const FORMULA_KINDS: [&str; 6] = ["formula", "formula-eval", "excel", "decimal", "call", "subclass"];
 
 /// spec-0.7.1: the kinds of a host of plain files (9.10), checked by the spec's tools/files.py, not by verifier
 /// libraries (CONTRACT-spec-0.7.1 S7, F2.6), and the convenience-route body `key-not-held` (S8, 5.6).
@@ -54,8 +55,8 @@ fn every_vector_passes() {
     let files = vectors();
     assert_eq!(
         files.len(),
-        2660,
-        "spec-0.7.3 (not yet released) has 2660 vectors: the 2300 of spec-0.7.1 and 0.7.2, 53 decimal samples and 307 new"
+        2772,
+        "spec-0.7.3 (not yet released) has 2660 vectors: the 2300 of spec-0.7.1 and 0.7.2, 53 decimal samples and 307 new; and 112 of the class layer"
     );
     let mut failures = Vec::new();
     let mut applicable = 0;
@@ -70,11 +71,14 @@ fn every_vector_passes() {
             failures.push(format!("{}: {}", f.display(), problems.join("; ")));
         }
     }
-    assert_eq!(applicable, 1554, "vectors a verifier library runs");
+    assert_eq!(
+        applicable, 1563,
+        "vectors a verifier library runs (1554 and 9 of the class layer: 8 class, 1 function)"
+    );
     assert_eq!(
         files.len() - applicable,
-        1106,
-        "vectors skipped: the formula-evaluator kinds (988) and spec-0.7.1's files-host and key-not-held kinds (118)"
+        1209,
+        "vectors skipped: the formula-evaluator kinds (988, and 103 of the class layer: formula, formula-eval, subclass) and spec-0.7.1's files-host and key-not-held kinds (118)"
     );
     assert!(failures.is_empty(), "{} of {applicable} vectors fail:\n{}", failures.len(), failures.join("\n"));
 }
