@@ -244,6 +244,7 @@
 {"error":null,"id":"describe/function-tests-source"}
 {"error":null,"id":"describe/function-unknown-member"}
 {"error":null,"id":"describe/function-without-publisher"}
+{"error":null,"id":"describe/layer-class-inherited"}
 {"error":null,"id":"describe/object-class-typed-key"}
 {"error":null,"id":"describe/object-extensions-absent"}
 {"error":null,"id":"describe/object-extensions-one"}
@@ -1370,6 +1371,7 @@
 {"error":"E_DESCRIBE","id":"invalid/describe-function-name"}
 {"error":"E_DESCRIBE","id":"invalid/describe-function-returns-differ"}
 {"error":"E_DESCRIBE","id":"invalid/describe-kind"}
+{"error":"E_DESCRIBE","id":"invalid/describe-layer-class-inherited-other-method"}
 {"error":"E_DESCRIBE","id":"invalid/describe-method-facets"}
 {"error":"E_PARSE_JSON","id":"invalid/describe-not-json"}
 {"error":"E_DESCRIBE","id":"invalid/describe-object-extensions-duplicate"}

@@ -87,3 +87,33 @@ fn the_view_false_function_vector_is_a_schema_error() {
         assert_eq!(got.err().unwrap_or_else(|| panic!("{id}: accepted")).code().as_str(), str_of(&v, "error"), "{id}");
     }
 }
+
+/// The class layer's `describe` vectors (`vectors/describe/layer-class-inherited.json`, valid; `vectors/invalid/
+/// describe-layer-class-inherited-other-method.json`, `E_DESCRIBE`): the describe answer of a class that inherits a method is
+/// accepted (SPEC 16.8 step 3: an inherited method's `fn` is `D/<method>`), and one whose entry has another method's `fn_hash`
+/// is refused. (Written 25 Dec for the fix of core's describe check; the count in `every_describe_vector` moves by these two.)
+#[test]
+fn the_layer_describe_vectors() {
+    let mut n = 0;
+    for group in ["describe", "invalid"] {
+        for v in layer(group, "describe") {
+            let id = str_of(&v, "id");
+            let mut held = std::collections::BTreeMap::new();
+            for (name, d) in v.get("classes").and_then(Value::as_object).unwrap_or(&[]) {
+                held.insert(name.clone(), ClassDescriptor::from_value(d).unwrap());
+            }
+            let got = datumesh_core::check_describe(str_of(&v, "input").as_bytes(), &held);
+            if str_of(&v, "id").starts_with("invalid/") || v.get("valid") != Some(&Value::Bool(true)) {
+                assert_eq!(
+                    got.err().unwrap_or_else(|| panic!("{id}: accepted")).code().as_str(),
+                    str_of(&v, "error"),
+                    "{id}"
+                );
+            } else {
+                got.unwrap_or_else(|e| panic!("{id}: {e}"));
+            }
+            n += 1;
+        }
+    }
+    assert_eq!(n, 2, "the two class-layer describe vectors are in the spec submodule");
+}
