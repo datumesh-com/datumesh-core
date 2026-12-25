@@ -587,8 +587,12 @@ fn check_class(
         if let Some(src) = schema::opt(e, "source") {
             source_of(src, &format!("{p}.source"))?;
         }
-        if schema::string_or(e, "fn", &p, ErrorCode::Describe)? != format!("{class}/{name}") {
-            return err(ErrorCode::Describe, &p, "fn is the class's name and the method's");
+        // `<class>/<method>`, or `D/<method>` for an inherited one, D the class that defines it (16.3, 16.8 step 3): D
+        // is not checked further, since the parents are not in the answer.
+        let f = schema::string_or(e, "fn", &p, ErrorCode::Describe)?;
+        lexical::check_function_name(f, &p).map_err(|e| e.recode(ErrorCode::Describe))?;
+        if f.rsplit_once('/').is_none_or(|(_, m)| m != name) {
+            return err(ErrorCode::Describe, &p, "fn is the class's name, or its defining class's, and the method's");
         }
         if schema::string_or(e, "fn_hash", &p, ErrorCode::Describe)? != fn_hash {
             return err(ErrorCode::Describe, &p, "fn_hash is the descriptor's hash for the method");

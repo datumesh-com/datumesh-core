@@ -3,6 +3,12 @@
 All notable changes to `datumesh-core`. The crate follows the specification revision named in
 each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
+## Unreleased: the describe answer of a class with an inherited method
+
+- **Fixed: `check_describe` and `check_describe_with` refused a class answer that names an inherited method by the class that
+  defines it** (`E_DESCRIBE`), as SPEC 16.8 step 3 has it since the classes round and as every mesh since datumesh-http 0.5.0
+  answers. So no client of this library could hold another mesh's subclass that inherits a method.
+
 ## Unreleased: reserved method names (the class layer, SPEC 16.3)
 
 - **`extent.from`** (16.1, provisional): a class may name the stored methods that make its objects exist, as a list of method
