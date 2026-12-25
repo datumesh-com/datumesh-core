@@ -965,6 +965,40 @@ pub enum Batch {
 /// failing item reported in its place. Any other status is one envelope of a refusal outcome,
 /// with nothing to bind.
 pub fn check_batch(status: u16, body: &[u8], keys: &Keys, requests: &[Request]) -> Result<Batch> {
+    check_items(status, body, keys, requests.iter().map(|r| (None, r)).collect())
+}
+
+/// Checks the answer to a `whatif` request of several cells (5.9, provisional) as a batch's ([`check_batch`]): for 200, an
+/// array with one `{envelope, request, status}` per cell, in the order asked, each `request` the text sent. `cells` is each
+/// cell's text and its request description, all with the same overrides and asof and with no solve
+/// ([`InvalidRequest`](crate::InvalidRequest) otherwise: the caller's error). The scenarios state one asof (`E_ENVELOPE`).
+pub fn check_whatif_cells(
+    status: u16,
+    body: &[u8],
+    keys: &Keys,
+    cells: &[(&str, Request)],
+) -> core::result::Result<Result<Batch>, crate::InvalidRequest> {
+    let same = |r: &Request| r.overrides == cells[0].1.overrides && r.asof == cells[0].1.asof;
+    if cells.iter().any(|(_, r)| r.overrides.is_none() || r.solve.is_some() || !same(r)) {
+        return Err(crate::InvalidRequest::new(
+            "the cells of one whatif request have one set of overrides and one asof",
+        ));
+    }
+    let checked = check_items(status, body, keys, cells.iter().map(|(text, r)| (Some(*text), r)).collect());
+    Ok(checked.and_then(|batch| {
+        if let Batch::Items(items) = &batch {
+            let mut said = items.iter().flatten().filter_map(|a| a.scenario.as_ref()).map(|s| s.asof.as_str());
+            let first = said.next();
+            if said.any(|a| Some(a) != first) {
+                return env_err("$", "the cells of one request are read as of one instant");
+            }
+        }
+        Ok(batch)
+    }))
+}
+
+/// A batch's answer: each request, with the text its item repeats when it does (5.9).
+fn check_items(status: u16, body: &[u8], keys: &Keys, requests: Vec<(Option<&str>, &Request)>) -> Result<Batch> {
     let v = json::parse(body)?;
     if status != 200 {
         if !matches!(v, Value::Object(_)) {
@@ -991,10 +1025,18 @@ pub fn check_batch(status: u16, body: &[u8], keys: &Keys, requests: &[Request]) 
         return env_err("$", format!("{} items for {} requests", items.len(), requests.len()));
     }
     let mut parts = Vec::with_capacity(items.len());
-    for (i, item) in items.iter().enumerate() {
+    for (i, (item, (text, _))) in items.iter().zip(&requests).enumerate() {
         let p = format!("$[{i}]");
         let m = schema::object_or(item, &p, ErrorCode::Envelope, "an item")?;
-        schema::exact(m, &["envelope", "status"], &[], &p, ErrorCode::Envelope)?;
+        match text {
+            None => schema::exact(m, &["envelope", "status"], &[], &p, ErrorCode::Envelope)?,
+            Some(text) => {
+                schema::exact(m, &["envelope", "request", "status"], &[], &p, ErrorCode::Envelope)?;
+                if schema::get(m, "request").as_str() != Some(text) {
+                    return env_err(&format!("{p}.request"), "an item's request is the text sent, in request order");
+                }
+            }
+        }
         let st = integer_member(schema::get(m, "status"), &format!("{p}.status"))?;
         if !(100..=599).contains(&st) {
             return env_err(&format!("{p}.status"), "an item's status is 100-599");
@@ -1006,7 +1048,7 @@ pub fn check_batch(status: u16, body: &[u8], keys: &Keys, requests: &[Request]) 
             .into_iter()
             .zip(requests)
             .enumerate()
-            .map(|(i, ((env, st), req))| check_value(st, env, keys, &Ctx::Cell(req), &format!("$[{i}].envelope")))
+            .map(|(i, ((env, st), (_, req)))| check_value(st, env, keys, &Ctx::Cell(req), &format!("$[{i}].envelope")))
             .collect(),
     ))
 }

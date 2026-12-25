@@ -3,6 +3,12 @@
 All notable changes to `datumesh-core`. The crate follows the specification revision named in
 each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
+## Unreleased: several cells under one set of overrides (SPEC 5.9; provisional)
+
+- **`check_whatif_cells(status, body, keys, cells)`**: the answer to a `whatif` request with `cells`, checked as a batch's: an item
+  `{envelope, request, status}` for each cell in the order asked, its `request` the text sent, all scenarios of one asof. The
+  conformance runner takes the vector kind `whatif-cells`.
+
 ## Unreleased: the describe answer of a class with an inherited method
 
 - **Fixed: `check_describe` and `check_describe_with` refused a class answer that names an inherited method by the class that

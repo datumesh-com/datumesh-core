@@ -12,10 +12,10 @@ use datumesh_core::json::{self, Value};
 use datumesh_core::lexical;
 use datumesh_core::{
     check_answer, check_batch, check_define, check_describe, check_describe_with, check_entitlement, check_find_result,
-    check_slice_answer, define_class, format_reference, https_url, inherit_licence, key_id, parse_object_key,
-    parse_reference, resolve_mesh, resolved_unit_value, sha256_hex, verify, Answer, Batch, Cell, ClassDescriptor,
-    ClassEnv, Declarations, Error, ErrorCode, FunctionDescriptor, KeyNormalisation, Keys, Manifest, MapResolver,
-    Receipt, Reference, Request, Retrieval, Scalar, Slice, SliceRequest,
+    check_slice_answer, check_whatif_cells, define_class, format_reference, https_url, inherit_licence, key_id,
+    parse_object_key, parse_reference, resolve_mesh, resolved_unit_value, sha256_hex, verify, Answer, Batch, Cell,
+    ClassDescriptor, ClassEnv, Declarations, Error, ErrorCode, FunctionDescriptor, KeyNormalisation, Keys, Manifest,
+    MapResolver, Receipt, Reference, Request, Retrieval, Scalar, Slice, SliceRequest,
 };
 
 /// The vector kinds this runner skips: those for formula evaluators (SPEC 11, `spec-0.4.0`; `call` since
@@ -311,20 +311,23 @@ pub fn run(v: &Value) -> Result<Outputs, Error> {
                 Some(Value::Array(a)) => a.iter().map(request_of).collect::<Result<Vec<_>, Error>>()?,
                 _ => return Err(vector_error("no requests")),
             };
-            match check_batch(status_of(v), &body, &keys, &reqs)? {
-                Batch::Items(items) => {
-                    let results = items
-                        .iter()
-                        .map(|r| match r {
-                            Ok(a) => Value::Object(answer_outputs(a)),
-                            Err(e) => Value::Object(vec![("error".into(), s(e.code_str()))]),
-                        })
-                        .collect();
-                    Ok(vec![("results".into(), Value::Array(results))])
-                }
-                Batch::Refused(a) => Ok(vec![("outcome".into(), s(a.outcome.as_str()))]),
-                _ => Err(vector_error("unknown batch answer")),
+            batch_outputs(&check_batch(status_of(v), &body, &keys, &reqs)?)
+        }
+        // 5.9, provisional: the cells of one whatif request.
+        "whatif-cells" => {
+            let (body, keys) = (input_bytes(v)?, keys_from_env(v.get("keys")));
+            let Some(Value::Array(cells)) = v.get("cells") else { return Err(vector_error("no cells")) };
+            let overrides = v.get("overrides").ok_or_else(|| vector_error("no overrides"))?;
+            let asof = v.get("asof").and_then(Value::as_str);
+            let bad = |e: datumesh_core::InvalidRequest| vector_error(&e.to_string());
+            let mut asked = Vec::new();
+            for c in cells {
+                known_members(c, &["cell_id", "request"])?;
+                let text = |k: &str| c.get(k).and_then(Value::as_str).unwrap_or("");
+                let r = Request::new(text("cell_id"), asof).and_then(|r| r.with_whatif(overrides, None));
+                asked.push((text("request"), r.map_err(bad)?));
             }
+            batch_outputs(&check_whatif_cells(status_of(v), &body, &keys, &asked).map_err(bad)??)
         }
         "mesh" => {
             // spec-0.4.1: the key and mesh documents' envs; an absent one is a failed retrieval.
@@ -484,6 +487,24 @@ fn slice_request(req: &Value) -> Result<SliceRequest, Error> {
     Ok(r)
 }
 
+/// A batch's outputs (SPEC 11): `results`, one for each item, or the `outcome` of its refusal.
+fn batch_outputs(batch: &Batch) -> Result<Outputs, Error> {
+    match batch {
+        Batch::Items(items) => {
+            let results = items
+                .iter()
+                .map(|r| match r {
+                    Ok(a) => Value::Object(answer_outputs(a)),
+                    Err(e) => Value::Object(vec![("error".into(), s(e.code_str()))]),
+                })
+                .collect();
+            Ok(vec![("results".into(), Value::Array(results))])
+        }
+        Batch::Refused(a) => Ok(vec![("outcome".into(), s(a.outcome.as_str()))]),
+        _ => Err(vector_error("unknown batch answer")),
+    }
+}
+
 /// An envelope's outputs (SPEC 11): `outcome`, and with a receipt `receipt_hash` and `trust`;
 /// for a slice page, `results`: each member's `{outcome, receipt_hash, trust}`.
 fn answer_outputs(a: &Answer) -> Outputs {
@@ -631,7 +652,7 @@ fn expected_outputs(kind: &str) -> &'static [&'static str] {
         "receipt" => &["canonical", "sha256", "sig", "level", "blob_checked", "code"],
         "unit" => &["unit"],
         "envelope" => &["outcome", "trust", "receipt_hash", "results"],
-        "batch" => &["results", "outcome"],
+        "batch" | "whatif-cells" => &["results", "outcome"],
         "slice" => &["canonical", "sha256", "slice_id", "members_hash", "entry"],
         "mesh" => &["bindings", "endpoints"],
         "class" => &["flattened", "class_hash"],

@@ -1753,6 +1753,7 @@ pub fn datumesh_core::check_envelope_extras(u16, &[u8], &datumesh_core::Keys, &d
 pub fn datumesh_core::check_find_result(&[u8]) -> datumesh_core::Result<datumesh_core::FindResult>
 pub fn datumesh_core::check_return_value(&datumesh_core::FunctionDescriptor, &datumesh_core::Scalar) -> datumesh_core::Result<()>
 pub fn datumesh_core::check_slice_answer(u16, &[u8], &datumesh_core::Keys, &datumesh_core::SliceRequest) -> datumesh_core::Result<datumesh_core::Answer>
+pub fn datumesh_core::check_whatif_cells(u16, &[u8], &datumesh_core::Keys, &[(&str, datumesh_core::Request)]) -> core::result::Result<datumesh_core::Result<datumesh_core::Batch>, datumesh_core::InvalidRequest>
 pub fn datumesh_core::define_class(&str, &[u8], &datumesh_core::ClassEnv) -> datumesh_core::Result<datumesh_core::ClassDescriptor>
 pub fn datumesh_core::fold_label(&str) -> alloc::string::String
 pub fn datumesh_core::format_object_key(&datumesh_core::ObjectKey) -> alloc::string::String

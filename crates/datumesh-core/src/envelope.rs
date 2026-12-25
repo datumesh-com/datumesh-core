@@ -415,6 +415,12 @@ pub struct Request {
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct InvalidRequest(String);
 
+impl InvalidRequest {
+    pub(crate) fn new(why: &str) -> InvalidRequest {
+        InvalidRequest(why.into())
+    }
+}
+
 impl core::fmt::Display for InvalidRequest {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         write!(f, "invalid request: {}", self.0)
