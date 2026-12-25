@@ -956,6 +956,7 @@ impl core::fmt::Debug for datumesh_core::ClassEnv
 pub fn datumesh_core::ClassEnv::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct datumesh_core::ClassExtent
 pub datumesh_core::ClassExtent::exists: core::option::Option<alloc::string::String>
+pub datumesh_core::ClassExtent::from: alloc::vec::Vec<alloc::string::String>
 pub datumesh_core::ClassExtent::keys: core::option::Option<alloc::string::String>
 impl core::clone::Clone for datumesh_core::ClassExtent
 pub fn datumesh_core::ClassExtent::clone(&self) -> Self

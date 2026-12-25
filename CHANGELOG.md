@@ -5,6 +5,10 @@ each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
 ## Unreleased: reserved method names (the class layer, SPEC 16.3)
 
+- **`extent.from`** (16.1, provisional): a class may name the stored methods that make its objects exist, as a list of method
+  names, ascending and unique, never with `extent.keys`. `define_class` checks that each is a stored method of the flattened
+  class that takes exactly its keys (`E_CLASS_MEMBER`). New: `ClassExtent::from`. A class without it keeps its hash.
+
 - **Method names beginning `super_` are reserved** for the methods define makes for `super`. `define_class` refuses one in a
   class as its author writes it (`E_CLASS_MEMBER`), unless the caller made it and names it with
   `ClassEnv::allow_generated`. Flattening leaves the parent's out. `ClassDescriptor::from_json` takes them as before, so a
