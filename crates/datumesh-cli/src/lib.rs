@@ -23,13 +23,15 @@ use datumesh_core::{
 /// `files-versions`, `files-members`, `catalog`, `asof-pick`) and `key-not-held` (5.6), which a verifier library
 /// does not run. The kinds of `spec-0.5.0` that a verifier library does run are `class`, `normalisation`, `key`,
 /// `describe` and `define`, besides the new `envelope`, `mesh`, `function`, `licence` and `entitlement` vectors.
+/// `subclass` (the class layer, provisional) is a formula evaluator's too.
 /// `run-vectors` answers each with `{"error": null, "id": …, "skipped": <kind>}` and `check` counts them as skipped.
-pub const SKIPPED_KINDS: [&str; 12] = [
+pub const SKIPPED_KINDS: [&str; 13] = [
     "formula",
     "formula-eval",
     "excel",
     "decimal",
     "call",
+    "subclass",
     "files",
     "files-bindings",
     "files-versions",
@@ -41,12 +43,13 @@ pub const SKIPPED_KINDS: [&str; 12] = [
 
 /// The reason each kind of [`SKIPPED_KINDS`] is skipped (kind, reason), spec-0.7.1. The files kinds and
 /// `key-not-held` are checked by the reference checker tools/files.py, not by a verifier library.
-pub const SKIP_REASONS: [(&str, &str); 12] = [
+pub const SKIP_REASONS: [(&str, &str); 13] = [
     ("formula", "a formula vector (SPEC 15): a verifier library does not evaluate formulas, tools/formula.py does"),
     ("formula-eval", "a formula evaluation vector (SPEC 15): a verifier library does not evaluate formulas"),
     ("excel", "an Excel function vector (SPEC 15): a formula evaluator's, not a verifier library's"),
     ("decimal", "a decimal arithmetic vector (SPEC 15): a formula evaluator's, not a verifier library's"),
     ("call", "a call vector (5.9, SPEC 15): a formula evaluator's, not a verifier library's"),
+    ("subclass", "a subclass's definition with its formulas (16.3): it needs define, and datumesh-formula runs it"),
     ("files", "a files document (9.10): checked by the reference checker tools/files.py, not a verifier library"),
     ("files-bindings", "an index of name bindings (9.10): checked by the reference checker tools/files.py"),
     ("files-versions", "an index of versions (9.10): checked by the reference checker tools/files.py"),
@@ -345,7 +348,7 @@ pub fn run(v: &Value) -> Result<Outputs, Error> {
         // definer's knowledge in `env` (method functions, known flattened classes, the definer).
         "class" => {
             let name = v.get("name").and_then(Value::as_str).ok_or_else(|| vector_error("no name"))?;
-            let env = class_env(v.get("env"))?;
+            let env = class_env(name, v.get("env"))?;
             let flat = define_class(name, &input_bytes(v)?, &env)?;
             let canonical = flat.canonical();
             Ok(vec![
@@ -739,11 +742,16 @@ pub fn check(dir: &Path) -> ExitCode {
 }
 
 /// The class environment of a `class` vector (SPEC 11): `env.functions`, an array of function
-/// descriptors; `env.classes`, an array of flattened class descriptors; `env.definer`. A
-/// descriptor of `env` that does not parse is a malformed vector.
-fn class_env(env: Option<&Value>) -> Result<ClassEnv, Error> {
+/// descriptors; `env.classes`, an array of flattened class descriptors; `env.definer`, absent when who
+/// defines is not the vector's matter (the namespace of the class `name` then); `env.generated`, the
+/// `super_` methods define made for it (16.3). A descriptor of `env` that does not parse is a malformed vector.
+fn class_env(name: &str, env: Option<&Value>) -> Result<ClassEnv, Error> {
     let env = env.ok_or_else(|| vector_error("no env"))?;
-    let definer = env.get("definer").and_then(Value::as_str).ok_or_else(|| vector_error("no env.definer"))?;
+    let own = name.rsplit_once('/').map_or(name, |(ns, _)| ns);
+    let definer = match env.get("definer") {
+        None => own,
+        Some(d) => d.as_str().ok_or_else(|| vector_error("env.definer is not a string"))?,
+    };
     let mut out = ClassEnv::new(definer);
     let bad = |what: &str, e: Error| vector_error(&format!("env.{what}: {e}"));
     if let Some(Value::Array(fs)) = env.get("functions") {
@@ -755,6 +763,9 @@ fn class_env(env: Option<&Value>) -> Result<ClassEnv, Error> {
         for c in cs {
             out.insert_class(ClassDescriptor::from_value(c).map_err(|e| bad("classes", e))?);
         }
+    }
+    if let Some(Value::Array(ms)) = env.get("generated") {
+        out.allow_generated(&ms.iter().filter_map(Value::as_str).collect::<Vec<_>>());
     }
     Ok(out)
 }
