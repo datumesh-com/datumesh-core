@@ -176,8 +176,10 @@ fn a_page_built_with_the_typed_api_is_written_as_the_json_form() {
 // ---- every malformed form is E_ENVELOPE --------------------------------------------------------------------------------
 
 fn refused(o: &str, why: &str) {
-    let body = with(&page(&["a"], None), "omitted", om(o));
-    match check(&body) {
+    // The raw text of `omitted` goes into the body bytes: JCS would write 2.0 as 2 and hide the case.
+    let body = with(&page(&["a"], None), "omitted", Value::String("@@RAW@@".into()));
+    let bytes = String::from_utf8(body.to_jcs()).unwrap().replace("\"@@RAW@@\"", o);
+    match check_slice_answer(200, bytes.as_bytes(), &keys(), &request()) {
         Err(e) => assert_eq!(e.code(), ErrorCode::Envelope, "{why}: {e}"),
         Ok(_) => panic!("{why}: accepted: {o}"),
     }
