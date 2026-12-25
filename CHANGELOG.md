@@ -10,6 +10,15 @@ each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
   `ClassEnv::allow_generated`. Flattening leaves the parent's out. `ClassDescriptor::from_json` takes them as before, so a
   class another mesh defined is read, checked and verified as any other. New: `is_reserved_method`.
 
+## Unreleased: a slice of a computed function (the class layer, SPEC 5.6; provisional)
+
+- **A page's `omitted`** (`Omitted`: `count` and `reasons`), the cells of the page's range that gave no member:
+  `check_slice_answer` reads it into `SlicePage::omitted` and holds it to 5.6 (each reason a code or an outcome, at least 1,
+  the sum the count), and `SlicePage::with_omitted` writes it. `SlicePage::new` is as it was. 0.4.1 refuses such a page.
+- **`bad_request` with `E_FORMULA_UNBOUNDED`** and an optional `detail` (at most 1024 bytes), in an answer of the slice
+  endpoint only: `Answer::unbounded_slice`, `is_unbounded_slice`, `unbounded_detail`. It is a formula code, so it is not an
+  `ErrorCode` and `Answer::error` is `None`.
+
 ## 0.4.1 (2026-12-15)
 
 A patch number, but not "nothing new". 0.4.1 adds Python function descriptors (`code.sandbox_checksum`), four fault codes

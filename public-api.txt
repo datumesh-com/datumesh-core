@@ -676,6 +676,7 @@ impl datumesh_core::Answer
 pub fn datumesh_core::Answer::bad_request(datumesh_core::ErrorCode) -> datumesh_core::Result<datumesh_core::Answer>
 pub fn datumesh_core::Answer::error(datumesh_core::ErrorCode) -> datumesh_core::Result<datumesh_core::Answer>
 pub fn datumesh_core::Answer::foreign_unavailable(datumesh_core::ForeignDetail) -> datumesh_core::Answer
+pub fn datumesh_core::Answer::is_unbounded_slice(&self) -> bool
 pub fn datumesh_core::Answer::label_withdrawn(&str) -> datumesh_core::Result<datumesh_core::Answer>
 pub fn datumesh_core::Answer::listed_elsewhere(&str, &str) -> datumesh_core::Result<datumesh_core::Answer>
 pub fn datumesh_core::Answer::mesh(&self) -> core::option::Option<&str>
@@ -691,6 +692,8 @@ pub fn datumesh_core::Answer::stale(datumesh_core::Receipt, datumesh_core::Trust
 pub fn datumesh_core::Answer::status(&self) -> u16
 pub fn datumesh_core::Answer::to_json(&self) -> alloc::vec::Vec<u8>
 pub fn datumesh_core::Answer::to_value(&self) -> datumesh_core::json::Value
+pub fn datumesh_core::Answer::unbounded_detail(&self) -> core::option::Option<&str>
+pub fn datumesh_core::Answer::unbounded_slice(core::option::Option<&str>) -> datumesh_core::Result<datumesh_core::Answer>
 pub fn datumesh_core::Answer::unlicensed() -> datumesh_core::Answer
 pub fn datumesh_core::Answer::with_cycle(self, datumesh_core::Cycle) -> datumesh_core::Result<datumesh_core::Answer>
 pub fn datumesh_core::Answer::with_error(self, datumesh_core::ErrorCode) -> datumesh_core::Result<datumesh_core::Answer>
@@ -1308,6 +1311,19 @@ pub fn datumesh_core::ObjectKey::eq(&self, &Self) -> bool
 impl core::fmt::Debug for datumesh_core::ObjectKey
 pub fn datumesh_core::ObjectKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for datumesh_core::ObjectKey
+#[non_exhaustive] pub struct datumesh_core::Omitted
+pub datumesh_core::Omitted::count: u64
+pub datumesh_core::Omitted::reasons: alloc::collections::btree::map::BTreeMap<alloc::string::String, u64>
+impl datumesh_core::Omitted
+pub fn datumesh_core::Omitted::new(alloc::collections::btree::map::BTreeMap<alloc::string::String, u64>) -> datumesh_core::Result<datumesh_core::Omitted>
+impl core::clone::Clone for datumesh_core::Omitted
+pub fn datumesh_core::Omitted::clone(&self) -> Self
+impl core::cmp::Eq for datumesh_core::Omitted
+impl core::cmp::PartialEq for datumesh_core::Omitted
+pub fn datumesh_core::Omitted::eq(&self, &Self) -> bool
+impl core::fmt::Debug for datumesh_core::Omitted
+pub fn datumesh_core::Omitted::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for datumesh_core::Omitted
 #[non_exhaustive] pub struct datumesh_core::Pending
 pub datumesh_core::Pending::estimate_seconds: u64
 pub datumesh_core::Pending::job: alloc::string::String
@@ -1559,9 +1575,11 @@ impl core::marker::StructuralPartialEq for datumesh_core::Slice
 #[non_exhaustive] pub struct datumesh_core::SlicePage
 pub datumesh_core::SlicePage::members: alloc::vec::Vec<datumesh_core::Answer>
 pub datumesh_core::SlicePage::next: core::option::Option<alloc::string::String>
+pub datumesh_core::SlicePage::omitted: core::option::Option<datumesh_core::Omitted>
 pub datumesh_core::SlicePage::slice: datumesh_core::Slice
 impl datumesh_core::SlicePage
 pub fn datumesh_core::SlicePage::new(datumesh_core::Slice, alloc::vec::Vec<datumesh_core::Answer>, core::option::Option<alloc::string::String>) -> datumesh_core::SlicePage
+pub fn datumesh_core::SlicePage::with_omitted(self, datumesh_core::Omitted) -> datumesh_core::SlicePage
 impl core::clone::Clone for datumesh_core::SlicePage
 pub fn datumesh_core::SlicePage::clone(&self) -> Self
 impl core::cmp::Eq for datumesh_core::SlicePage

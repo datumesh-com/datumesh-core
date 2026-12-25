@@ -178,15 +178,89 @@ pub struct SlicePage {
     pub members: Vec<Answer>,
     /// The URL of the following page; `None` on the last.
     pub next: Option<String>,
+    /// For a slice of a computed function, the cells of this page's range that gave no member
+    /// (`omitted`, 5.6; provisional, the class layer); `None` when none was left out.
+    pub omitted: Option<Omitted>,
 }
 
 impl SlicePage {
     /// A page of `members` of `slice`, with `next` when there is a following page. Not checked
     /// until written and checked back.
     pub fn new(slice: Slice, members: Vec<Answer>, next: Option<String>) -> SlicePage {
-        SlicePage { slice, members, next }
+        SlicePage { slice, members, next, omitted: None }
+    }
+
+    /// The page saying which cells of its range gave no member (5.6; provisional, the class layer).
+    pub fn with_omitted(self, omitted: Omitted) -> SlicePage {
+        SlicePage { omitted: Some(omitted), ..self }
     }
 }
+
+/// The cells of a computed function's slice that gave no member, in one page's range (5.6;
+/// provisional, the class layer): how many, and how many for each reason. The counts of a walk's
+/// pages add up to the whole slice's.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct Omitted {
+    /// How many: at least 1, the sum of `reasons`.
+    pub count: u64,
+    /// How many for each reason, at least 1 each: the fault or error code the cell's own answer
+    /// carries, or its outcome.
+    pub reasons: BTreeMap<String, u64>,
+}
+
+impl Omitted {
+    /// The cells left out by `reasons`, their sum as the count. `E_ENVELOPE` when there are none, a
+    /// reason counts 0, or one is neither a code an answer carries ([`ErrorCode`], [`Fault`]) nor an
+    /// outcome without a receipt to give.
+    pub fn new(reasons: BTreeMap<String, u64>) -> Result<Omitted> {
+        let at = "$.omitted.reasons";
+        let mut count: u64 = 0;
+        for (k, n) in &reasons {
+            let outcome = AnswerOutcome::from_name(k)
+                .is_some_and(|o| !matches!(o, AnswerOutcome::Ok | AnswerOutcome::Stale | AnswerOutcome::Scenario));
+            if !outcome && ErrorCode::from_code(k).is_none() && Fault::from_code(k).is_none() {
+                return env_err(at, format!("{k:?} is not a code or an outcome a cell left out can have"));
+            }
+            if *n == 0 {
+                return env_err(at, "a reason counts at least 1");
+            }
+            count = count.saturating_add(*n);
+        }
+        if count == 0 || count > limits::BLOB_LENGTH {
+            return env_err("$.omitted.count", "count is from 1 to 2^53 - 1; omitted is absent when none was left out");
+        }
+        Ok(Omitted { count, reasons })
+    }
+
+    fn from_value(v: &Value) -> Result<Omitted> {
+        let m = schema::object_or(v, "$.omitted", ErrorCode::Envelope, "omitted")?;
+        schema::exact(m, &["count", "reasons"], &[], "$.omitted", ErrorCode::Envelope)?;
+        let count = integer_member(schema::get(m, "count"), "$.omitted.count")?;
+        let rm = schema::object_or(schema::get(m, "reasons"), "$.omitted.reasons", ErrorCode::Envelope, "reasons")?;
+        let mut reasons = BTreeMap::new();
+        for (k, n) in rm {
+            reasons.insert(k.clone(), integer_member(n, "$.omitted.reasons")?);
+        }
+        let out = Omitted::new(reasons)?;
+        if out.count != count {
+            return env_err("$.omitted.count", "count is the sum of the reasons");
+        }
+        Ok(out)
+    }
+
+    fn to_value(&self) -> Value {
+        let n = |x: u64| json::parse(x.to_string().as_bytes()).unwrap_or(Value::Null);
+        Value::Object(vec![
+            ("count".into(), n(self.count)),
+            ("reasons".into(), Value::Object(self.reasons.iter().map(|(k, x)| (k.clone(), n(*x))).collect())),
+        ])
+    }
+}
+
+/// `E_FORMULA_UNBOUNDED` (15.11), as a `bad_request` of the slice endpoint carries it (5.6; provisional,
+/// the class layer). A formula code, so not an [`ErrorCode`].
+const UNBOUNDED: &str = "E_FORMULA_UNBOUNDED";
 
 /// An envelope of `spec-0.4.2` (5.5), checked or to be written: every outcome, trust label and
 /// member, with a slice page (5.6) for the `ok` answer of the slice endpoint; since 0.3.7
@@ -244,6 +318,8 @@ pub struct Answer {
     /// The full function name that is listed from another mesh (`not_covered` with `E_LISTED_ELSEWHERE` only,
     /// 5.5, `spec-0.7.1`).
     name: Option<String>,
+    /// The slice endpoint's `bad_request` with `E_FORMULA_UNBOUNDED` (5.6), with its `detail` if it has one.
+    unbounded: Option<Option<String>>,
     /// The HTTP status to send (`error`'s exact 5xx); checked answers carry the one received.
     status: u16,
 }
@@ -271,6 +347,7 @@ fn bare(outcome: AnswerOutcome) -> Answer {
         cycle: None,
         mesh: None,
         name: None,
+        unbounded: None,
         status: outcome.status(),
     }
 }
@@ -411,6 +488,18 @@ impl Answer {
         Ok(Answer { error: Some(code), ..bare(AnswerOutcome::BadRequest) })
     }
 
+    /// `bad_request` (400) with `E_FORMULA_UNBOUNDED`, the slice endpoint's only (5.6; provisional, the class
+    /// layer): a slice of a computed function whose cells cannot be listed, an open argument without `extent` or
+    /// too many cells. `detail` says which and what to do: at most 1024 bytes valid by 3.5, `E_ENVELOPE`
+    /// otherwise. It is a formula code, so [`Answer::error`](field@Answer::error) is `None`; see
+    /// [`Answer::is_unbounded_slice`].
+    pub fn unbounded_slice(detail: Option<&str>) -> Result<Answer> {
+        if let Some(d) = detail {
+            lexical::check_text(d, limits::STRING, false, "$.detail").map_err(|e| e.recode(ErrorCode::Envelope))?;
+        }
+        Ok(Answer { unbounded: Some(detail.map(String::from)), ..bare(AnswerOutcome::BadRequest) })
+    }
+
     /// `error` (500; see [`Answer::with_status`]) with a code it can carry (any of 10.2 but
     /// the codes 5.5 refuses in an `error` envelope: `E_ENVELOPE`, `E_DESCRIBE`, the request
     /// codes, the define and write codes and the class codes, since `spec-0.5.0`).
@@ -537,6 +626,17 @@ impl Answer {
         self.name.as_deref()
     }
 
+    /// Whether this is the slice endpoint's `bad_request` with `E_FORMULA_UNBOUNDED` (5.6; provisional, the
+    /// class layer).
+    pub fn is_unbounded_slice(&self) -> bool {
+        self.unbounded.is_some()
+    }
+
+    /// The `detail` of a `bad_request` with `E_FORMULA_UNBOUNDED` (5.6), when it has one.
+    pub fn unbounded_detail(&self) -> Option<&str> {
+        self.unbounded.as_ref().and_then(|d| d.as_deref())
+    }
+
     /// The JSON form of the envelope.
     pub fn to_value(&self) -> Value {
         if let Some(p) = &self.pending {
@@ -591,6 +691,12 @@ impl Answer {
         if let Some(d) = self.detail {
             m.push(("detail".into(), s(d.as_str())));
         }
+        if let Some(d) = &self.unbounded {
+            m.push(("error".into(), s(UNBOUNDED)));
+            if let Some(d) = d {
+                m.push(("detail".into(), s(d)));
+            }
+        }
         if let Some(h) = &self.fn_hash {
             m.push(("fn_hash".into(), s(h)));
         }
@@ -640,6 +746,9 @@ impl Answer {
             if let Some(x) = &p.next {
                 m.push(("next".into(), s(x)));
             }
+            if let Some(o) = &p.omitted {
+                m.push(("omitted".into(), o.to_value()));
+            }
         }
         Value::Object(m)
     }
@@ -657,6 +766,9 @@ impl Answer {
         }
         if self.withdrawn.is_some() {
             return env_err("$.receipt", "a withdrawal is read by check_answer");
+        }
+        if self.unbounded.is_some() {
+            return env_err("$.error", "E_FORMULA_UNBOUNDED is the slice endpoint's, read by check_slice_answer");
         }
         let outcome = match self.outcome {
             AnswerOutcome::Ok => Outcome::Ok,
@@ -1114,8 +1226,17 @@ fn resolved_of(v: &Value) -> Result<Resolved> {
 }
 
 fn check_members(m: &[(String, Value)], outcome: AnswerOutcome, ctx: &Ctx<'_>, is_page: bool) -> Result<Answer> {
-    let (req, opt): (&[&str], &[&str]) =
-        if is_page { (&["members", "slice"], &["next", "fn_hash"]) } else { outcome.members() };
+    // 5.6 (provisional, the class layer): a slice of a computed function whose cells cannot be listed.
+    let unbounded = matches!(ctx, Ctx::Slice(_))
+        && outcome == AnswerOutcome::BadRequest
+        && schema::opt(m, "error").and_then(Value::as_str) == Some(UNBOUNDED);
+    let (req, opt): (&[&str], &[&str]) = if is_page {
+        (&["members", "slice"], &["next", "fn_hash", "omitted"])
+    } else if unbounded {
+        (&["error"], &["detail", "fn_hash"])
+    } else {
+        outcome.members()
+    };
     let mut allowed: Vec<&str> = vec!["outcome"];
     allowed.extend_from_slice(req);
     schema::exact(m, &allowed, opt, "$", ErrorCode::Envelope)?;
@@ -1157,7 +1278,14 @@ fn check_members(m: &[(String, Value)], outcome: AnswerOutcome, ctx: &Ctx<'_>, i
     if let Some(q) = schema::opt(m, "quote") {
         a.quote = Some(quote(q)?);
     }
-    if let Some(e) = schema::opt(m, "error") {
+    if unbounded {
+        let detail = match schema::opt(m, "detail") {
+            None => None,
+            Some(Value::String(d)) => Some(d.as_str()),
+            Some(_) => return env_err("$.detail", "detail must be a string"),
+        };
+        a = Answer::unbounded_slice(detail)?;
+    } else if let Some(e) = schema::opt(m, "error") {
         let code = e.as_str().and_then(ErrorCode::from_code);
         match code {
             Some(c) if code_allowed(outcome, c, ctx.job_url()) && whatif_code_ok(outcome, c, ctx) => a.error = Some(c),
@@ -1201,7 +1329,7 @@ fn check_members(m: &[(String, Value)], outcome: AnswerOutcome, ctx: &Ctx<'_>, i
         let reference = schema::string_or(sm, "reference", "$.shadows", ErrorCode::Envelope)?;
         a.shadows = Some(Shadows::new(class, reference).map_err(|e| e.recode(ErrorCode::Envelope))?);
     }
-    if let Some(d) = schema::opt(m, "detail") {
+    if let Some(d) = schema::opt(m, "detail").filter(|_| !unbounded) {
         let Some(detail) = d.as_str().and_then(ForeignDetail::from_name) else {
             return env_err("$.detail", format!("{d:?} is not a detail of E_FOREIGN_UNAVAILABLE"));
         };
@@ -1236,6 +1364,9 @@ fn check_members(m: &[(String, Value)], outcome: AnswerOutcome, ctx: &Ctx<'_>, i
                 "next is https://, a DNS name, then a path, or a loopback URL, at most 512 characters",
             );
         }
+    }
+    if let Some(o) = schema::opt(m, "omitted") {
+        Omitted::from_value(o)?;
     }
     Ok(a)
 }
@@ -1381,6 +1512,7 @@ fn check_page(m: &[(String, Value)], mut a: Answer, keys: &Keys, req: &SliceRequ
     };
     let slice = Slice::from_value(schema::get(m, "slice")).map_err(|e| e.recode(ErrorCode::Envelope))?;
     let next = schema::opt(m, "next").and_then(Value::as_str).map(String::from);
+    let omitted = schema::opt(m, "omitted").map(Omitted::from_value).transpose()?;
     // 2. The page: the slice, its fn_hash, next, the cursor.
     if slice.id() != req.slice_id {
         return env_err("$.slice", "the page is of another slice than the one requested");
@@ -1448,7 +1580,7 @@ fn check_page(m: &[(String, Value)], mut a: Answer, keys: &Keys, req: &SliceRequ
         ma.receipt = Some(r);
         out.push(ma);
     }
-    a.page = Some(SlicePage { slice, members: out, next });
+    a.page = Some(SlicePage { slice, members: out, next, omitted });
     Ok(a)
 }
 
