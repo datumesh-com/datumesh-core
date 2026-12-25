@@ -348,7 +348,7 @@ pub fn run(v: &Value) -> Result<Outputs, Error> {
         // definer's knowledge in `env` (method functions, known flattened classes, the definer).
         "class" => {
             let name = v.get("name").and_then(Value::as_str).ok_or_else(|| vector_error("no name"))?;
-            let env = class_env(name, v.get("env"))?;
+            let env = class_env(v.get("env"))?;
             let flat = define_class(name, &input_bytes(v)?, &env)?;
             let canonical = flat.canonical();
             Ok(vec![
@@ -742,16 +742,12 @@ pub fn check(dir: &Path) -> ExitCode {
 }
 
 /// The class environment of a `class` vector (SPEC 11): `env.functions`, an array of function
-/// descriptors; `env.classes`, an array of flattened class descriptors; `env.definer`, absent when who
-/// defines is not the vector's matter (the namespace of the class `name` then); `env.generated`, the
-/// `super_` methods define made for it (16.3). A descriptor of `env` that does not parse is a malformed vector.
-fn class_env(name: &str, env: Option<&Value>) -> Result<ClassEnv, Error> {
+/// descriptors; `env.classes`, an array of flattened class descriptors; `env.definer`; `env.generated`,
+/// optional, the `super_` methods define made for the class (16.3). A descriptor of `env` that does not
+/// parse is a malformed vector.
+fn class_env(env: Option<&Value>) -> Result<ClassEnv, Error> {
     let env = env.ok_or_else(|| vector_error("no env"))?;
-    let own = name.rsplit_once('/').map_or(name, |(ns, _)| ns);
-    let definer = match env.get("definer") {
-        None => own,
-        Some(d) => d.as_str().ok_or_else(|| vector_error("env.definer is not a string"))?,
-    };
+    let definer = env.get("definer").and_then(Value::as_str).ok_or_else(|| vector_error("no env.definer"))?;
     let mut out = ClassEnv::new(definer);
     let bad = |what: &str, e: Error| vector_error(&format!("env.{what}: {e}"));
     if let Some(Value::Array(fs)) = env.get("functions") {
