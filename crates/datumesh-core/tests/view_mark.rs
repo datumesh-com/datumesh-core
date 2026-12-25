@@ -119,9 +119,11 @@ fn the_mark_is_a_member_of_an_argument_and_of_nothing_else() {
     // On the return type, the signature, the code or the descriptor: the member is unknown there.
     let on_returns = r#"{"code":{"body":"","lang":"stored"},"inputs":[],"signature":{"args":{},"returns":{"type":"number","unit":"1","view":true}}}"#;
     assert_eq!(code(on_returns), ErrorCode::Schema);
-    let on_signature = r#"{"code":{"body":"","lang":"stored"},"inputs":[],"signature":{"args":{},"returns":"string","view":true}}"#;
+    let on_signature =
+        r#"{"code":{"body":"","lang":"stored"},"inputs":[],"signature":{"args":{},"returns":"string","view":true}}"#;
     assert_eq!(code(on_signature), ErrorCode::Schema);
-    let on_top = r#"{"code":{"body":"","lang":"stored"},"inputs":[],"signature":{"args":{},"returns":"string"},"view":true}"#;
+    let on_top =
+        r#"{"code":{"body":"","lang":"stored"},"inputs":[],"signature":{"args":{},"returns":"string"},"view":true}"#;
     assert_eq!(code(on_top), ErrorCode::Schema);
     // Another unknown member beside a good mark is still the same schema error.
     let text = descriptor(r#"{"type":"date","valid":true,"view":true,"lens":true}"#, COMPANY);

@@ -129,8 +129,12 @@ fn a_subclass_of_a_subclass_inherits_no_super_methods() {
 #[test]
 fn a_super_name_as_written_is_refused() {
     let w = world();
-    let e = define_class(&format!("{HOST}/p2"), source(None, &[("b", f(&w, "b")), ("super_x", f(&w, "c"))]).as_bytes(), &w.env)
-        .unwrap_err();
+    let e = define_class(
+        &format!("{HOST}/p2"),
+        source(None, &[("b", f(&w, "b")), ("super_x", f(&w, "c"))]).as_bytes(),
+        &w.env,
+    )
+    .unwrap_err();
     assert_eq!(e.code(), ErrorCode::ClassMember, "{e:?}");
     let e = define_class(
         &format!("{HOST}/s3"),
