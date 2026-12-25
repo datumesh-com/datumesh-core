@@ -10,6 +10,12 @@ each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
   `ClassEnv::allow_generated`. Flattening leaves the parent's out. `ClassDescriptor::from_json` takes them as before, so a
   class another mesh defined is read, checked and verified as any other. New: `is_reserved_method`.
 
+## Unreleased: a value is of its function's type (the class layer, SPEC 8.1; provisional)
+
+- **`check_return_value(function, value)`**: a stored value against its function's declared return, before a mesh records,
+  imports or serves it. Another type is `E_RETURN_TYPE`; where the return declares `classes`, a value that is not the key
+  encoding of an object of one of them is `E_KEY_ENCODING`.
+
 ## Unreleased: a slice of a computed function (the class layer, SPEC 5.6; provisional)
 
 - **A page's `omitted`** (`Omitted`: `count` and `reasons`), the cells of the page's range that gave no member:

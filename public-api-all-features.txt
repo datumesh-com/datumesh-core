@@ -1912,6 +1912,7 @@ pub fn datumesh_core::check_envelope(u16, &[u8], &datumesh_core::Keys, &datumesh
 pub fn datumesh_core::check_envelope_any(u16, &[u8], &datumesh_core::Keys, &datumesh_core::Request) -> datumesh_core::Result<datumesh_core::AnyEnvelope>
 pub fn datumesh_core::check_envelope_extras(u16, &[u8], &datumesh_core::Keys, &datumesh_core::Request) -> datumesh_core::Result<(datumesh_core::Envelope, datumesh_core::EnvelopeExtras)>
 pub fn datumesh_core::check_find_result(&[u8]) -> datumesh_core::Result<datumesh_core::FindResult>
+pub fn datumesh_core::check_return_value(&datumesh_core::FunctionDescriptor, &datumesh_core::Scalar) -> datumesh_core::Result<()>
 pub fn datumesh_core::check_slice_answer(u16, &[u8], &datumesh_core::Keys, &datumesh_core::SliceRequest) -> datumesh_core::Result<datumesh_core::Answer>
 pub fn datumesh_core::define_class(&str, &[u8], &datumesh_core::ClassEnv) -> datumesh_core::Result<datumesh_core::ClassDescriptor>
 pub fn datumesh_core::fetch_keys(&str) -> datumesh_core::Result<datumesh_core::KeyDoc>
