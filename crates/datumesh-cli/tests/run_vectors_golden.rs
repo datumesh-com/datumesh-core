@@ -35,7 +35,7 @@
 //! way from the 2660 vector files; its lines of the 2300 older vectors are those of `run-vectors-spec-0.7.1.jsonl`, in the
 //! same order, and of the 360 new ones the 53 `decimal/sample-*` of the X round and the 141 `call`, `formula` and
 //! `formula-eval` of the units round are skipped, and the units round's 166 others (`scalar`, `function`, `unit`, `uri`,
-//! `slice`, `receipt`) are run. The crosscheck harness depends on this interface, so any change to it must be
+//! `slice`, `receipt`) are run. `run-vectors-class-layer.jsonl` (the class layer, datumesh-spec-over 8258c32, provisional until the spec's tag) is derived the same way by `tools/gen_golden.py` from the 2775 vector files; its lines of the 2660 older vectors are those of `run-vectors-spec-0.7.3.jsonl`, byte for byte and in the same order (checked by script, by id), and of the 115 new ones 103 are skipped (20 `formula`, 59 `formula-eval`, 24 `subclass`: what defining a subclass makes is the formula library's) and 12 are run (the 8 `class`, 1 `function` and 3 `receipt` vectors of the class layer). The crosscheck harness depends on this interface, so any change to it must be
 //! deliberate.
 
 use std::io::Write;
@@ -69,7 +69,8 @@ fn run_vectors_output_is_the_expected_output() {
     let out = child.wait_with_output().unwrap();
     writer.join().unwrap().unwrap();
     assert!(out.status.success());
-    let want = std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/run-vectors-spec-0.7.3.jsonl")).unwrap();
+    let want =
+        std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/run-vectors-class-layer.jsonl")).unwrap();
     let got = String::from_utf8(out.stdout).unwrap();
     let want = String::from_utf8(want).unwrap();
     assert_eq!(got.lines().count(), files.len());

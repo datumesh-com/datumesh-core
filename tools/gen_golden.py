@@ -9,7 +9,7 @@ define (canonical, sha256) are run. Since spec-0.6.0 the mesh endpoint whatif is
 function describe answer add no output member (outcome only; describe none). Since the classes round the kind
 find-result (a search result: publisher, source and facets are checked) is run and has no output member. Since
 spec-0.7.1 the files-host kinds (files, files-bindings, files-versions, files-members, catalog, asof-pick) and key-not-held
-are skipped like the formula evaluator kinds. Usage: python3 tools/gen_golden.py spec/vectors"""
+are skipped like the formula evaluator kinds; so is the class layer's kind subclass. Usage: python3 tools/gen_golden.py spec/vectors"""
 import json, os, sys
 OUT = {"jcs": ["canonical", "sha256"], "scalar": ["canonical", "sha256"], "cell": ["canonical", "sha256"],
        "ref": ["canonical", "sha256"], "function": ["canonical", "sha256"],
@@ -28,7 +28,10 @@ SKIP = {"formula", "formula-eval", "excel", "decimal", "call",
         # spec-0.7.1: the kinds of a host of plain files are checked by tools/files.py, not by verifier libraries (a
         # verifier verifies given receipts and resolves no names; CONTRACT-spec-0.7.1 S7, F2.6), and key-not-held is the
         # body of the reference mesh's convenience routes, carried by no protocol envelope (S8, 5.6): skipped
-        "files", "files-bindings", "files-versions", "files-members", "catalog", "asof-pick", "key-not-held"}
+        "files", "files-bindings", "files-versions", "files-members", "catalog", "asof-pick", "key-not-held",
+        # the class layer (provisional): what defining a subclass makes (16.3) is run by the formula library, not by a
+        # verifier library: skipped like the formula evaluator kinds
+        "subclass"}
 root = sys.argv[1]
 files = []
 for d, _, fs in os.walk(root):
