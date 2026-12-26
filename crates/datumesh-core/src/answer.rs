@@ -969,7 +969,9 @@ pub fn check_batch(status: u16, body: &[u8], keys: &Keys, requests: &[Request]) 
 }
 
 /// Checks the answer to a `whatif` request of several cells (5.9, provisional) as a batch's ([`check_batch`]): for 200, an
-/// array with one `{envelope, request, status}` per cell, in the order asked, each `request` the text sent. `cells` is each
+/// array with one `{envelope, request, status}` per cell, in the order asked, each `request` the text sent. Beside a
+/// scenario an item may have `not_reached`, the lists the overrides do not reach: its form is checked, and what it says is
+/// the mesh's statement, which the [`Batch`] does not carry. `cells` is each
 /// cell's text and its request description, all with the same overrides and asof and with no solve
 /// ([`InvalidRequest`](crate::InvalidRequest) otherwise: the caller's error). The scenarios state one asof (`E_ENVELOPE`).
 pub fn check_whatif_cells(
@@ -1031,9 +1033,17 @@ fn check_items(status: u16, body: &[u8], keys: &Keys, requests: Vec<(Option<&str
         match text {
             None => schema::exact(m, &["envelope", "status"], &[], &p, ErrorCode::Envelope)?,
             Some(text) => {
-                schema::exact(m, &["envelope", "request", "status"], &[], &p, ErrorCode::Envelope)?;
+                schema::exact(m, &["envelope", "request", "status"], &["not_reached"], &p, ErrorCode::Envelope)?;
                 if schema::get(m, "request").as_str() != Some(text) {
                     return env_err(&format!("{p}.request"), "an item's request is the text sent, in request order");
+                }
+                if let Some(lists) = schema::opt(m, "not_reached") {
+                    let p = format!("{p}.not_reached");
+                    let outcome = schema::get(m, "envelope").get("outcome").and_then(Value::as_str);
+                    if outcome != Some(AnswerOutcome::Scenario.as_str()) {
+                        return env_err(&p, "not_reached stands only beside a scenario");
+                    }
+                    check_not_reached(lists, &p)?;
                 }
             }
         }
@@ -1051,6 +1061,46 @@ fn check_items(status: u16, body: &[u8], keys: &Keys, requests: Vec<(Option<&str
             .map(|(i, ((env, st), (_, req)))| check_value(st, env, keys, &Ctx::Cell(req), &format!("$[{i}].envelope")))
             .collect(),
     ))
+}
+
+/// The form of an item's `not_reached` (5.9, provisional): a non-empty array of `{list, not_added, not_removed}`, each list
+/// a slice of cells, ascending by slice id; its cells ascending by cell id, at least one in the two arrays together.
+fn check_not_reached(v: &Value, path: &str) -> Result<()> {
+    let lists = match v {
+        Value::Array(lists) if !lists.is_empty() => lists,
+        _ => return env_err(path, "not_reached is a non-empty array"),
+    };
+    let mut last: Option<String> = None;
+    for (i, item) in lists.iter().enumerate() {
+        let p = format!("{path}[{i}]");
+        let m = schema::object_or(item, &p, ErrorCode::Envelope, "a list not reached")?;
+        schema::exact(m, &["list", "not_added", "not_removed"], &[], &p, ErrorCode::Envelope)?;
+        let list = Slice::from_value(schema::get(m, "list"))
+            .map_err(|e| nested(e.recode(ErrorCode::Envelope), &format!("{p}.list")))?;
+        if list.is_version_slice() {
+            return env_err(&format!("{p}.list"), "a list not reached is a slice of cells");
+        }
+        let mut named = 0;
+        for k in ["not_added", "not_removed"] {
+            let Value::Array(cells) = schema::get(m, k) else {
+                return env_err(&format!("{p}.{k}"), "an array of cells");
+            };
+            named += cells.len();
+            let mut prev = None;
+            for (j, c) in cells.iter().enumerate() {
+                let cp = format!("{p}.{k}[{j}]");
+                ascending(&mut prev, cell_of(c, &cp)?.id(), &cp)?;
+            }
+        }
+        if named == 0 {
+            return env_err(&p, "a list not reached names a cell");
+        }
+        if last.as_deref().is_some_and(|q| q >= list.id()) {
+            return env_err(&p, "the lists are distinct and sorted by slice id");
+        }
+        last = Some(list.id().to_string());
+    }
+    Ok(())
 }
 
 /// A batch answer's body (5.7): one `{envelope, status}` per answer, in order.

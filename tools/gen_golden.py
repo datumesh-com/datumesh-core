@@ -16,7 +16,7 @@ OUT = {"jcs": ["canonical", "sha256"], "scalar": ["canonical", "sha256"], "cell"
        "uri": ["object", "canonical", "sha256", "https"], "keyid": ["key_id"], "keys": ["key_ids", "declarations"],
        "receipt": ["canonical", "sha256", "sig", "level", "blob_checked", "code"], "unit": ["unit"],
        "envelope": ["outcome", "trust", "receipt_hash", "results"],
-       "batch": ["results", "outcome"],
+       "batch": ["results", "outcome"], "whatif-cells": ["results", "outcome"],
        "slice": ["canonical", "sha256", "slice_id", "members_hash", "entry"],
        "mesh": ["bindings", "endpoints"],
        "licence": ["licence", "reason"], "entitlement": ["entitled", "reason"],

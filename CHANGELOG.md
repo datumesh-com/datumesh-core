@@ -6,7 +6,9 @@ each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 ## Unreleased: several cells under one set of overrides (SPEC 5.9; provisional)
 
 - **`check_whatif_cells(status, body, keys, cells)`**: the answer to a `whatif` request with `cells`, checked as a batch's: an item
-  `{envelope, request, status}` for each cell in the order asked, its `request` the text sent, all scenarios of one asof. The
+  `{envelope, request, status}` for each cell in the order asked, its `request` the text sent, all scenarios of one asof.
+  Beside a scenario an item may also have `not_reached`, the lists the overrides do not reach; its form is checked, its
+  content is the mesh's statement. The
   conformance runner takes the vector kind `whatif-cells`.
 
 ## Unreleased: the describe answer of a class with an inherited method
