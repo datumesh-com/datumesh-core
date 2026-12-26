@@ -2079,6 +2079,19 @@
 {"error":"E_KEY_UNAVAILABLE","id":"invalid/keys-status-string"}
 {"error":"E_KEY_DOC","id":"invalid/keys-valid-to-before-from"}
 {"error":"E_KEY_DOC","id":"invalid/keys-wrong-id"}
+{"error":"E_ENVELOPE","id":"invalid/layer-whatif-cells-item-unknown-member"}
+{"error":"E_ENVELOPE","id":"invalid/layer-whatif-cells-no-request"}
+{"error":"E_ENVELOPE","id":"invalid/layer-whatif-cells-not-reached-both-empty"}
+{"error":"E_ENVELOPE","id":"invalid/layer-whatif-cells-not-reached-cell-order"}
+{"error":"E_ENVELOPE","id":"invalid/layer-whatif-cells-not-reached-empty-array"}
+{"error":"E_ENVELOPE","id":"invalid/layer-whatif-cells-not-reached-list-order"}
+{"error":"E_ENVELOPE","id":"invalid/layer-whatif-cells-not-reached-missing-array"}
+{"error":"E_ENVELOPE","id":"invalid/layer-whatif-cells-not-reached-not-covered"}
+{"error":"E_ENVELOPE","id":"invalid/layer-whatif-cells-not-reached-open-cell"}
+{"error":"E_ENVELOPE","id":"invalid/layer-whatif-cells-not-reached-unknown-member"}
+{"error":"E_ENVELOPE","id":"invalid/layer-whatif-cells-other-order"}
+{"error":"E_ENVELOPE","id":"invalid/layer-whatif-cells-short"}
+{"error":"E_ENVELOPE","id":"invalid/layer-whatif-cells-two-instants"}
 {"error":"E_CANON_NAME","id":"invalid/licence-bad-fn"}
 {"error":"E_CANON_INSTANT","id":"invalid/licence-bad-issued"}
 {"error":"E_CANON_LICENCE","id":"invalid/licence-malformed-licence"}
@@ -2775,3 +2788,11 @@
 {"canonical":"{\"args\":{\"base\":{\"type\":\"string\",\"value\":\"Zürich Hbf\"},\"date\":{\"type\":\"date\",\"value\":\"2024-03-15\"},\"quote\":{\"type\":\"string\",\"value\":\"€\"}},\"fn\":\"fx_rate\",\"ns\":\"rates.example.org\"}","error":null,"https":"https://mesh.example/cell/rates.example.org/fx_rate?base=Z%C3%BCrich%20Hbf&date=2024-03-15&quote=%E2%82%AC","id":"uri/unicode-string","object":{"args":{"base":{"type":"string","value":"Zürich Hbf"},"date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"€"}},"fn":"fx_rate","ns":"rates.example.org"},"sha256":"207d544c87ecf44e376dc6404008c0a94862994d8f33363dd6b21a0f47939da9"}
 {"canonical":"{\"args\":{\"country\":{\"type\":\"string\",\"value\":\"DEU\"},\"n\":{\"type\":\"integer\",\"value\":\"0\"},\"year\":{\"type\":\"year\",\"value\":\"0999\"}},\"fn\":\"co2\",\"ns\":\"stats.example.org\"}","error":null,"https":"https://mesh.example/cell/stats.example.org/co2?country=DEU&n=0&year=0999","id":"uri/year-leading-zero","object":{"args":{"country":{"type":"string","value":"DEU"},"n":{"type":"integer","value":"0"},"year":{"type":"year","value":"0999"}},"fn":"co2","ns":"stats.example.org"},"sha256":"e19f4dd5b60521fe438d25525379ee4d3a42d0a5270e86c35e7a5814c89ddbb4"}
 {"canonical":"{\"args\":{\"country\":{\"type\":\"string\",\"value\":\"DEU\"},\"n\":{\"type\":\"integer\",\"value\":\"1\"},\"year\":\"*\"},\"fn\":\"co2\",\"ns\":\"stats.example.org\"}","error":null,"https":"https://mesh.example/cell/stats.example.org/co2?country=DEU&n=1&year=*","id":"uri/year-slice","object":{"args":{"country":{"type":"string","value":"DEU"},"n":{"type":"integer","value":"1"},"year":"*"},"fn":"co2","ns":"stats.example.org"},"sha256":"575cb2a75d3db8683446d2ccec47e843699c3f60052c51cd824918b67c276db8"}
+{"error":null,"id":"whatif-cells/layer-a-fact","results":[{"error":"E_ENVELOPE"},{"outcome":"scenario"}]}
+{"error":null,"id":"whatif-cells/layer-another-cell","results":[{"error":"E_ENVELOPE"},{"outcome":"scenario"}]}
+{"error":null,"id":"whatif-cells/layer-not-reached-two","results":[{"outcome":"scenario"},{"outcome":"scenario"}]}
+{"error":null,"id":"whatif-cells/layer-not-reached","results":[{"outcome":"scenario"},{"outcome":"scenario"}]}
+{"error":null,"id":"whatif-cells/layer-now","results":[{"outcome":"scenario"},{"outcome":"scenario"}]}
+{"error":null,"id":"whatif-cells/layer-one-fault","results":[{"outcome":"not_covered"},{"outcome":"scenario"}]}
+{"error":null,"id":"whatif-cells/layer-refused","outcome":"bad_request"}
+{"error":null,"id":"whatif-cells/layer-two","results":[{"outcome":"scenario"},{"outcome":"scenario"}]}
