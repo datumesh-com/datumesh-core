@@ -1,12 +1,12 @@
 //! SPEC 5.9, "Lists the overrides do not reach" (provisional): the form of an item's `lists_missed` in the answer to a
 //! `whatif` request of several cells, through the public API only ([`check_whatif_cells`], [`check_batch`]).
 //!
-//! The bodies are the two valid vectors `whatif-cells/layer-not-reached` and `layer-not-reached-two`, read from the spec
+//! The bodies are the two valid vectors `whatif-cells/layer-lists-missed` and `layer-lists-missed-two`, read from the spec
 //! submodule, with the `lists_missed` of one item replaced (or removed). Every case here was also run through the reference
 //! (`tools/canon.py`, `check_whatif_cells`, with `_check_not_reached` as corrected for one cell in `not_added` and
 //! `not_removed`): the accepted ones are accepted and every refusal is `E_ENVELOPE`. The vectors of the branch cover the
 //! empty array, the two orders, a missing array, both arrays empty, an unknown member, `lists_missed` beside no scenario and
-//! a slice marker in a cell (`not-reached-open-cell`); these tests cover the rest. A bad `lists_missed` refuses the whole
+//! a slice marker in a cell (`layer-whatif-cells-lists-missed-open-cell`); these tests cover the rest. A bad `lists_missed` refuses the whole
 //! answer, not only its item.
 
 mod common;
@@ -79,7 +79,7 @@ fn two_scenarios(r: Result<Batch>, what: &str) {
 fn a_single_list_accepted() {
     two_scenarios(
         run(
-            "layer-not-reached-two",
+            "layer-lists-missed-two",
             0,
             Some(
                 r##"[{"list":{"args":{"base":{"type":"string","value":"EUR"},"date":"*","quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},"not_added":[{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"}],"not_removed":[]}]"##,
@@ -93,7 +93,7 @@ fn a_single_list_accepted() {
 fn a_ranged_list_accepted() {
     two_scenarios(
         run(
-            "layer-not-reached-two",
+            "layer-lists-missed-two",
             0,
             Some(
                 r##"[{"list":{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","lo":"2024-03-01","hi":"2024-03-31"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},"not_added":[{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"}],"not_removed":[]}]"##,
@@ -107,7 +107,7 @@ fn a_ranged_list_accepted() {
 fn a_list_only_not_removed_accepted() {
     two_scenarios(
         run(
-            "layer-not-reached-two",
+            "layer-lists-missed-two",
             0,
             Some(
                 r##"[{"list":{"args":{"base":{"type":"string","value":"EUR"},"date":"*","quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},"not_added":[],"not_removed":[{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"}]}]"##,
@@ -121,7 +121,7 @@ fn a_list_only_not_removed_accepted() {
 fn the_same_list_twice() {
     envelope_error(
         run(
-            "layer-not-reached-two",
+            "layer-lists-missed-two",
             0,
             Some(
                 r##"[{"list":{"args":{"base":{"type":"string","value":"EUR"},"date":"*","quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},"not_added":[{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"}],"not_removed":[]},{"list":{"args":{"base":{"type":"string","value":"EUR"},"date":"*","quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},"not_added":[{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"}],"not_removed":[]}]"##,
@@ -135,7 +135,7 @@ fn the_same_list_twice() {
 fn the_same_list_twice_with_other_cells() {
     envelope_error(
         run(
-            "layer-not-reached-two",
+            "layer-lists-missed-two",
             0,
             Some(
                 r##"[{"list":{"args":{"base":{"type":"string","value":"EUR"},"date":"*","quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},"not_added":[{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"}],"not_removed":[]},{"list":{"args":{"base":{"type":"string","value":"EUR"},"date":"*","quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},"not_added":[],"not_removed":[{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"GBP"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"}]}]"##,
@@ -149,7 +149,7 @@ fn the_same_list_twice_with_other_cells() {
 fn the_same_cell_twice_in_not_added() {
     envelope_error(
         run(
-            "layer-not-reached-two",
+            "layer-lists-missed-two",
             0,
             Some(
                 r##"[{"list":{"args":{"base":{"type":"string","value":"EUR"},"date":"*","quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},"not_added":[{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"}],"not_removed":[]}]"##,
@@ -163,7 +163,7 @@ fn the_same_cell_twice_in_not_added() {
 fn the_same_cell_twice_in_not_removed() {
     envelope_error(
         run(
-            "layer-not-reached-two",
+            "layer-lists-missed-two",
             0,
             Some(
                 r##"[{"list":{"args":{"base":{"type":"string","value":"EUR"},"date":"*","quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},"not_added":[],"not_removed":[{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"}]}]"##,
@@ -177,7 +177,7 @@ fn the_same_cell_twice_in_not_removed() {
 fn a_version_slice_as_list() {
     envelope_error(
         run(
-            "layer-not-reached-two",
+            "layer-lists-missed-two",
             0,
             Some(
                 r##"[{"list":{"cell":{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},"from":"2024-01-01T00:00:00.000000Z","to":"2024-06-01T00:00:00.000000Z"},"not_added":[{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"}],"not_removed":[]}]"##,
@@ -191,7 +191,7 @@ fn a_version_slice_as_list() {
 fn a_plain_cell_as_list() {
     envelope_error(
         run(
-            "layer-not-reached-two",
+            "layer-lists-missed-two",
             0,
             Some(
                 r##"[{"list":{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},"not_added":[{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"}],"not_removed":[]}]"##,
@@ -205,7 +205,7 @@ fn a_plain_cell_as_list() {
 fn an_open_argument_in_not_added() {
     envelope_error(
         run(
-            "layer-not-reached-two",
+            "layer-lists-missed-two",
             0,
             Some(
                 r##"[{"list":{"args":{"base":{"type":"string","value":"EUR"},"date":"*","quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},"not_added":[{"args":{"base":{"type":"string","value":"EUR"},"date":"*","quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"}],"not_removed":[]}]"##,
@@ -219,7 +219,7 @@ fn an_open_argument_in_not_added() {
 fn an_open_argument_in_not_removed() {
     envelope_error(
         run(
-            "layer-not-reached-two",
+            "layer-lists-missed-two",
             0,
             Some(
                 r##"[{"list":{"args":{"base":{"type":"string","value":"EUR"},"date":"*","quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},"not_added":[],"not_removed":[{"args":{"base":"*","date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"}]}]"##,
@@ -233,7 +233,7 @@ fn an_open_argument_in_not_removed() {
 fn a_ranged_argument_in_not_added() {
     envelope_error(
         run(
-            "layer-not-reached-two",
+            "layer-lists-missed-two",
             0,
             Some(
                 r##"[{"list":{"args":{"base":{"type":"string","value":"EUR"},"date":"*","quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},"not_added":[{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","lo":"2024-03-01","hi":"2024-03-31"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"}],"not_removed":[]}]"##,
@@ -245,14 +245,14 @@ fn a_ranged_argument_in_not_added() {
 
 #[test]
 fn lists_missed_null() {
-    envelope_error(run("layer-not-reached-two", 0, Some(r##"null"##)), "lists_missed_null");
+    envelope_error(run("layer-lists-missed-two", 0, Some(r##"null"##)), "lists_missed_null");
 }
 
 #[test]
 fn lists_missed_an_object() {
     envelope_error(
         run(
-            "layer-not-reached-two",
+            "layer-lists-missed-two",
             0,
             Some(
                 r##"{"list":{"args":{"base":{"type":"string","value":"EUR"},"date":"*","quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},"not_added":[{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"}],"not_removed":[]}"##,
@@ -264,29 +264,29 @@ fn lists_missed_an_object() {
 
 #[test]
 fn lists_missed_an_empty_object() {
-    envelope_error(run("layer-not-reached-two", 0, Some(r##"{}"##)), "lists_missed_an_empty_object");
+    envelope_error(run("layer-lists-missed-two", 0, Some(r##"{}"##)), "lists_missed_an_empty_object");
 }
 
 #[test]
 fn lists_missed_a_string() {
-    envelope_error(run("layer-not-reached-two", 0, Some(r##""list""##)), "lists_missed_a_string");
+    envelope_error(run("layer-lists-missed-two", 0, Some(r##""list""##)), "lists_missed_a_string");
 }
 
 #[test]
 fn lists_missed_a_number() {
-    envelope_error(run("layer-not-reached-two", 0, Some(r##"1"##)), "lists_missed_a_number");
+    envelope_error(run("layer-lists-missed-two", 0, Some(r##"1"##)), "lists_missed_a_number");
 }
 
 #[test]
 fn lists_missed_a_list_item_that_is_a_string() {
-    envelope_error(run("layer-not-reached-two", 0, Some(r##"["list"]"##)), "lists_missed_a_list_item_that_is_a_string");
+    envelope_error(run("layer-lists-missed-two", 0, Some(r##"["list"]"##)), "lists_missed_a_list_item_that_is_a_string");
 }
 
 #[test]
 fn a_bad_fn_hash_in_a_not_added_cell() {
     envelope_error(
         run(
-            "layer-not-reached-two",
+            "layer-lists-missed-two",
             0,
             Some(
                 r##"[{"list":{"args":{"base":{"type":"string","value":"EUR"},"date":"*","quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},"not_added":[{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa8","ns":"rates.example.org"}],"not_removed":[]}]"##,
@@ -300,7 +300,7 @@ fn a_bad_fn_hash_in_a_not_added_cell() {
 fn an_upper_case_fn_hash_in_a_not_removed_cell() {
     envelope_error(
         run(
-            "layer-not-reached-two",
+            "layer-lists-missed-two",
             0,
             Some(
                 r##"[{"list":{"args":{"base":{"type":"string","value":"EUR"},"date":"*","quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},"not_added":[],"not_removed":[{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7B58ECB8FD23B644C87951D0BD609790FF547CBB23FED27186C669CE2CE0AA80","ns":"rates.example.org"}]}]"##,
@@ -314,7 +314,7 @@ fn an_upper_case_fn_hash_in_a_not_removed_cell() {
 fn a_bad_fn_hash_in_the_list() {
     envelope_error(
         run(
-            "layer-not-reached-two",
+            "layer-lists-missed-two",
             0,
             Some(
                 r##"[{"list":{"args":{"base":{"type":"string","value":"EUR"},"date":"*","quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"zz58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},"not_added":[{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"}],"not_removed":[]}]"##,
@@ -328,7 +328,7 @@ fn a_bad_fn_hash_in_the_list() {
 fn a_bad_list_on_the_second_item_refuses_the_whole() {
     envelope_error(
         run(
-            "layer-not-reached-two",
+            "layer-lists-missed-two",
             1,
             Some(
                 r##"[{"list":{"args":{"base":{"type":"string","value":"EUR"},"date":"*","quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},"not_added":[],"not_removed":[]}]"##,
@@ -341,7 +341,7 @@ fn a_bad_list_on_the_second_item_refuses_the_whole() {
 /// Item 0 names a good list and item 1 a bad one: the whole answer is `E_ENVELOPE`, not an item's error in its place.
 #[test]
 fn a_good_list_on_item_0_and_a_bad_one_on_item_1() {
-    let v = vector("layer-not-reached-two");
+    let v = vector("layer-lists-missed-two");
     let mut items = items_with(
         &v,
         0,
@@ -356,7 +356,7 @@ fn a_good_list_on_item_0_and_a_bad_one_on_item_1() {
 /// The unchanged vectors are accepted (the control of the cases above).
 #[test]
 fn the_unchanged_vectors_are_accepted() {
-    for name in ["layer-not-reached", "layer-not-reached-two"] {
+    for name in ["layer-lists-missed", "layer-lists-missed-two"] {
         let v = vector(name);
         let items = match json::parse(str_of(&v, "input").as_bytes()).unwrap() {
             Value::Array(items) => items,
@@ -370,7 +370,7 @@ fn the_unchanged_vectors_are_accepted() {
 /// valid vectors, and with it taken off one item at a time.
 #[test]
 fn items_without_lists_missed_give_the_same_batch() {
-    for name in ["layer-not-reached", "layer-not-reached-two"] {
+    for name in ["layer-lists-missed", "layer-lists-missed-two"] {
         let v = vector(name);
         let with = {
             let items = match json::parse(str_of(&v, "input").as_bytes()).unwrap() {
@@ -392,7 +392,7 @@ fn items_without_lists_missed_give_the_same_batch() {
 /// `{envelope, status}`, it stays refused, and the same batch without it is accepted.
 #[test]
 fn lists_missed_beside_an_item_of_a_plain_batch_is_refused() {
-    let v = vector("layer-not-reached-two");
+    let v = vector("layer-lists-missed-two");
     let reqs: Vec<Request> = asked(&v).into_iter().map(|(_, r)| r).collect();
     let plain = |with: bool| -> Vec<u8> {
         let mut items = items_with(
@@ -428,7 +428,7 @@ fn lists_missed_beside_an_item_of_a_plain_batch_is_refused() {
 /// member of the mesh's item was checked and dropped), so this does not compile or the vectors are empty.
 #[test]
 fn the_lists_are_handed_on_in_the_answer() {
-    let v = vector("layer-not-reached-two");
+    let v = vector("layer-lists-missed-two");
     let input = json::parse(str_of(&v, "input").as_bytes()).unwrap();
     let Value::Array(sent) = &input else { panic!("an array") };
     let Some(Value::Array(lists)) = sent[0].get("lists_missed") else { panic!("the vector's item 0 has lists_missed") };
@@ -475,7 +475,7 @@ fn items_with_all(v: &Value) -> Vec<Value> {
 /// A plain batch (5.7) has no `lists_missed`: every answer's is empty.
 #[test]
 fn a_plain_batch_gives_it_empty() {
-    let v = vector("layer-not-reached-two");
+    let v = vector("layer-lists-missed-two");
     let reqs: Vec<Request> = asked(&v).into_iter().map(|(_, r)| r).collect();
     let mut items = items_with_all(&v);
     for item in &mut items {
