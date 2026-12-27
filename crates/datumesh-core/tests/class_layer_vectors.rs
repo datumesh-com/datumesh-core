@@ -89,7 +89,9 @@ fn the_view_false_function_vector_is_a_schema_error() {
 /// The class layer's `describe` vectors (`vectors/describe/layer-class-inherited.json`, valid; `vectors/invalid/
 /// describe-layer-class-inherited-other-method.json`, `E_DESCRIBE`): the describe answer of a class that inherits a method is
 /// accepted (SPEC 16.8 step 3: an inherited method's `fn` is `D/<method>`), and one whose entry has another method's `fn_hash`
-/// is refused. (Written 25 Dec for the fix of core's describe check; the count in `every_describe_vector` moves by these two.)
+/// is refused. Since the fresh read of 27 Dec two more: `describe/layer-class-from-parent-linked-from.json` (valid: a class answer with `from_parent` and
+/// `linked_from`) and `invalid/describe-layer-function-linked-from.json` (`E_DESCRIBE`: a function answer with `linked_from`). (Written 25 Dec for the fix
+/// of core's describe check; the count in `every_describe_vector` moves by these.)
 #[test]
 fn the_layer_describe_vectors() {
     let mut n = 0;
@@ -113,5 +115,5 @@ fn the_layer_describe_vectors() {
             n += 1;
         }
     }
-    assert_eq!(n, 2, "the two class-layer describe vectors are in the spec submodule");
+    assert_eq!(n, 4, "the four class-layer describe vectors are in the spec submodule");
 }
