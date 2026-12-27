@@ -279,7 +279,10 @@ fn lists_missed_a_number() {
 
 #[test]
 fn lists_missed_a_list_item_that_is_a_string() {
-    envelope_error(run("layer-lists-missed-two", 0, Some(r##"["list"]"##)), "lists_missed_a_list_item_that_is_a_string");
+    envelope_error(
+        run("layer-lists-missed-two", 0, Some(r##"["list"]"##)),
+        "lists_missed_a_list_item_that_is_a_string",
+    );
 }
 
 #[test]
@@ -366,10 +369,21 @@ fn the_unchanged_vectors_are_accepted() {
     }
 }
 
-/// The member changes nothing a client reads: the items with and without `lists_missed` give the same [`Batch`], for both
-/// valid vectors, and with it taken off one item at a time.
+/// The batch with every answer's `lists_missed` taken out, and what it was.
+fn apart(b: Batch) -> (Batch, Vec<usize>) {
+    match b {
+        Batch::Items(mut items) => {
+            let sizes = items.iter_mut().flatten().map(|a| std::mem::take(&mut a.lists_missed).len()).collect();
+            (Batch::Items(items), sizes)
+        }
+        other => (other, Vec::new()),
+    }
+}
+
+/// The member changes nothing else a client reads: the items with and without `lists_missed` give the same answers apart from
+/// `lists_missed`, for both valid vectors, and with it taken off one item at a time; without it the member is empty.
 #[test]
-fn items_without_lists_missed_give_the_same_batch() {
+fn items_without_lists_missed_give_the_same_answers_apart_from_the_lists() {
     for name in ["layer-lists-missed", "layer-lists-missed-two"] {
         let v = vector(name);
         let with = {
@@ -379,12 +393,16 @@ fn items_without_lists_missed_give_the_same_batch() {
             };
             run_items(&v, items).unwrap()
         };
+        let (with, handed) = apart(with);
+        assert!(handed[0] > 0, "{name}: the vector's item 0 has lists, handed on");
         let mut items = items_with(&v, 0, None);
         items[1] = items_with(&v, 1, None).remove(1);
-        let without = run_items(&v, items).unwrap();
+        let (without, none) = apart(run_items(&v, items).unwrap());
         assert_eq!(with, without, "{name}");
-        let first_only = run_items(&v, items_with(&v, 0, None)).unwrap();
+        assert!(none.iter().all(|n| *n == 0), "{name}: empty without the lists: {none:?}");
+        let (first_only, none) = apart(run_items(&v, items_with(&v, 0, None)).unwrap());
         assert_eq!(with, first_only, "{name}: item 0 alone without it");
+        assert!(none.iter().all(|n| *n == 0), "{name}: empty without the lists: {none:?}");
     }
 }
 
