@@ -244,6 +244,7 @@
 {"error":null,"id":"describe/function-tests-source"}
 {"error":null,"id":"describe/function-unknown-member"}
 {"error":null,"id":"describe/function-without-publisher"}
+{"error":null,"id":"describe/layer-class-from-parent-linked-from"}
 {"error":null,"id":"describe/layer-class-inherited"}
 {"error":null,"id":"describe/object-class-typed-key"}
 {"error":null,"id":"describe/object-extensions-absent"}
@@ -300,6 +301,8 @@
 {"error":null,"id":"envelope/job-result-ok","outcome":"ok","receipt_hash":"19a5fe3a744c5792f747fb4c286ce396ab44b95922de4f07937502fe595b6f81","trust":"primary"}
 {"error":null,"id":"envelope/job-result-reused-for-named-asof","outcome":"ok","receipt_hash":"19a5fe3a744c5792f747fb4c286ce396ab44b95922de4f07937502fe595b6f81","trust":"primary"}
 {"error":null,"id":"envelope/job-unknown","outcome":"bad_request"}
+{"error":null,"id":"envelope/layer-slice-left-out","outcome":"ok","results":[{"outcome":"ok","receipt_hash":"639c25d003be275ef236de07c5dc1b0ac50b9fa2d0b22f62143083f7bad287e5","trust":"primary"},{"outcome":"ok","receipt_hash":"717f448e9a703465079cab323e260ba781ee65fdf818de07a972640f36e5d295","trust":"primary"}]}
+{"error":null,"id":"envelope/layer-slice-unbounded","outcome":"bad_request"}
 {"error":null,"id":"envelope/not-covered-fault-dispatch-key","outcome":"not_covered"}
 {"error":null,"id":"envelope/not-covered-fault-key","outcome":"not_covered"}
 {"error":null,"id":"envelope/not-covered-fault","outcome":"not_covered"}
@@ -867,6 +870,7 @@
 {"error":null,"id":"formula-eval/layer-applies-from-recorded-5","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/layer-applies-from-two-levels-4","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/layer-applies-from-two-levels-5","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/layer-follow-class-not-bound","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/layer-follow-object","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/layer-follow-plain","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/layer-for-each-empty-list","skipped":"formula-eval"}
@@ -1372,6 +1376,7 @@
 {"error":"E_DESCRIBE","id":"invalid/describe-function-returns-differ"}
 {"error":"E_DESCRIBE","id":"invalid/describe-kind"}
 {"error":"E_DESCRIBE","id":"invalid/describe-layer-class-inherited-other-method"}
+{"error":"E_DESCRIBE","id":"invalid/describe-layer-function-linked-from"}
 {"error":"E_DESCRIBE","id":"invalid/describe-method-facets"}
 {"error":"E_PARSE_JSON","id":"invalid/describe-not-json"}
 {"error":"E_DESCRIBE","id":"invalid/describe-object-extensions-duplicate"}
@@ -1463,6 +1468,10 @@
 {"error":"E_ENVELOPE","id":"invalid/envelope-key-not-held-at-cell"}
 {"error":"E_ENVELOPE","id":"invalid/envelope-key-not-held-at-slice"}
 {"error":"E_ENVELOPE","id":"invalid/envelope-key-not-held-in-error"}
+{"error":"E_ENVELOPE","id":"invalid/envelope-layer-cell-schema"}
+{"error":"E_ENVELOPE","id":"invalid/envelope-layer-cell-unbounded"}
+{"error":"E_ENVELOPE","id":"invalid/envelope-layer-slice-left-out-not-the-sum"}
+{"error":"E_ENVELOPE","id":"invalid/envelope-layer-slice-left-out-zero"}
 {"error":"E_ENVELOPE","id":"invalid/envelope-listed-elsewhere-in-error"}
 {"error":"E_ENVELOPE","id":"invalid/envelope-listed-elsewhere-mesh-http"}
 {"error":"E_ENVELOPE","id":"invalid/envelope-listed-elsewhere-mesh-loopback-rooted"}
@@ -1740,6 +1749,8 @@
 {"error":null,"id":"invalid/formula-eval-layer-follow-absent","skipped":"formula-eval"}
 {"error":null,"id":"invalid/formula-eval-layer-for-each-member-absent","skipped":"formula-eval"}
 {"error":null,"id":"invalid/formula-eval-layer-group-member-without-by","skipped":"formula-eval"}
+{"error":null,"id":"invalid/formula-eval-layer-stored-other-type-in-a-slice","skipped":"formula-eval"}
+{"error":null,"id":"invalid/formula-eval-layer-stored-other-type","skipped":"formula-eval"}
 {"error":null,"id":"invalid/formula-eval-let-eager","skipped":"formula-eval"}
 {"error":null,"id":"invalid/formula-eval-ln-zero","skipped":"formula-eval"}
 {"error":null,"id":"invalid/formula-eval-member-fault-is-absence","skipped":"formula-eval"}
@@ -1819,6 +1830,7 @@
 {"error":null,"id":"invalid/formula-layer-for-each-no-list","skipped":"formula"}
 {"error":null,"id":"invalid/formula-layer-for-each-not-a-read","skipped":"formula"}
 {"error":null,"id":"invalid/formula-layer-for-each-other-key","skipped":"formula"}
+{"error":null,"id":"invalid/formula-layer-group-by-object-and-plain","skipped":"formula"}
 {"error":null,"id":"invalid/formula-layer-join-object-and-plain","skipped":"formula"}
 {"error":null,"id":"invalid/formula-layer-object-arithmetic","skipped":"formula"}
 {"error":null,"id":"invalid/formula-layer-object-other-class","skipped":"formula"}
@@ -2088,6 +2100,7 @@
 {"error":"E_ENVELOPE","id":"invalid/layer-whatif-cells-lists-missed-not-covered"}
 {"error":"E_ENVELOPE","id":"invalid/layer-whatif-cells-lists-missed-open-cell"}
 {"error":"E_ENVELOPE","id":"invalid/layer-whatif-cells-lists-missed-unknown-member"}
+{"error":"E_ENVELOPE","id":"invalid/layer-whatif-cells-no-cell-answered"}
 {"error":"E_ENVELOPE","id":"invalid/layer-whatif-cells-no-request"}
 {"error":"E_ENVELOPE","id":"invalid/layer-whatif-cells-other-order"}
 {"error":"E_ENVELOPE","id":"invalid/layer-whatif-cells-short"}
@@ -2792,6 +2805,7 @@
 {"error":null,"id":"whatif-cells/layer-another-cell","results":[{"error":"E_ENVELOPE"},{"outcome":"scenario"}]}
 {"error":null,"id":"whatif-cells/layer-lists-missed-two","results":[{"outcome":"scenario"},{"outcome":"scenario"}]}
 {"error":null,"id":"whatif-cells/layer-lists-missed","results":[{"outcome":"scenario"},{"outcome":"scenario"}]}
+{"error":null,"id":"whatif-cells/layer-no-cell-refused","outcome":"bad_request"}
 {"error":null,"id":"whatif-cells/layer-now","results":[{"outcome":"scenario"},{"outcome":"scenario"}]}
 {"error":null,"id":"whatif-cells/layer-one-fault","results":[{"outcome":"not_covered"},{"outcome":"scenario"}]}
 {"error":null,"id":"whatif-cells/layer-refused","outcome":"bad_request"}

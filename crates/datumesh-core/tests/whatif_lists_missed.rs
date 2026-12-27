@@ -13,7 +13,9 @@ mod common;
 
 use common::{keys, spec, str_of};
 use datumesh_core::json::{self, Value};
-use datumesh_core::{check_batch, check_whatif_cells, Batch, Cell, Keys, Request, Result, Slice};
+use datumesh_core::{
+    check_answer, check_batch, check_whatif_cells, Answer, Batch, Cell, ErrorCode, Keys, Request, Result, Slice,
+};
 
 /// The vector `whatif-cells/<name>.json`.
 fn vector(name: &str) -> Value {
@@ -506,5 +508,59 @@ fn a_plain_batch_gives_it_empty() {
             assert!(items.iter().all(|a| a.as_ref().unwrap().lists_missed.is_empty()));
         }
         other => panic!("{other:?}"),
+    }
+}
+
+// ---- E_SCHEMA: the answer to a whatif request that is malformed, and a request of no cell -----------------------------------
+
+const SCHEMA_REFUSAL: &[u8] = br#"{"error":"E_SCHEMA","outcome":"bad_request"}"#;
+
+fn whatif_requests() -> Vec<(String, Request)> {
+    asked(&vector("layer-lists-missed"))
+}
+
+/// `E_SCHEMA` is a code a `bad_request` can carry (for a whatif request): `Answer::bad_request` makes it. Without the change it is
+/// refused as a code `bad_request` cannot carry.
+#[test]
+fn bad_request_can_carry_e_schema() {
+    Answer::bad_request(ErrorCode::Schema).unwrap_or_else(|e| panic!("{e}"));
+}
+
+/// A 400 with `E_SCHEMA` is accepted as the whole answer to a whatif request of several cells (as a refusal) and to a single
+/// request with overrides. Without the change both are `E_ENVELOPE`.
+#[test]
+fn a_400_e_schema_answers_a_whatif_request() {
+    let asked = whatif_requests();
+    let cells: Vec<(&str, Request)> = asked.iter().map(|(t, r)| (t.as_str(), r.clone())).collect();
+    match check_whatif_cells(400, SCHEMA_REFUSAL, &Keys::new(), &cells).expect("a valid request description") {
+        Ok(Batch::Refused(_)) => {}
+        other => panic!("{other:?}"),
+    }
+    let single = &asked[0].1;
+    check_answer(400, SCHEMA_REFUSAL, &Keys::new(), single).unwrap_or_else(|e| panic!("{e}"));
+}
+
+/// Anywhere else it is `E_ENVELOPE`: in the answer to a batch (5.7) and to a request without overrides. Without the change the
+/// second pair would be accepted too, or the first would not be refused for this reason.
+#[test]
+fn a_400_e_schema_is_refused_beside_no_whatif() {
+    let asked = whatif_requests();
+    let reqs: Vec<Request> = asked.iter().map(|(_, r)| r.clone()).collect();
+    envelope_error(check_batch(400, SCHEMA_REFUSAL, &Keys::new(), &reqs), "a plain batch");
+    let v = vector("layer-lists-missed");
+    let Some(Value::Array(cells)) = v.get("cells") else { panic!("cells") };
+    let plain = Request::new(str_of(&cells[0], "cell_id"), v.get("asof").and_then(Value::as_str)).unwrap();
+    match check_answer(400, SCHEMA_REFUSAL, &Keys::new(), &plain) {
+        Err(e) => assert_eq!(e.code_str(), "E_ENVELOPE", "{e}"),
+        Ok(a) => panic!("a plain request: {a:?}"),
+    }
+}
+
+/// A 200 answer `[]` to a whatif request of no cell is `E_ENVELOPE`: no 200 answers it.
+#[test]
+fn a_200_to_a_request_of_no_cell_is_refused() {
+    match check_whatif_cells(200, b"[]", &Keys::new(), &[]).expect("a valid request description") {
+        Err(e) => assert_eq!(e.code_str(), "E_ENVELOPE", "{e}"),
+        Ok(b) => panic!("{b:?}"),
     }
 }

@@ -55,8 +55,8 @@ fn every_vector_passes() {
     let files = vectors();
     assert_eq!(
         files.len(),
-        2798,
-        "spec-0.7.3 (not yet released) has 2660 vectors: the 2300 of spec-0.7.1 and 0.7.2, 53 decimal samples and 307 new; 117 of the class layer; and 21 of the what-if lists round (datumesh-spec-many, branch what-if-many: the kind `whatif-cells`)"
+        2812,
+        "spec-0.7.3 (not yet released) has 2660 vectors: the 2300 of spec-0.7.1 and 0.7.2, 53 decimal samples and 307 new; 117 of the class layer; and 21 of the what-if lists round (datumesh-spec-many, branch what-if-many: the kind `whatif-cells`); and 14 of the fresh read of the joined text"
     );
     let mut failures = Vec::new();
     let mut applicable = 0;
@@ -72,13 +72,13 @@ fn every_vector_passes() {
         }
     }
     assert_eq!(
-        applicable, 1589,
-        "vectors a verifier library runs (1554, 14 of the class layer: 8 class, 1 function, 3 receipt, 2 describe; and the 21 `whatif-cells` of the what-if lists round)"
+        applicable, 1599,
+        "vectors a verifier library runs (1554, 14 of the class layer: 8 class, 1 function, 3 receipt, 2 describe; the 21 `whatif-cells` of the what-if lists round; and 10 of the fresh read: 2 envelope, 4 invalid envelope, 2 describe, 2 whatif-cells)"
     );
     assert_eq!(
         files.len() - applicable,
-        1209,
-        "vectors skipped: the formula-evaluator kinds (988, and 103 of the class layer: formula, formula-eval, subclass) and spec-0.7.1's files-host and key-not-held kinds (118)"
+        1213,
+        "vectors skipped: the formula-evaluator kinds (988, and 103 of the class layer: formula, formula-eval, subclass; and 4 of the fresh read: 3 formula-eval, 1 formula) and spec-0.7.1's files-host and key-not-held kinds (118)"
     );
     assert!(failures.is_empty(), "{} of {applicable} vectors fail:\n{}", failures.len(), failures.join("\n"));
 }

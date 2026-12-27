@@ -932,8 +932,8 @@ mod describe {
         // 65 before the classes round: 12 valid, 34 invalid (spec-0.6.0 added 6 valid, 16 invalid), spec-0.6.1
         // adds 19 (9 valid, 10 invalid); the classes round adds 78 (22 valid, 56 invalid); spec-0.7.1 (0edfd28) adds 13
         // (4 valid, 9 invalid: listed function answers, unknown members); the class layer (provisional, until the spec's tag)
-        // adds 2 (1 valid: a class that inherits a method; 1 invalid: an entry with another method's fn_hash): 158.
-        assert_eq!(all.len(), 158);
+        // adds 2 (1 valid: a class that inherits a method; 1 invalid: an entry with another method's fn_hash); the fresh read of the joined text adds 2 (1 valid: a class answer with from_parent and linked_from; 1 invalid: a function answer with linked_from): 160.
+        assert_eq!(all.len(), 160);
         for v in &all {
             let id = str_of(v, "id");
             // 6d5633e (16.8 step 6): a vector's held function descriptors go to check_describe_with
