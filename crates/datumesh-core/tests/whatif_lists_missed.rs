@@ -1,19 +1,19 @@
-//! SPEC 5.9, "Lists the overrides do not reach" (provisional): the form of an item's `not_reached` in the answer to a
+//! SPEC 5.9, "Lists the overrides do not reach" (provisional): the form of an item's `lists_missed` in the answer to a
 //! `whatif` request of several cells, through the public API only ([`check_whatif_cells`], [`check_batch`]).
 //!
 //! The bodies are the two valid vectors `whatif-cells/layer-not-reached` and `layer-not-reached-two`, read from the spec
-//! submodule, with the `not_reached` of one item replaced (or removed). Every case here was also run through the reference
+//! submodule, with the `lists_missed` of one item replaced (or removed). Every case here was also run through the reference
 //! (`tools/canon.py`, `check_whatif_cells`, with `_check_not_reached` as corrected for one cell in `not_added` and
 //! `not_removed`): the accepted ones are accepted and every refusal is `E_ENVELOPE`. The vectors of the branch cover the
-//! empty array, the two orders, a missing array, both arrays empty, an unknown member, `not_reached` beside no scenario and
-//! a slice marker in a cell (`not-reached-open-cell`); these tests cover the rest. A bad `not_reached` refuses the whole
+//! empty array, the two orders, a missing array, both arrays empty, an unknown member, `lists_missed` beside no scenario and
+//! a slice marker in a cell (`not-reached-open-cell`); these tests cover the rest. A bad `lists_missed` refuses the whole
 //! answer, not only its item.
 
 mod common;
 
 use common::{keys, spec, str_of};
 use datumesh_core::json::{self, Value};
-use datumesh_core::{check_batch, check_whatif_cells, Batch, Keys, Request, Result};
+use datumesh_core::{check_batch, check_whatif_cells, Batch, Cell, Keys, Request, Result, Slice};
 
 /// The vector `whatif-cells/<name>.json`.
 fn vector(name: &str) -> Value {
@@ -35,13 +35,13 @@ fn asked(v: &Value) -> Vec<(String, Request)> {
         .collect()
 }
 
-/// The vector's answer as items; the member `not_reached` of item `at` set to the JSON text `nr` (`None`: removed).
+/// The vector's answer as items; the member `lists_missed` of item `at` set to the JSON text `nr` (`None`: removed).
 fn items_with(v: &Value, at: usize, nr: Option<&str>) -> Vec<Value> {
     let Value::Array(mut items) = json::parse(str_of(v, "input").as_bytes()).unwrap() else { panic!("an array") };
     let Value::Object(members) = &mut items[at] else { panic!("an item") };
-    members.retain(|(k, _)| k != "not_reached");
+    members.retain(|(k, _)| k != "lists_missed");
     if let Some(nr) = nr {
-        members.push(("not_reached".into(), json::parse(nr.as_bytes()).unwrap()));
+        members.push(("lists_missed".into(), json::parse(nr.as_bytes()).unwrap()));
     }
     items
 }
@@ -52,7 +52,7 @@ fn run_items(v: &Value, items: Vec<Value>) -> Result<Batch> {
     check_whatif_cells(200, &Value::Array(items).to_jcs(), &keys(v), &cells).expect("a valid request description")
 }
 
-/// The answer of vector `name` with `not_reached` of item `at` set to `nr`.
+/// The answer of vector `name` with `lists_missed` of item `at` set to `nr`.
 fn run(name: &str, at: usize, nr: Option<&str>) -> Result<Batch> {
     let v = vector(name);
     run_items(&v, items_with(&v, at, nr))
@@ -244,12 +244,12 @@ fn a_ranged_argument_in_not_added() {
 }
 
 #[test]
-fn not_reached_null() {
-    envelope_error(run("layer-not-reached-two", 0, Some(r##"null"##)), "not_reached_null");
+fn lists_missed_null() {
+    envelope_error(run("layer-not-reached-two", 0, Some(r##"null"##)), "lists_missed_null");
 }
 
 #[test]
-fn not_reached_an_object() {
+fn lists_missed_an_object() {
     envelope_error(
         run(
             "layer-not-reached-two",
@@ -258,28 +258,28 @@ fn not_reached_an_object() {
                 r##"{"list":{"args":{"base":{"type":"string","value":"EUR"},"date":"*","quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"},"not_added":[{"args":{"base":{"type":"string","value":"EUR"},"date":{"type":"date","value":"2024-03-15"},"quote":{"type":"string","value":"USD"}},"fn":"fx_rate","fn_hash":"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80","ns":"rates.example.org"}],"not_removed":[]}"##,
             ),
         ),
-        "not_reached_an_object",
+        "lists_missed_an_object",
     );
 }
 
 #[test]
-fn not_reached_an_empty_object() {
-    envelope_error(run("layer-not-reached-two", 0, Some(r##"{}"##)), "not_reached_an_empty_object");
+fn lists_missed_an_empty_object() {
+    envelope_error(run("layer-not-reached-two", 0, Some(r##"{}"##)), "lists_missed_an_empty_object");
 }
 
 #[test]
-fn not_reached_a_string() {
-    envelope_error(run("layer-not-reached-two", 0, Some(r##""list""##)), "not_reached_a_string");
+fn lists_missed_a_string() {
+    envelope_error(run("layer-not-reached-two", 0, Some(r##""list""##)), "lists_missed_a_string");
 }
 
 #[test]
-fn not_reached_a_number() {
-    envelope_error(run("layer-not-reached-two", 0, Some(r##"1"##)), "not_reached_a_number");
+fn lists_missed_a_number() {
+    envelope_error(run("layer-not-reached-two", 0, Some(r##"1"##)), "lists_missed_a_number");
 }
 
 #[test]
-fn not_reached_a_list_item_that_is_a_string() {
-    envelope_error(run("layer-not-reached-two", 0, Some(r##"["list"]"##)), "not_reached_a_list_item_that_is_a_string");
+fn lists_missed_a_list_item_that_is_a_string() {
+    envelope_error(run("layer-not-reached-two", 0, Some(r##"["list"]"##)), "lists_missed_a_list_item_that_is_a_string");
 }
 
 #[test]
@@ -366,10 +366,10 @@ fn the_unchanged_vectors_are_accepted() {
     }
 }
 
-/// The member changes nothing a client reads: the items with and without `not_reached` give the same [`Batch`], for both
+/// The member changes nothing a client reads: the items with and without `lists_missed` give the same [`Batch`], for both
 /// valid vectors, and with it taken off one item at a time.
 #[test]
-fn items_without_not_reached_give_the_same_batch() {
+fn items_without_lists_missed_give_the_same_batch() {
     for name in ["layer-not-reached", "layer-not-reached-two"] {
         let v = vector(name);
         let with = {
@@ -388,10 +388,10 @@ fn items_without_not_reached_give_the_same_batch() {
     }
 }
 
-/// `not_reached` is of the answer to `cells`: beside an item of a plain batch (5.7), whose item is exactly
+/// `lists_missed` is of the answer to `cells`: beside an item of a plain batch (5.7), whose item is exactly
 /// `{envelope, status}`, it stays refused, and the same batch without it is accepted.
 #[test]
-fn not_reached_beside_an_item_of_a_plain_batch_is_refused() {
+fn lists_missed_beside_an_item_of_a_plain_batch_is_refused() {
     let v = vector("layer-not-reached-two");
     let reqs: Vec<Request> = asked(&v).into_iter().map(|(_, r)| r).collect();
     let plain = |with: bool| -> Vec<u8> {
@@ -418,5 +418,75 @@ fn not_reached_beside_an_item_of_a_plain_batch_is_refused() {
         Ok(Batch::Items(items)) => assert!(items.iter().all(|i| i.is_ok()), "{items:?}"),
         other => panic!("the plain batch: {other:?}"),
     }
-    envelope_error(check_batch(200, &plain(true), &k, &reqs), "not_reached in a plain batch");
+    envelope_error(check_batch(200, &plain(true), &k, &reqs), "lists_missed in a plain batch");
+}
+
+/// `check_whatif_cells` hands the lists on (`Answer::lists_missed`): in an answer of two cells where the first has two lists
+/// missed, the first answer holds them in the order sent (ascending by slice id) with the cells of `not_added` and
+/// `not_removed` in order, the second answer's is empty, and `to_json` of the answer does not carry the word (it is no
+/// member of the envelope). A plain `check_batch` gives it empty. Without the change `Answer` has no `lists_missed` (the
+/// member of the mesh's item was checked and dropped), so this does not compile or the vectors are empty.
+#[test]
+fn the_lists_are_handed_on_in_the_answer() {
+    let v = vector("layer-not-reached-two");
+    let input = json::parse(str_of(&v, "input").as_bytes()).unwrap();
+    let Value::Array(sent) = &input else { panic!("an array") };
+    let Some(Value::Array(lists)) = sent[0].get("lists_missed") else { panic!("the vector's item 0 has lists_missed") };
+    assert_eq!(lists.len(), 2, "the vector has two lists missed");
+    let cells_of = |l: &Value, k: &str| -> Vec<String> {
+        let Some(Value::Array(cs)) = l.get(k) else { panic!("{k}") };
+        cs.iter().map(|c| Cell::from_value(c).unwrap().id()).collect()
+    };
+    let sizes: Vec<(usize, usize)> =
+        lists.iter().map(|l| (cells_of(l, "not_added").len(), cells_of(l, "not_removed").len())).collect();
+    assert_eq!(sizes, [(1, 0), (1, 2)], "the shape the vector is written for");
+
+    let items = match run_items(&v, items_with_all(&v)).unwrap() {
+        Batch::Items(items) => items,
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(items.len(), 2);
+    let first = items[0].as_ref().unwrap();
+    assert_eq!(first.lists_missed.len(), 2);
+    for (got, sent) in first.lists_missed.iter().zip(lists) {
+        assert_eq!(
+            got.list.id(),
+            Slice::from_value(sent.get("list").unwrap()).unwrap().id(),
+            "the list, by its slice id"
+        );
+        let ids = |cs: &[Cell]| cs.iter().map(|c| c.id()).collect::<Vec<_>>();
+        assert_eq!(ids(&got.not_added), cells_of(sent, "not_added"), "not_added, in order");
+        assert_eq!(ids(&got.not_removed), cells_of(sent, "not_removed"), "not_removed, in order");
+    }
+    assert!(first.lists_missed[0].list.id() < first.lists_missed[1].list.id(), "ascending by slice id");
+    assert!(items[1].as_ref().unwrap().lists_missed.is_empty(), "the other cell has none");
+    for a in &items {
+        let text = String::from_utf8(a.as_ref().unwrap().to_json()).unwrap();
+        assert!(!text.contains("lists_missed"), "not a member of the envelope: {text}");
+    }
+}
+
+/// The vector's items as sent, with the member of item 0 as it stands.
+fn items_with_all(v: &Value) -> Vec<Value> {
+    let Value::Array(items) = json::parse(str_of(v, "input").as_bytes()).unwrap() else { panic!("an array") };
+    items
+}
+
+/// A plain batch (5.7) has no `lists_missed`: every answer's is empty.
+#[test]
+fn a_plain_batch_gives_it_empty() {
+    let v = vector("layer-not-reached-two");
+    let reqs: Vec<Request> = asked(&v).into_iter().map(|(_, r)| r).collect();
+    let mut items = items_with_all(&v);
+    for item in &mut items {
+        let Value::Object(m) = item else { panic!("an item") };
+        m.retain(|(k, _)| k != "request" && k != "lists_missed");
+    }
+    match check_batch(200, &Value::Array(items).to_jcs(), &keys(&v), &reqs) {
+        Ok(Batch::Items(items)) => {
+            assert_eq!(items.len(), 2);
+            assert!(items.iter().all(|a| a.as_ref().unwrap().lists_missed.is_empty()));
+        }
+        other => panic!("{other:?}"),
+    }
 }

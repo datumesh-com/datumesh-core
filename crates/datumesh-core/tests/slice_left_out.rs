@@ -1,4 +1,4 @@
-//! 25 Dec 2026, track 7 (class layer, provisional): a slice page may carry `omitted` (SPEC 5.6, the table row and "A slice
+//! 25 Dec 2026, track 7 (class layer, provisional): a slice page may carry `left_out` (SPEC 5.6, the table row and "A slice
 //! of a computed function"): for a slice of a computed function, how many of the cells in the page's range gave no member
 //! and why. An object with exactly `count` (an integer of at least 1) and `reasons` (an object from a code to an integer of
 //! at least 1, the values adding up to `count`); absent when none. A page may have no member and a `next`. A slice with an
@@ -6,19 +6,19 @@
 //! at most 1024 bytes). Written before the code; the cases that need it fail until then.
 //!
 //! The page is built here, signed with a key of the test's own (no vector file is needed): `Answer::page` writes it, the
-//! test adds `omitted` to the JSON, and `check_slice_answer` reads it back.
+//! test adds `left_out` to the JSON, and `check_slice_answer` reads it back.
 //!
-//! The typed API is core's: `SlicePage::omitted` (`Option<Omitted {count, reasons}>`), `with_omitted`, `Omitted::new`,
+//! The typed API is core's: `SlicePage::left_out` (`Option<LeftOut {count, reasons}>`), `with_left_out`, `LeftOut::new`,
 //! `Answer::unbounded_slice`, `is_unbounded_slice`, `unbounded_detail`.
 //!
 //! Core cannot tell a slice of a stored function from a computed one: `check_slice_answer` has the slice object and the
-//! request, not the function's descriptor, so "`omitted` on a slice of a stored function is `E_ENVELOPE`" is a rule of the
+//! request, not the function's descriptor, so "`left_out` on a slice of a stored function is `E_ENVELOPE`" is a rule of the
 //! mesh (and of a client that holds the descriptor), not testable here. No test for it.
 #![cfg(feature = "sign")]
 
 use datumesh_core::json::{self, Value};
 use datumesh_core::{
-    check_slice_answer, lexical, Answer, Arg, Cell, ErrorCode, Keys, Omitted, ReceiptBuilder, Scalar, SigningKey,
+    check_slice_answer, lexical, Answer, Arg, Cell, ErrorCode, Keys, LeftOut, ReceiptBuilder, Scalar, SigningKey,
     Slice, SlicePage, SliceRequest, TrustLabel, Type,
 };
 
@@ -116,12 +116,12 @@ const NEXT: &str = "https://rates.example.org/slice/x?limit=2&after=00";
 // ---- accepted, handed on, written back -----------------------------------------------------------------------------
 
 #[test]
-fn a_page_with_omitted_is_accepted_handed_on_and_written_back_the_same() {
+fn a_page_with_left_out_is_accepted_handed_on_and_written_back_the_same() {
     let o = om(r#"{"count":2,"reasons":{"E_FORMULA_ABSENT":1,"E_FORMULA_DIV_ZERO":1}}"#);
-    let body = with(&page(&["a", "b"], Some(NEXT)), "omitted", o);
+    let body = with(&page(&["a", "b"], Some(NEXT)), "left_out", o);
     let a = check(&body).unwrap_or_else(|e| panic!("{e}"));
     let p = a.page.as_ref().expect("a page");
-    let o = p.omitted.as_ref().expect("handed on by the page type");
+    let o = p.left_out.as_ref().expect("handed on by the page type");
     assert_eq!(o.count, 2);
     assert_eq!(o.reasons.get("E_FORMULA_DIV_ZERO"), Some(&1));
     assert_eq!(o.reasons.get("E_FORMULA_ABSENT"), Some(&1));
@@ -132,27 +132,27 @@ fn a_page_with_omitted_is_accepted_handed_on_and_written_back_the_same() {
 #[test]
 fn reasons_may_be_outcomes_of_5_5_as_well_as_codes() {
     let o = om(r#"{"count":3,"reasons":{"E_FORMULA_ABSENT":1,"not_covered":2}}"#);
-    check(&with(&page(&["a"], None), "omitted", o)).unwrap_or_else(|e| panic!("{e}"));
+    check(&with(&page(&["a"], None), "left_out", o)).unwrap_or_else(|e| panic!("{e}"));
 }
 
 #[test]
 fn a_page_with_no_member_and_a_next_is_accepted() {
     let o = om(r#"{"count":4,"reasons":{"E_FORMULA_ABSENT":4}}"#);
-    let body = with(&page(&[], Some(NEXT)), "omitted", o);
+    let body = with(&page(&[], Some(NEXT)), "left_out", o);
     let a = check(&body).unwrap_or_else(|e| panic!("{e}"));
     let p = a.page.as_ref().unwrap();
     assert!(p.members.is_empty() && p.next.is_some());
-    assert_eq!(p.omitted.as_ref().map(|o| o.count), Some(4));
+    assert_eq!(p.left_out.as_ref().map(|o| o.count), Some(4));
     assert_eq!(a.to_json(), body.to_jcs());
 }
 
 #[test]
-fn pages_without_omitted_are_unchanged() {
+fn pages_without_left_out_are_unchanged() {
     for body in [page(&["a", "b"], Some(NEXT)), page(&["a"], None), page(&[], None)] {
         let a = check(&body).unwrap_or_else(|e| panic!("{e}"));
-        assert!(a.page.as_ref().unwrap().omitted.is_none(), "nothing invented");
+        assert!(a.page.as_ref().unwrap().left_out.is_none(), "nothing invented");
         assert_eq!(a.to_json(), body.to_jcs());
-        assert!(body.get("omitted").is_none());
+        assert!(body.get("left_out").is_none());
     }
 }
 
@@ -161,23 +161,23 @@ fn a_page_built_with_the_typed_api_is_written_as_the_json_form() {
     let reasons =
         [("E_FORMULA_ABSENT".to_string(), 1u64), ("E_FORMULA_DIV_ZERO".to_string(), 1u64)].into_iter().collect();
     let p = SlicePage::new(slice(), vec![member("a"), member("b")], Some(NEXT.into()))
-        .with_omitted(Omitted::new(reasons).unwrap());
+        .with_left_out(LeftOut::new(reasons).unwrap());
     let hand = with(
         &page(&["a", "b"], Some(NEXT)),
-        "omitted",
+        "left_out",
         om(r#"{"count":2,"reasons":{"E_FORMULA_ABSENT":1,"E_FORMULA_DIV_ZERO":1}}"#),
     );
     assert_eq!(Answer::page(p).to_json(), hand.to_jcs());
-    assert_eq!(Omitted::new(Default::default()).unwrap_err().code(), ErrorCode::Envelope, "no reasons");
+    assert_eq!(LeftOut::new(Default::default()).unwrap_err().code(), ErrorCode::Envelope, "no reasons");
     let zero = [("E_FORMULA_ABSENT".to_string(), 0u64)].into_iter().collect();
-    assert_eq!(Omitted::new(zero).unwrap_err().code(), ErrorCode::Envelope, "a reason of 0");
+    assert_eq!(LeftOut::new(zero).unwrap_err().code(), ErrorCode::Envelope, "a reason of 0");
 }
 
 // ---- every malformed form is E_ENVELOPE --------------------------------------------------------------------------------
 
 fn refused(o: &str, why: &str) {
-    // The raw text of `omitted` goes into the body bytes: JCS would write 2.0 as 2 and hide the case.
-    let body = with(&page(&["a"], None), "omitted", Value::String("@@RAW@@".into()));
+    // The raw text of `left_out` goes into the body bytes: JCS would write 2.0 as 2 and hide the case.
+    let body = with(&page(&["a"], None), "left_out", Value::String("@@RAW@@".into()));
     let bytes = String::from_utf8(body.to_jcs()).unwrap().replace("\"@@RAW@@\"", o);
     match check_slice_answer(200, bytes.as_bytes(), &keys(), &request()) {
         Err(e) => assert_eq!(e.code(), ErrorCode::Envelope, "{why}: {e}"),
@@ -186,7 +186,7 @@ fn refused(o: &str, why: &str) {
 }
 
 #[test]
-fn every_malformed_omitted_is_e_envelope() {
+fn every_malformed_left_out_is_e_envelope() {
     refused(r#"{"count":0,"reasons":{"E_FORMULA_ABSENT":0}}"#, "count 0 (absent when none)");
     refused(r#"{"count":0,"reasons":{}}"#, "count 0, no reasons");
     refused(r#"{"count":"2","reasons":{"E_FORMULA_ABSENT":2}}"#, "count a string");
@@ -203,25 +203,25 @@ fn every_malformed_omitted_is_e_envelope() {
     refused(r#"{"count":2,"reasons":[2]}"#, "reasons an array");
     refused(r#"{"count":2,"reasons":{"E_FORMULA_ABSENT":2},"total":12}"#, "another member");
     refused(r#"{"count":2,"reasons":{"E_FORMULA_ABSENT":2},"detail":"x"}"#, "another member (detail)");
-    refused("2", "omitted a number");
-    refused("null", "omitted null");
-    refused(r#"[2]"#, "omitted an array");
-    refused(r#""two""#, "omitted a string");
+    refused("2", "left_out a number");
+    refused("null", "left_out null");
+    refused(r#"[2]"#, "left_out an array");
+    refused(r#""two""#, "left_out a string");
 }
 
 #[test]
-fn omitted_beside_another_unknown_member_of_the_page_is_still_refused() {
+fn left_out_beside_another_unknown_member_of_the_page_is_still_refused() {
     let o = om(r#"{"count":1,"reasons":{"E_FORMULA_ABSENT":1}}"#);
-    let body = with(&with(&page(&["a"], None), "omitted", o), "total", om("12"));
+    let body = with(&with(&page(&["a"], None), "left_out", o), "total", om("12"));
     assert_eq!(check(&body).unwrap_err().code(), ErrorCode::Envelope);
 }
 
 #[test]
-fn omitted_on_an_answer_that_is_not_a_page_is_e_envelope() {
-    // a single cell's envelope has no page: `omitted` is no member of it
+fn left_out_on_an_answer_that_is_not_a_page_is_e_envelope() {
+    // a single cell's envelope has no page: `left_out` is no member of it
     let a = member("a");
     let body =
-        with(&json::parse(&a.to_json()).unwrap(), "omitted", om(r#"{"count":1,"reasons":{"E_FORMULA_ABSENT":1}}"#));
+        with(&json::parse(&a.to_json()).unwrap(), "left_out", om(r#"{"count":1,"reasons":{"E_FORMULA_ABSENT":1}}"#));
     let r = datumesh_core::check_answer(
         200,
         &body.to_jcs(),
