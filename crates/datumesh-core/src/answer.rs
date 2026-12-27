@@ -5,8 +5,9 @@ use std::collections::BTreeMap;
 
 use crate::descriptor::cmp_lexical;
 use crate::envelope::{
-    check_job_and_poll_for, env_err, integer_member, quote, EnvelopeExtras, Fault, ForeignDetail, Outcome, Overrides,
-    Pending, Quote, Request, Resolution, ResolutionKind, Resolved, Shadows, Trust, BAD_REQUEST_CODES,
+    check_job_and_poll_for, check_stop_text, env_err, integer_member, quote, EnvelopeExtras, Fault, ForeignDetail,
+    Outcome, Overrides, Pending, Quote, Request, Resolution, ResolutionKind, Resolved, Shadows, Stopped, Trust,
+    BAD_REQUEST_CODES,
 };
 use crate::error::{Error, ErrorCode, Result};
 use crate::json::{self, Value};
@@ -110,9 +111,13 @@ impl AnswerOutcome {
             }
             // spec-0.7.0: receipt, trust and reason with a withdrawal, reason alone with a label's answer.
             // spec-0.7.1: mesh and name, with E_LISTED_ELSEWHERE only (5.5).
+            // Provisional: stop, with the fault E_FORMULA_STOP only.
             AnswerOutcome::NotCovered => (
                 &[],
-                &["fault", "error", "fn_hash", "mesh", "name", "reason", "receipt", "resolved", "shadows", "trust"],
+                &[
+                    "fault", "error", "fn_hash", "mesh", "name", "reason", "receipt", "resolved", "shadows", "stop",
+                    "trust",
+                ],
             ),
             AnswerOutcome::Unlicensed => (&[], &["fn_hash", "resolved", "shadows"]),
             AnswerOutcome::PaymentRequired => (&["quote"], &["fn_hash", "resolved", "shadows"]),
@@ -207,13 +212,24 @@ pub struct LeftOut {
     /// How many for each reason, at least 1 each: the fault or error code the cell's own answer
     /// carries, or its outcome.
     pub reasons: BTreeMap<String, u64>,
+    /// The texts of the cells that stopped (15.12), and how many gave each, at least 1: their sum is the
+    /// count of the reason `E_FORMULA_STOP`, and it is empty exactly without that reason. Provisional.
+    pub stops: BTreeMap<String, u64>,
 }
 
 impl LeftOut {
     /// The cells left out by `reasons`, their sum as the count. `E_ENVELOPE` when there are none, a
     /// reason counts 0, or one is neither a code an answer carries ([`ErrorCode`], [`Fault`]) nor an
-    /// outcome without a receipt to give.
+    /// outcome without a receipt to give; and for `E_FORMULA_STOP`, whose texts
+    /// [`with_stops`](LeftOut::with_stops) takes.
     pub fn new(reasons: BTreeMap<String, u64>) -> Result<LeftOut> {
+        LeftOut::with_stops(reasons, BTreeMap::new())
+    }
+
+    /// As [`new`](LeftOut::new), with the texts of the cells that stopped and how many gave each.
+    /// `E_ENVELOPE` also when they are not there exactly with the reason `E_FORMULA_STOP`, one counts 0 or
+    /// is not a stop's text ([`Stopped::new`]), or they do not add up to that reason. Provisional.
+    pub fn with_stops(reasons: BTreeMap<String, u64>, stops: BTreeMap<String, u64>) -> Result<LeftOut> {
         let at = "$.left_out.reasons";
         let mut count: u64 = 0;
         for (k, n) in &reasons {
@@ -233,19 +249,43 @@ impl LeftOut {
                 "count is from 1 to 2^53 - 1; left_out is absent when none was left out",
             );
         }
-        Ok(LeftOut { count, reasons })
+        let stopped = reasons.get(Fault::Stop.as_str()).copied().unwrap_or(0);
+        if (stopped == 0) != stops.is_empty() {
+            return env_err("$.left_out.stops", "stops is present exactly with the reason E_FORMULA_STOP");
+        }
+        let mut told: u64 = 0;
+        for (text, n) in &stops {
+            check_stop_text(text, "$.left_out.stops")?;
+            if *n == 0 {
+                return env_err("$.left_out.stops", "a stop counts at least 1");
+            }
+            told = told.saturating_add(*n);
+        }
+        if told != stopped {
+            return env_err("$.left_out.stops", "the stops add up to their reason");
+        }
+        Ok(LeftOut { count, reasons, stops })
     }
 
     fn from_value(v: &Value) -> Result<LeftOut> {
         let m = schema::object_or(v, "$.left_out", ErrorCode::Envelope, "left_out")?;
-        schema::exact(m, &["count", "reasons"], &[], "$.left_out", ErrorCode::Envelope)?;
+        schema::exact(m, &["count", "reasons"], &["stops"], "$.left_out", ErrorCode::Envelope)?;
         let count = integer_member(schema::get(m, "count"), "$.left_out.count")?;
         let rm = schema::object_or(schema::get(m, "reasons"), "$.left_out.reasons", ErrorCode::Envelope, "reasons")?;
         let mut reasons = BTreeMap::new();
         for (k, n) in rm {
             reasons.insert(k.clone(), integer_member(n, "$.left_out.reasons")?);
         }
-        let out = LeftOut::new(reasons)?;
+        let mut stops = BTreeMap::new();
+        if let Some(s) = schema::opt(m, "stops") {
+            for (text, n) in schema::object_or(s, "$.left_out.stops", ErrorCode::Envelope, "stops")? {
+                stops.insert(text.clone(), integer_member(n, "$.left_out.stops")?);
+            }
+            if stops.is_empty() {
+                return env_err("$.left_out.stops", "stops is absent when no cell stopped");
+            }
+        }
+        let out = LeftOut::with_stops(reasons, stops)?;
         if out.count != count {
             return env_err("$.left_out.count", "count is the sum of the reasons");
         }
@@ -254,10 +294,12 @@ impl LeftOut {
 
     fn to_value(&self) -> Value {
         let n = |x: u64| json::parse(x.to_string().as_bytes()).unwrap_or(Value::Null);
-        Value::Object(vec![
-            ("count".into(), n(self.count)),
-            ("reasons".into(), Value::Object(self.reasons.iter().map(|(k, x)| (k.clone(), n(*x))).collect())),
-        ])
+        let counts = |of: &BTreeMap<String, u64>| Value::Object(of.iter().map(|(k, x)| (k.clone(), n(*x))).collect());
+        let mut m = vec![("count".into(), n(self.count)), ("reasons".into(), counts(&self.reasons))];
+        if !self.stops.is_empty() {
+            m.push(("stops".into(), counts(&self.stops)));
+        }
+        Value::Object(m)
     }
 }
 
@@ -311,6 +353,9 @@ pub struct Answer {
     pub error: Option<ErrorCode>,
     /// The formula evaluation fault (`not_covered`).
     pub fault: Option<Fault>,
+    /// The text of the formula that stopped, and its cell (`not_covered`): exactly with [`Fault::Stop`].
+    /// Provisional.
+    pub stop: Option<Stopped>,
     /// What failed in reaching a foreign mesh: with `E_FOREIGN_UNAVAILABLE` only, and always
     /// with it (`error`, 502; `spec-0.4.3`).
     pub detail: Option<ForeignDetail>,
@@ -358,6 +403,7 @@ fn bare(outcome: AnswerOutcome) -> Answer {
         retry_after_seconds: None,
         error: None,
         fault: None,
+        stop: None,
         detail: None,
         fn_hash: None,
         pending: None,
@@ -485,6 +531,12 @@ impl Answer {
         Ok(Answer { reason: Some(reason.into()), ..bare(AnswerOutcome::NotCovered) })
     }
 
+    /// `not_covered` (404) with the fault `E_FORMULA_STOP` and `stop` (5.5, 15.12): a formula said that there
+    /// is no value, and why. Provisional.
+    pub fn stopped(stop: Stopped) -> Answer {
+        Answer { fault: Some(Fault::Stop), stop: Some(stop), ..bare(AnswerOutcome::NotCovered) }
+    }
+
     /// `unlicensed` (403).
     pub fn unlicensed() -> Answer {
         bare(AnswerOutcome::Unlicensed)
@@ -586,7 +638,8 @@ impl Answer {
     }
 
     /// A `not_covered` answer with a formula evaluation fault. Not checked here: a fault with
-    /// `error`, or on another outcome, fails [`check_answer`].
+    /// `error`, or on another outcome, fails [`check_answer`], and so does [`Fault::Stop`] without its text
+    /// ([`Answer::stopped`]).
     pub fn with_fault(self, fault: Fault) -> Answer {
         Answer { fault: Some(fault), ..self }
     }
@@ -711,6 +764,13 @@ impl Answer {
         if let Some(f) = self.fault {
             m.push(("fault".into(), s(f.as_str())));
         }
+        if let Some(x) = &self.stop {
+            let mut sm = vec![("text".to_string(), s(&x.text))];
+            if let Some(c) = &x.cell {
+                sm.push(("cell".into(), s(c)));
+            }
+            m.push(("stop".into(), Value::Object(sm)));
+        }
         if let Some(d) = self.detail {
             m.push(("detail".into(), s(d.as_str())));
         }
@@ -823,7 +883,7 @@ impl Answer {
             retry_after_seconds: self.retry_after_seconds,
             error: self.error,
         };
-        Ok((env, EnvelopeExtras { fault: self.fault, fn_hash: self.fn_hash, detail: self.detail }))
+        Ok((env, EnvelopeExtras { fault: self.fault, fn_hash: self.fn_hash, detail: self.detail, stop: self.stop }))
     }
 }
 
@@ -1373,6 +1433,17 @@ fn resolved_of(v: &Value) -> Result<Resolved> {
     Ok(out)
 }
 
+/// The `stop` member (5.5; provisional): exactly `text` and optionally `cell`, both non-empty strings.
+fn stop_of(v: &Value) -> Result<Stopped> {
+    let m = schema::object_or(v, "$.stop", ErrorCode::Envelope, "stop")?;
+    schema::exact(m, &["text"], &["cell"], "$.stop", ErrorCode::Envelope)?;
+    let stop = Stopped::new(schema::string_or(m, "text", "$.stop", ErrorCode::Envelope)?)?;
+    match schema::opt(m, "cell") {
+        None => Ok(stop),
+        Some(_) => stop.with_cell(schema::string_or(m, "cell", "$.stop", ErrorCode::Envelope)?),
+    }
+}
+
 fn check_members(m: &[(String, Value)], outcome: AnswerOutcome, ctx: &Ctx<'_>, is_page: bool) -> Result<Answer> {
     // 5.6 (provisional, the class layer): a slice of a computed function whose cells cannot be listed.
     let unbounded = matches!(ctx, Ctx::Slice(_))
@@ -1498,6 +1569,13 @@ fn check_members(m: &[(String, Value)], outcome: AnswerOutcome, ctx: &Ctx<'_>, i
             return env_err("$.fault", "E_WHATIF_NO_SOLUTION answers a whatif request with solve");
         }
         a.fault = Some(fault);
+    }
+    // Provisional (5.5, 15.12): stop, present exactly with E_FORMULA_STOP.
+    if let Some(x) = schema::opt(m, "stop") {
+        a.stop = Some(stop_of(x)?);
+    }
+    if (a.fault == Some(Fault::Stop)) != a.stop.is_some() {
+        return env_err("$.stop", "stop is present exactly with the fault E_FORMULA_STOP");
     }
     if let Some(h) = schema::opt(m, "fn_hash") {
         let h = h.as_str().unwrap_or("");

@@ -445,9 +445,11 @@ pub datumesh_core::Fault::Empty
 pub datumesh_core::Fault::Future
 pub datumesh_core::Fault::Key
 pub datumesh_core::Fault::Range
+pub datumesh_core::Fault::Stop
 pub datumesh_core::Fault::WhatifNoSolution
 impl datumesh_core::Fault
 pub const datumesh_core::Fault::ALL: &'static [datumesh_core::Fault]
+pub const datumesh_core::Fault::PROVISIONAL: &'static [datumesh_core::Fault]
 pub const fn datumesh_core::Fault::as_str(self) -> &'static str
 pub fn datumesh_core::Fault::from_code(&str) -> core::option::Option<datumesh_core::Fault>
 impl core::clone::Clone for datumesh_core::Fault
@@ -793,6 +795,7 @@ pub datumesh_core::Answer::resolved: core::option::Option<datumesh_core::Resolve
 pub datumesh_core::Answer::retry_after_seconds: core::option::Option<u64>
 pub datumesh_core::Answer::scenario: core::option::Option<datumesh_core::Scenario>
 pub datumesh_core::Answer::shadows: core::option::Option<datumesh_core::Shadows>
+pub datumesh_core::Answer::stop: core::option::Option<datumesh_core::Stopped>
 pub datumesh_core::Answer::superseded_by: core::option::Option<alloc::string::String>
 pub datumesh_core::Answer::trust: core::option::Option<datumesh_core::TrustLabel>
 pub datumesh_core::Answer::withdrawn: core::option::Option<datumesh_core::Withdrawal>
@@ -814,6 +817,7 @@ pub fn datumesh_core::Answer::rate_limited(u64) -> datumesh_core::Answer
 pub fn datumesh_core::Answer::scenario(datumesh_core::Scenario) -> datumesh_core::Answer
 pub fn datumesh_core::Answer::stale(datumesh_core::Receipt, datumesh_core::TrustLabel, u64) -> datumesh_core::Answer
 pub fn datumesh_core::Answer::status(&self) -> u16
+pub fn datumesh_core::Answer::stopped(datumesh_core::Stopped) -> datumesh_core::Answer
 pub fn datumesh_core::Answer::to_json(&self) -> alloc::vec::Vec<u8>
 pub fn datumesh_core::Answer::to_value(&self) -> datumesh_core::json::Value
 pub fn datumesh_core::Answer::unbounded_detail(&self) -> core::option::Option<&str>
@@ -1150,6 +1154,7 @@ impl core::marker::StructuralPartialEq for datumesh_core::Envelope
 pub datumesh_core::EnvelopeExtras::detail: core::option::Option<datumesh_core::ForeignDetail>
 pub datumesh_core::EnvelopeExtras::fault: core::option::Option<datumesh_core::Fault>
 pub datumesh_core::EnvelopeExtras::fn_hash: core::option::Option<alloc::string::String>
+pub datumesh_core::EnvelopeExtras::stop: core::option::Option<datumesh_core::Stopped>
 impl core::clone::Clone for datumesh_core::EnvelopeExtras
 pub fn datumesh_core::EnvelopeExtras::clone(&self) -> Self
 impl core::cmp::Eq for datumesh_core::EnvelopeExtras
@@ -1360,8 +1365,10 @@ pub fn datumesh_core::Keys::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::f
 #[non_exhaustive] pub struct datumesh_core::LeftOut
 pub datumesh_core::LeftOut::count: u64
 pub datumesh_core::LeftOut::reasons: alloc::collections::btree::map::BTreeMap<alloc::string::String, u64>
+pub datumesh_core::LeftOut::stops: alloc::collections::btree::map::BTreeMap<alloc::string::String, u64>
 impl datumesh_core::LeftOut
 pub fn datumesh_core::LeftOut::new(alloc::collections::btree::map::BTreeMap<alloc::string::String, u64>) -> datumesh_core::Result<datumesh_core::LeftOut>
+pub fn datumesh_core::LeftOut::with_stops(alloc::collections::btree::map::BTreeMap<alloc::string::String, u64>, alloc::collections::btree::map::BTreeMap<alloc::string::String, u64>) -> datumesh_core::Result<datumesh_core::LeftOut>
 impl core::clone::Clone for datumesh_core::LeftOut
 pub fn datumesh_core::LeftOut::clone(&self) -> Self
 impl core::cmp::Eq for datumesh_core::LeftOut
@@ -1822,6 +1829,22 @@ pub fn datumesh_core::Steward::eq(&self, &Self) -> bool
 impl core::fmt::Debug for datumesh_core::Steward
 pub fn datumesh_core::Steward::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for datumesh_core::Steward
+#[non_exhaustive] pub struct datumesh_core::Stopped
+pub datumesh_core::Stopped::cell: core::option::Option<alloc::string::String>
+pub datumesh_core::Stopped::text: alloc::string::String
+impl datumesh_core::Stopped
+pub fn datumesh_core::Stopped::new(&str) -> datumesh_core::Result<datumesh_core::Stopped>
+pub fn datumesh_core::Stopped::with_cell(self, &str) -> datumesh_core::Result<datumesh_core::Stopped>
+impl core::clone::Clone for datumesh_core::Stopped
+pub fn datumesh_core::Stopped::clone(&self) -> Self
+impl core::cmp::Eq for datumesh_core::Stopped
+impl core::cmp::PartialEq for datumesh_core::Stopped
+pub fn datumesh_core::Stopped::eq(&self, &Self) -> bool
+impl core::fmt::Debug for datumesh_core::Stopped
+pub fn datumesh_core::Stopped::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for datumesh_core::Stopped
+pub fn datumesh_core::Stopped::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::StructuralPartialEq for datumesh_core::Stopped
 pub struct datumesh_core::VerifyResult
 pub datumesh_core::VerifyResult::blob_checked: bool
 pub datumesh_core::VerifyResult::code: core::option::Option<datumesh_core::ErrorCode>

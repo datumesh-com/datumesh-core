@@ -102,7 +102,7 @@ pub use descriptor::{
 pub use envelope::{
     check_envelope, check_envelope_any, check_envelope_extras, AnyEnvelope, Envelope, EnvelopeExtras, Fault,
     ForeignDetail, InvalidRequest, Outcome, Pending, Quote, Request, Resolution, ResolutionKind, Resolved, Shadows,
-    Trust,
+    Stopped, Trust,
 };
 pub use error::{Error, ErrorCode, Result};
 pub use mesh::{resolve_mesh, MeshDoc, ResolvedMesh, Retrieval};

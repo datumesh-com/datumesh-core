@@ -3,6 +3,15 @@
 All notable changes to `datumesh-core`. The crate follows the specification revision named in
 each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
+## Unreleased: a formula that stops (SPEC 5.5, 5.6, 15.12; provisional)
+
+- **`Fault::Stop`** (`E_FORMULA_STOP`), in the new list `Fault::PROVISIONAL` and not in `Fault::ALL`, which stays as it was.
+- **`stop`**, the member that comes exactly with that fault: the new type **`Stopped`** (`text`, and optionally `cell`, the
+  canonical call of the cell whose own formula stopped), **`Answer::stopped`**, `Answer::stop` and `EnvelopeExtras::stop`.
+  The fault without the member, or the member without the fault, is `E_ENVELOPE`.
+- **`LeftOut::stops`**: the texts of the cells of a slice that stopped, and how many gave each; **`LeftOut::with_stops`**
+  makes one. `LeftOut::new` refuses the reason `E_FORMULA_STOP`, whose texts it does not have.
+
 ## Unreleased: several cells under one set of overrides (SPEC 5.9; provisional)
 
 - **`check_whatif_cells(status, body, keys, cells)`**: the answer to a `whatif` request with `cells`, checked as a batch's: an item

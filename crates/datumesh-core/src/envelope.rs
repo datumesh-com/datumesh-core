@@ -108,6 +108,9 @@ pub enum Fault {
     /// `E_PY_OUTPUT` (a `python` function, proposed): the returned table does not fit the
     /// signature.
     PyOutput,
+    /// `E_FORMULA_STOP` (5.5, 15.12). Provisional: a formula said that there is no value, with a text
+    /// ([`Stopped`]) that always comes with this fault.
+    Stop,
 }
 
 impl Fault {
@@ -128,6 +131,10 @@ impl Fault {
     /// was: a mesh without a Python runtime never answers one.
     pub const PYTHON: &'static [Fault] = &[Fault::PyInputUndeclared, Fault::PyRaised, Fault::PyValue, Fault::PyOutput];
 
+    /// The faults of the text that is not released yet, after [`ALL`](Self::ALL), which stays as it was.
+    /// Provisional.
+    pub const PROVISIONAL: &'static [Fault] = &[Fault::Stop];
+
     /// The code as written, e.g. `"E_FORMULA_DIV_ZERO"`.
     pub const fn as_str(self) -> &'static str {
         match self {
@@ -144,13 +151,14 @@ impl Fault {
             Fault::PyRaised => "E_PY_RAISED",
             Fault::PyValue => "E_PY_VALUE",
             Fault::PyOutput => "E_PY_OUTPUT",
+            Fault::Stop => "E_FORMULA_STOP",
         }
     }
 
     /// Looks a fault up by its code; `None` for any other text (a budget, a cycle or too deep
     /// an evaluation is not a fault but the mesh's failure, SPEC 5.5).
     pub fn from_code(text: &str) -> Option<Fault> {
-        Fault::ALL.iter().chain(Fault::PYTHON).copied().find(|f| f.as_str() == text)
+        Fault::ALL.iter().chain(Fault::PYTHON).chain(Fault::PROVISIONAL).copied().find(|f| f.as_str() == text)
     }
 }
 
@@ -158,6 +166,45 @@ impl core::fmt::Display for Fault {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.write_str(self.as_str())
     }
+}
+
+/// The `stop` member of a `not_covered` envelope (5.5, 15.12). Provisional: what the author of the formula
+/// that stopped wrote for the reader, and the cell it stands in. It is there exactly when the fault is
+/// [`Fault::Stop`].
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub struct Stopped {
+    /// The text of the `stop` that was reached, exactly as its formula writes it.
+    pub text: String,
+    /// The canonical call of the cell whose own formula stopped, in the form of [`Resolved::call`]. `None`
+    /// when the formula is no cell, or the reader may not receive that cell.
+    pub cell: Option<String>,
+}
+
+impl Stopped {
+    /// A stop with its text alone: not empty, valid by the string rules (3.5), at most 1024 bytes;
+    /// `E_ENVELOPE` otherwise. Provisional.
+    pub fn new(text: &str) -> Result<Stopped> {
+        check_stop_text(text, "$.stop.text")?;
+        Ok(Stopped { text: text.into(), cell: None })
+    }
+
+    /// With the canonical call of the cell that stopped, not empty (`E_ENVELOPE` otherwise). That it is
+    /// written in this form is the caller's to ensure. Provisional.
+    pub fn with_cell(self, call: &str) -> Result<Stopped> {
+        if call.is_empty() {
+            return env_err("$.stop.cell", "cell must not be empty");
+        }
+        Ok(Stopped { cell: Some(call.into()), ..self })
+    }
+}
+
+/// The text of a stop: as the reason of a withdrawal.
+pub(crate) fn check_stop_text(text: &str, path: &str) -> Result<()> {
+    if text.is_empty() {
+        return env_err(path, "the text of a stop must not be empty");
+    }
+    lexical::check_text(text, limits::SUMMARY, false, path).map_err(|e| e.recode(ErrorCode::Envelope))
 }
 
 /// What failed in reaching a foreign mesh (SPEC 5.5, `spec-0.4.3`): the `detail` member, required
@@ -228,6 +275,8 @@ pub struct EnvelopeExtras {
     pub fn_hash: Option<String>,
     /// What failed in reaching a foreign mesh, with `E_FOREIGN_UNAVAILABLE` (`spec-0.4.3`).
     pub detail: Option<ForeignDetail>,
+    /// The text of a formula that stopped, and its cell: exactly with [`Fault::Stop`]. Provisional.
+    pub stop: Option<Stopped>,
 }
 
 /// The `kind` of one resolution of a short call (16.7, `spec-0.5.0`).
