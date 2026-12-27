@@ -7,9 +7,10 @@ each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
 - **`check_whatif_cells(status, body, keys, cells)`**: the answer to a `whatif` request with `cells`, checked as a batch's: an item
   `{envelope, request, status}` for each cell in the order asked, its `request` the text sent, all scenarios of one asof.
-  Beside a scenario an item may also have `not_reached`, the lists the overrides do not reach; its form is checked, its
-  content is the mesh's statement. The
-  conformance runner takes the vector kind `whatif-cells`.
+  Beside a scenario an item may also have `lists_missed`, the lists the overrides do not reach; its form is checked, its
+  content is the mesh's statement, and the checker hands it on: **`Answer::lists_missed`** (`Vec<ListMissed>`, empty
+  otherwise; not a member of the envelope, so `to_value` and `to_json` never write it) and the new type **`ListMissed`**
+  (`list`, `not_added`, `not_removed`). The conformance runner takes the vector kind `whatif-cells`.
 
 ## Unreleased: the describe answer of a class with an inherited method
 
@@ -19,9 +20,9 @@ each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
 ## Unreleased: reserved method names (the class layer, SPEC 16.3)
 
-- **`extent.from`** (16.1, provisional): a class may name the stored methods that make its objects exist, as a list of method
+- **`extent.objects_from`** (16.1, provisional): a class may name the stored methods that make its objects exist, as a list of method
   names, ascending and unique, never with `extent.keys`. `define_class` checks that each is a stored method of the flattened
-  class that takes exactly its keys (`E_CLASS_MEMBER`). New: `ClassExtent::from`. A class without it keeps its hash.
+  class that takes exactly its keys (`E_CLASS_MEMBER`). New: `ClassExtent::objects_from`. A class without it keeps its hash.
 
 - **Method names beginning `super_` are reserved** for the methods define makes for `super`. `define_class` refuses one in a
   class as its author writes it (`E_CLASS_MEMBER`), unless the caller made it and names it with
@@ -36,9 +37,9 @@ each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
 ## Unreleased: a slice of a computed function (the class layer, SPEC 5.6; provisional)
 
-- **A page's `omitted`** (`Omitted`: `count` and `reasons`), the cells of the page's range that gave no member:
-  `check_slice_answer` reads it into `SlicePage::omitted` and holds it to 5.6 (each reason a code or an outcome, at least 1,
-  the sum the count), and `SlicePage::with_omitted` writes it. `SlicePage::new` is as it was. 0.4.1 refuses such a page.
+- **A page's `left_out`** (`LeftOut`: `count` and `reasons`), the cells of the page's range that gave no member:
+  `check_slice_answer` reads it into `SlicePage::left_out` and holds it to 5.6 (each reason a code or an outcome, at least 1,
+  the sum the count), and `SlicePage::with_left_out` writes it. `SlicePage::new` is as it was. 0.4.1 refuses such a page.
 - **`bad_request` with `E_FORMULA_UNBOUNDED`** and an optional `detail` (at most 1024 bytes), in an answer of the slice
   endpoint only: `Answer::unbounded_slice`, `is_unbounded_slice`, `unbounded_detail`. It is a formula code, so it is not an
   `ErrorCode` and `Answer::error` is `None`.

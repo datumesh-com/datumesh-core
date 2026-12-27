@@ -782,6 +782,7 @@ pub datumesh_core::Answer::detail: core::option::Option<datumesh_core::ForeignDe
 pub datumesh_core::Answer::error: core::option::Option<datumesh_core::ErrorCode>
 pub datumesh_core::Answer::fault: core::option::Option<datumesh_core::Fault>
 pub datumesh_core::Answer::fn_hash: core::option::Option<alloc::string::String>
+pub datumesh_core::Answer::lists_missed: alloc::vec::Vec<datumesh_core::ListMissed>
 pub datumesh_core::Answer::outcome: datumesh_core::AnswerOutcome
 pub datumesh_core::Answer::page: core::option::Option<datumesh_core::SlicePage>
 pub datumesh_core::Answer::pending: core::option::Option<datumesh_core::Pending>
@@ -956,8 +957,8 @@ impl core::fmt::Debug for datumesh_core::ClassEnv
 pub fn datumesh_core::ClassEnv::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct datumesh_core::ClassExtent
 pub datumesh_core::ClassExtent::exists: core::option::Option<alloc::string::String>
-pub datumesh_core::ClassExtent::from: alloc::vec::Vec<alloc::string::String>
 pub datumesh_core::ClassExtent::keys: core::option::Option<alloc::string::String>
+pub datumesh_core::ClassExtent::objects_from: alloc::vec::Vec<alloc::string::String>
 impl core::clone::Clone for datumesh_core::ClassExtent
 pub fn datumesh_core::ClassExtent::clone(&self) -> Self
 impl core::cmp::Eq for datumesh_core::ClassExtent
@@ -1356,6 +1357,31 @@ impl core::default::Default for datumesh_core::Keys
 pub fn datumesh_core::Keys::default() -> Self
 impl core::fmt::Debug for datumesh_core::Keys
 pub fn datumesh_core::Keys::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+#[non_exhaustive] pub struct datumesh_core::LeftOut
+pub datumesh_core::LeftOut::count: u64
+pub datumesh_core::LeftOut::reasons: alloc::collections::btree::map::BTreeMap<alloc::string::String, u64>
+impl datumesh_core::LeftOut
+pub fn datumesh_core::LeftOut::new(alloc::collections::btree::map::BTreeMap<alloc::string::String, u64>) -> datumesh_core::Result<datumesh_core::LeftOut>
+impl core::clone::Clone for datumesh_core::LeftOut
+pub fn datumesh_core::LeftOut::clone(&self) -> Self
+impl core::cmp::Eq for datumesh_core::LeftOut
+impl core::cmp::PartialEq for datumesh_core::LeftOut
+pub fn datumesh_core::LeftOut::eq(&self, &Self) -> bool
+impl core::fmt::Debug for datumesh_core::LeftOut
+pub fn datumesh_core::LeftOut::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for datumesh_core::LeftOut
+#[non_exhaustive] pub struct datumesh_core::ListMissed
+pub datumesh_core::ListMissed::list: datumesh_core::Slice
+pub datumesh_core::ListMissed::not_added: alloc::vec::Vec<datumesh_core::Cell>
+pub datumesh_core::ListMissed::not_removed: alloc::vec::Vec<datumesh_core::Cell>
+impl core::clone::Clone for datumesh_core::ListMissed
+pub fn datumesh_core::ListMissed::clone(&self) -> Self
+impl core::cmp::Eq for datumesh_core::ListMissed
+impl core::cmp::PartialEq for datumesh_core::ListMissed
+pub fn datumesh_core::ListMissed::eq(&self, &Self) -> bool
+impl core::fmt::Debug for datumesh_core::ListMissed
+pub fn datumesh_core::ListMissed::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for datumesh_core::ListMissed
 pub struct datumesh_core::Manifest
 impl datumesh_core::Manifest
 pub fn datumesh_core::Manifest::canonical(&self) -> alloc::vec::Vec<u8>
@@ -1435,19 +1461,6 @@ pub fn datumesh_core::ObjectKey::eq(&self, &Self) -> bool
 impl core::fmt::Debug for datumesh_core::ObjectKey
 pub fn datumesh_core::ObjectKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for datumesh_core::ObjectKey
-#[non_exhaustive] pub struct datumesh_core::Omitted
-pub datumesh_core::Omitted::count: u64
-pub datumesh_core::Omitted::reasons: alloc::collections::btree::map::BTreeMap<alloc::string::String, u64>
-impl datumesh_core::Omitted
-pub fn datumesh_core::Omitted::new(alloc::collections::btree::map::BTreeMap<alloc::string::String, u64>) -> datumesh_core::Result<datumesh_core::Omitted>
-impl core::clone::Clone for datumesh_core::Omitted
-pub fn datumesh_core::Omitted::clone(&self) -> Self
-impl core::cmp::Eq for datumesh_core::Omitted
-impl core::cmp::PartialEq for datumesh_core::Omitted
-pub fn datumesh_core::Omitted::eq(&self, &Self) -> bool
-impl core::fmt::Debug for datumesh_core::Omitted
-pub fn datumesh_core::Omitted::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::marker::StructuralPartialEq for datumesh_core::Omitted
 #[non_exhaustive] pub struct datumesh_core::Pending
 pub datumesh_core::Pending::estimate_seconds: u64
 pub datumesh_core::Pending::job: alloc::string::String
@@ -1730,13 +1743,13 @@ impl core::hash::Hash for datumesh_core::Slice
 pub fn datumesh_core::Slice::hash<__H: core::hash::Hasher>(&self, &mut __H)
 impl core::marker::StructuralPartialEq for datumesh_core::Slice
 #[non_exhaustive] pub struct datumesh_core::SlicePage
+pub datumesh_core::SlicePage::left_out: core::option::Option<datumesh_core::LeftOut>
 pub datumesh_core::SlicePage::members: alloc::vec::Vec<datumesh_core::Answer>
 pub datumesh_core::SlicePage::next: core::option::Option<alloc::string::String>
-pub datumesh_core::SlicePage::omitted: core::option::Option<datumesh_core::Omitted>
 pub datumesh_core::SlicePage::slice: datumesh_core::Slice
 impl datumesh_core::SlicePage
 pub fn datumesh_core::SlicePage::new(datumesh_core::Slice, alloc::vec::Vec<datumesh_core::Answer>, core::option::Option<alloc::string::String>) -> datumesh_core::SlicePage
-pub fn datumesh_core::SlicePage::with_omitted(self, datumesh_core::Omitted) -> datumesh_core::SlicePage
+pub fn datumesh_core::SlicePage::with_left_out(self, datumesh_core::LeftOut) -> datumesh_core::SlicePage
 impl core::clone::Clone for datumesh_core::SlicePage
 pub fn datumesh_core::SlicePage::clone(&self) -> Self
 impl core::cmp::Eq for datumesh_core::SlicePage

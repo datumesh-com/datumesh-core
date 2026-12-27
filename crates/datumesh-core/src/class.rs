@@ -53,9 +53,9 @@ pub struct ClassExtent {
     pub exists: Option<String>,
     /// `keys`: a stored function whose recorded cells are the class's objects.
     pub keys: Option<String>,
-    /// `from` (the class layer): names of the class's stored methods that take exactly its keys; the
+    /// `objects_from` (the class layer): names of the class's stored methods that take exactly its keys; the
     /// class's objects are the keys of their cells that have a value. Ascending, unique; never with `keys`.
-    pub from: Vec<String>,
+    pub objects_from: Vec<String>,
 }
 
 /// A class descriptor (16.1): as an author writes it ([`ClassDescriptor::from_json`], which
@@ -180,8 +180,8 @@ impl ClassDescriptor {
             if let Some(x) = &e.keys {
                 em.push(("keys".to_string(), Value::String(x.clone())));
             }
-            if !e.from.is_empty() {
-                em.push(("from".to_string(), strings(&e.from)));
+            if !e.objects_from.is_empty() {
+                em.push(("objects_from".to_string(), strings(&e.objects_from)));
             }
             m.push(("extent".into(), Value::Object(em)));
         }
@@ -284,11 +284,11 @@ fn class_structure(v: &Value) -> Result<()> {
         if em.is_empty() {
             return err(ErrorCode::Schema, "$.extent", "an optional member is absent, not empty");
         }
-        schema::exact(em, &[], &["exists", "keys", "from"], "$.extent", ErrorCode::Schema)?;
+        schema::exact(em, &[], &["exists", "keys", "objects_from"], "$.extent", ErrorCode::Schema)?;
         for (k, x) in em {
-            if k == "from" {
-                if string_array(x, "$.extent.from")?.is_empty() {
-                    return err(ErrorCode::Schema, "$.extent.from", "an optional member is absent, not empty");
+            if k == "objects_from" {
+                if string_array(x, "$.extent.objects_from")?.is_empty() {
+                    return err(ErrorCode::Schema, "$.extent.objects_from", "an optional member is absent, not empty");
                 }
                 continue;
             }
@@ -484,7 +484,7 @@ fn class_canonical(v: &Value) -> Result<ClassDescriptor> {
         Some(e) => {
             let em = schema::object(e, "$.extent")?;
             let mut out = ClassExtent::default();
-            for (k, x) in em.iter().filter(|(k, _)| k != "from") {
+            for (k, x) in em.iter().filter(|(k, _)| k != "objects_from") {
                 let Value::String(x) = x else { return err(ErrorCode::Schema, "$.extent", "a function hash") };
                 lexical::check_hex(x, 64, &format!("$.extent.{k}"))?;
                 match k.as_str() {
@@ -492,22 +492,26 @@ fn class_canonical(v: &Value) -> Result<ClassDescriptor> {
                     _ => out.keys = Some(x.clone()),
                 }
             }
-            if let Some(a) = schema::opt(em, "from") {
-                let p = "$.extent.from";
+            if let Some(a) = schema::opt(em, "objects_from") {
+                let p = "$.extent.objects_from";
                 let items = string_array(a, p)?;
                 for name in &items {
                     lexical::check_name(name, p)?;
                 }
                 ascending_unique(&items, p)?;
                 if out.keys.is_some() {
-                    return err(ErrorCode::ClassMember, p, "from and keys are two lists of the same objects");
+                    return err(ErrorCode::ClassMember, p, "objects_from and keys are two lists of the same objects");
                 }
-                out.from = items.iter().map(|s| s.to_string()).collect();
+                out.objects_from = items.iter().map(|s| s.to_string()).collect();
                 // A class with a parent may name an inherited method, which its own source does not have:
                 // define looks at the flattened methods (16.2 step 7).
-                for name in &out.from {
+                for name in &out.objects_from {
                     if parent.is_none() && !methods.contains_key(name) {
-                        return err(ErrorCode::ClassMember, p, format!("from names a method of the class: {name}"));
+                        return err(
+                            ErrorCode::ClassMember,
+                            p,
+                            format!("objects_from names a method of the class: {name}"),
+                        );
                     }
                 }
             }
@@ -614,7 +618,7 @@ impl ClassEnv {
 /// 5. the flattened descriptor, by 16.1;
 /// 6. the methods in JCS order of names (`E_CLASS_METHOD`; the lookup method's own rule is
 ///    `E_CLASS_MEMBER`);
-/// 7. `extent`: its functions, and the methods `from` names (`E_CLASS_MEMBER`);
+/// 7. `extent`: its functions, and the methods `objects_from` names (`E_CLASS_MEMBER`);
 /// 8. `implements` (`E_CLASS_INTERFACE`).
 pub fn define_class(name: &str, descriptor_json: &[u8], env: &ClassEnv) -> Result<ClassDescriptor> {
     // 1. the name, and the owner
@@ -712,9 +716,9 @@ pub fn define_class(name: &str, descriptor_json: &[u8], env: &ClassEnv) -> Resul
     }
     // 7. the extent functions take the class keys, and so do the methods its list is made from
     if let Some(ext) = &flat.extent {
-        for m in &ext.from {
-            let p = "$.extent.from";
-            let bad = |why: &str| err(ErrorCode::ClassMember, p, format!("from: {m} {why}"));
+        for m in &ext.objects_from {
+            let p = "$.extent.objects_from";
+            let bad = |why: &str| err(ErrorCode::ClassMember, p, format!("objects_from: {m} {why}"));
             let Some(f) = flat.methods.get(m).and_then(|h| env.function(h)) else {
                 return bad("is not a method of the class");
             };

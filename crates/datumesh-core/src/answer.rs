@@ -179,20 +179,20 @@ pub struct SlicePage {
     /// The URL of the following page; `None` on the last.
     pub next: Option<String>,
     /// For a slice of a computed function, the cells of this page's range that gave no member
-    /// (`omitted`, 5.6; provisional, the class layer); `None` when none was left out.
-    pub omitted: Option<Omitted>,
+    /// (`left_out`, 5.6; provisional, the class layer); `None` when none was left out.
+    pub left_out: Option<LeftOut>,
 }
 
 impl SlicePage {
     /// A page of `members` of `slice`, with `next` when there is a following page. Not checked
     /// until written and checked back.
     pub fn new(slice: Slice, members: Vec<Answer>, next: Option<String>) -> SlicePage {
-        SlicePage { slice, members, next, omitted: None }
+        SlicePage { slice, members, next, left_out: None }
     }
 
     /// The page saying which cells of its range gave no member (5.6; provisional, the class layer).
-    pub fn with_omitted(self, omitted: Omitted) -> SlicePage {
-        SlicePage { omitted: Some(omitted), ..self }
+    pub fn with_left_out(self, left_out: LeftOut) -> SlicePage {
+        SlicePage { left_out: Some(left_out), ..self }
     }
 }
 
@@ -201,7 +201,7 @@ impl SlicePage {
 /// pages add up to the whole slice's.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
-pub struct Omitted {
+pub struct LeftOut {
     /// How many: at least 1, the sum of `reasons`.
     pub count: u64,
     /// How many for each reason, at least 1 each: the fault or error code the cell's own answer
@@ -209,12 +209,12 @@ pub struct Omitted {
     pub reasons: BTreeMap<String, u64>,
 }
 
-impl Omitted {
+impl LeftOut {
     /// The cells left out by `reasons`, their sum as the count. `E_ENVELOPE` when there are none, a
     /// reason counts 0, or one is neither a code an answer carries ([`ErrorCode`], [`Fault`]) nor an
     /// outcome without a receipt to give.
-    pub fn new(reasons: BTreeMap<String, u64>) -> Result<Omitted> {
-        let at = "$.omitted.reasons";
+    pub fn new(reasons: BTreeMap<String, u64>) -> Result<LeftOut> {
+        let at = "$.left_out.reasons";
         let mut count: u64 = 0;
         for (k, n) in &reasons {
             let outcome = AnswerOutcome::from_name(k)
@@ -228,23 +228,26 @@ impl Omitted {
             count = count.saturating_add(*n);
         }
         if count == 0 || count > limits::BLOB_LENGTH {
-            return env_err("$.omitted.count", "count is from 1 to 2^53 - 1; omitted is absent when none was left out");
+            return env_err(
+                "$.left_out.count",
+                "count is from 1 to 2^53 - 1; left_out is absent when none was left out",
+            );
         }
-        Ok(Omitted { count, reasons })
+        Ok(LeftOut { count, reasons })
     }
 
-    fn from_value(v: &Value) -> Result<Omitted> {
-        let m = schema::object_or(v, "$.omitted", ErrorCode::Envelope, "omitted")?;
-        schema::exact(m, &["count", "reasons"], &[], "$.omitted", ErrorCode::Envelope)?;
-        let count = integer_member(schema::get(m, "count"), "$.omitted.count")?;
-        let rm = schema::object_or(schema::get(m, "reasons"), "$.omitted.reasons", ErrorCode::Envelope, "reasons")?;
+    fn from_value(v: &Value) -> Result<LeftOut> {
+        let m = schema::object_or(v, "$.left_out", ErrorCode::Envelope, "left_out")?;
+        schema::exact(m, &["count", "reasons"], &[], "$.left_out", ErrorCode::Envelope)?;
+        let count = integer_member(schema::get(m, "count"), "$.left_out.count")?;
+        let rm = schema::object_or(schema::get(m, "reasons"), "$.left_out.reasons", ErrorCode::Envelope, "reasons")?;
         let mut reasons = BTreeMap::new();
         for (k, n) in rm {
-            reasons.insert(k.clone(), integer_member(n, "$.omitted.reasons")?);
+            reasons.insert(k.clone(), integer_member(n, "$.left_out.reasons")?);
         }
-        let out = Omitted::new(reasons)?;
+        let out = LeftOut::new(reasons)?;
         if out.count != count {
-            return env_err("$.omitted.count", "count is the sum of the reasons");
+            return env_err("$.left_out.count", "count is the sum of the reasons");
         }
         Ok(out)
     }
@@ -256,6 +259,20 @@ impl Omitted {
             ("reasons".into(), Value::Object(self.reasons.iter().map(|(k, x)| (k.clone(), n(*x))).collect())),
         ])
     }
+}
+
+/// One list the overrides of a what-if of several cells do not reach (5.9, provisional), as the mesh states it beside an
+/// answer: a list of cells (a slice) and the cells the overrides would have added to it or taken from it, had they
+/// reached it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct ListMissed {
+    /// The list: a slice of cells.
+    pub list: Slice,
+    /// The cells not added to the list, ascending by cell id.
+    pub not_added: Vec<Cell>,
+    /// The cells not removed from the list, ascending by cell id.
+    pub not_removed: Vec<Cell>,
 }
 
 /// `E_FORMULA_UNBOUNDED` (15.11), as a `bad_request` of the slice endpoint carries it (5.6; provisional,
@@ -313,6 +330,10 @@ pub struct Answer {
     pub scenario: Option<Scenario>,
     /// The path of an evaluation cycle (`error` with `E_EVAL_UNAVAILABLE`, 5.5, `spec-0.6.0`).
     pub cycle: Option<Cycle>,
+    /// What the mesh said beside this answer in a what-if of several cells (`lists_missed` of the item, 5.9,
+    /// provisional): the lists the overrides do not reach. Empty otherwise. Not a member of the envelope, so
+    /// [`Answer::to_value`] and [`Answer::to_json`] never write it; only [`check_whatif_cells`] fills it.
+    pub lists_missed: Vec<ListMissed>,
     /// The origin of the listed name's host (`not_covered` with `E_LISTED_ELSEWHERE` only, 5.5, `spec-0.7.1`).
     mesh: Option<String>,
     /// The full function name that is listed from another mesh (`not_covered` with `E_LISTED_ELSEWHERE` only,
@@ -345,6 +366,7 @@ fn bare(outcome: AnswerOutcome) -> Answer {
         shadows: None,
         scenario: None,
         cycle: None,
+        lists_missed: Vec::new(),
         mesh: None,
         name: None,
         unbounded: None,
@@ -746,8 +768,8 @@ impl Answer {
             if let Some(x) = &p.next {
                 m.push(("next".into(), s(x)));
             }
-            if let Some(o) = &p.omitted {
-                m.push(("omitted".into(), o.to_value()));
+            if let Some(o) = &p.left_out {
+                m.push(("left_out".into(), o.to_value()));
             }
         }
         Value::Object(m)
@@ -970,8 +992,8 @@ pub fn check_batch(status: u16, body: &[u8], keys: &Keys, requests: &[Request]) 
 
 /// Checks the answer to a `whatif` request of several cells (5.9, provisional) as a batch's ([`check_batch`]): for 200, an
 /// array with one `{envelope, request, status}` per cell, in the order asked, each `request` the text sent. Beside a
-/// scenario an item may have `not_reached`, the lists the overrides do not reach: its form is checked, and what it says is
-/// the mesh's statement, which the [`Batch`] does not carry. `cells` is each
+/// scenario an item may have `lists_missed`, the lists the overrides do not reach: its form is checked, and what it says is
+/// the mesh's statement, which the [`Batch`] hands on in [`Answer::lists_missed`]. `cells` is each
 /// cell's text and its request description, all with the same overrides and asof and with no solve
 /// ([`InvalidRequest`](crate::InvalidRequest) otherwise: the caller's error). The scenarios state one asof (`E_ENVELOPE`).
 pub fn check_whatif_cells(
@@ -1027,26 +1049,29 @@ fn check_items(status: u16, body: &[u8], keys: &Keys, requests: Vec<(Option<&str
         return env_err("$", format!("{} items for {} requests", items.len(), requests.len()));
     }
     let mut parts = Vec::with_capacity(items.len());
+    let mut missed = Vec::with_capacity(items.len());
     for (i, (item, (text, _))) in items.iter().zip(&requests).enumerate() {
         let p = format!("$[{i}]");
         let m = schema::object_or(item, &p, ErrorCode::Envelope, "an item")?;
+        let mut item_missed = Vec::new();
         match text {
             None => schema::exact(m, &["envelope", "status"], &[], &p, ErrorCode::Envelope)?,
             Some(text) => {
-                schema::exact(m, &["envelope", "request", "status"], &["not_reached"], &p, ErrorCode::Envelope)?;
+                schema::exact(m, &["envelope", "request", "status"], &["lists_missed"], &p, ErrorCode::Envelope)?;
                 if schema::get(m, "request").as_str() != Some(text) {
                     return env_err(&format!("{p}.request"), "an item's request is the text sent, in request order");
                 }
-                if let Some(lists) = schema::opt(m, "not_reached") {
-                    let p = format!("{p}.not_reached");
+                if let Some(lists) = schema::opt(m, "lists_missed") {
+                    let p = format!("{p}.lists_missed");
                     let outcome = schema::get(m, "envelope").get("outcome").and_then(Value::as_str);
                     if outcome != Some(AnswerOutcome::Scenario.as_str()) {
-                        return env_err(&p, "not_reached stands only beside a scenario");
+                        return env_err(&p, "lists_missed stands only beside a scenario");
                     }
-                    check_not_reached(lists, &p)?;
+                    item_missed = check_lists_missed(lists, &p)?;
                 }
             }
         }
+        missed.push(item_missed);
         let st = integer_member(schema::get(m, "status"), &format!("{p}.status"))?;
         if !(100..=599).contains(&st) {
             return env_err(&format!("{p}.status"), "an item's status is 100-599");
@@ -1057,31 +1082,38 @@ fn check_items(status: u16, body: &[u8], keys: &Keys, requests: Vec<(Option<&str
         parts
             .into_iter()
             .zip(requests)
+            .zip(missed)
             .enumerate()
-            .map(|(i, ((env, st), (_, req)))| check_value(st, env, keys, &Ctx::Cell(req), &format!("$[{i}].envelope")))
+            .map(|(i, (((env, st), (_, req)), lists))| {
+                check_value(st, env, keys, &Ctx::Cell(req), &format!("$[{i}].envelope"))
+                    .map(|answer| Answer { lists_missed: lists, ..answer })
+            })
             .collect(),
     ))
 }
 
-/// The form of an item's `not_reached` (5.9, provisional): a non-empty array of `{list, not_added, not_removed}`, each list
-/// a slice of cells, ascending by slice id; its cells ascending by cell id, at least one in the two arrays together.
-fn check_not_reached(v: &Value, path: &str) -> Result<()> {
+/// The form of an item's `lists_missed` (5.9, provisional): a non-empty array of `{list, not_added, not_removed}`, each list
+/// a slice of cells, ascending by slice id; its cells ascending by cell id, at least one in the two arrays together. The
+/// lists, as read.
+fn check_lists_missed(v: &Value, path: &str) -> Result<Vec<ListMissed>> {
     let lists = match v {
         Value::Array(lists) if !lists.is_empty() => lists,
-        _ => return env_err(path, "not_reached is a non-empty array"),
+        _ => return env_err(path, "lists_missed is a non-empty array"),
     };
+    let mut out = Vec::with_capacity(lists.len());
     let mut last: Option<String> = None;
     for (i, item) in lists.iter().enumerate() {
         let p = format!("{path}[{i}]");
-        let m = schema::object_or(item, &p, ErrorCode::Envelope, "a list not reached")?;
+        let m = schema::object_or(item, &p, ErrorCode::Envelope, "a list missed")?;
         schema::exact(m, &["list", "not_added", "not_removed"], &[], &p, ErrorCode::Envelope)?;
         let list = Slice::from_value(schema::get(m, "list"))
             .map_err(|e| nested(e.recode(ErrorCode::Envelope), &format!("{p}.list")))?;
         if list.is_version_slice() {
-            return env_err(&format!("{p}.list"), "a list not reached is a slice of cells");
+            return env_err(&format!("{p}.list"), "a list missed is a slice of cells");
         }
         let mut named = 0;
-        for k in ["not_added", "not_removed"] {
+        let mut sides = [Vec::new(), Vec::new()];
+        for (k, side) in ["not_added", "not_removed"].into_iter().zip(sides.iter_mut()) {
             let Value::Array(cells) = schema::get(m, k) else {
                 return env_err(&format!("{p}.{k}"), "an array of cells");
             };
@@ -1089,18 +1121,22 @@ fn check_not_reached(v: &Value, path: &str) -> Result<()> {
             let mut prev = None;
             for (j, c) in cells.iter().enumerate() {
                 let cp = format!("{p}.{k}[{j}]");
-                ascending(&mut prev, cell_of(c, &cp)?.id(), &cp)?;
+                let cell = cell_of(c, &cp)?;
+                ascending(&mut prev, cell.id(), &cp)?;
+                side.push(cell);
             }
         }
         if named == 0 {
-            return env_err(&p, "a list not reached names a cell");
+            return env_err(&p, "a list missed names a cell");
         }
         if last.as_deref().is_some_and(|q| q >= list.id()) {
             return env_err(&p, "the lists are distinct and sorted by slice id");
         }
         last = Some(list.id().to_string());
+        let [not_added, not_removed] = sides;
+        out.push(ListMissed { list, not_added, not_removed });
     }
-    Ok(())
+    Ok(out)
 }
 
 /// A batch answer's body (5.7): one `{envelope, status}` per answer, in order.
@@ -1323,7 +1359,7 @@ fn check_members(m: &[(String, Value)], outcome: AnswerOutcome, ctx: &Ctx<'_>, i
         && outcome == AnswerOutcome::BadRequest
         && schema::opt(m, "error").and_then(Value::as_str) == Some(UNBOUNDED);
     let (req, opt): (&[&str], &[&str]) = if is_page {
-        (&["members", "slice"], &["next", "fn_hash", "omitted"])
+        (&["members", "slice"], &["next", "fn_hash", "left_out"])
     } else if unbounded {
         (&["error"], &["detail", "fn_hash"])
     } else {
@@ -1457,8 +1493,8 @@ fn check_members(m: &[(String, Value)], outcome: AnswerOutcome, ctx: &Ctx<'_>, i
             );
         }
     }
-    if let Some(o) = schema::opt(m, "omitted") {
-        Omitted::from_value(o)?;
+    if let Some(o) = schema::opt(m, "left_out") {
+        LeftOut::from_value(o)?;
     }
     Ok(a)
 }
@@ -1604,7 +1640,7 @@ fn check_page(m: &[(String, Value)], mut a: Answer, keys: &Keys, req: &SliceRequ
     };
     let slice = Slice::from_value(schema::get(m, "slice")).map_err(|e| e.recode(ErrorCode::Envelope))?;
     let next = schema::opt(m, "next").and_then(Value::as_str).map(String::from);
-    let omitted = schema::opt(m, "omitted").map(Omitted::from_value).transpose()?;
+    let left_out = schema::opt(m, "left_out").map(LeftOut::from_value).transpose()?;
     // 2. The page: the slice, its fn_hash, next, the cursor.
     if slice.id() != req.slice_id {
         return env_err("$.slice", "the page is of another slice than the one requested");
@@ -1672,7 +1708,7 @@ fn check_page(m: &[(String, Value)], mut a: Answer, keys: &Keys, req: &SliceRequ
         ma.receipt = Some(r);
         out.push(ma);
     }
-    a.page = Some(SlicePage { slice, members: out, next, omitted });
+    a.page = Some(SlicePage { slice, members: out, next, left_out });
     Ok(a)
 }
 

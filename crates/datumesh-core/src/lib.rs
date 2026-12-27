@@ -86,7 +86,7 @@ mod verify;
 
 pub use answer::{
     batch_body, check_answer, check_batch, check_slice_answer, check_whatif_cells, Answer, AnswerOutcome, Batch, Cycle,
-    CycleFix, Omitted, Scenario, SlicePage, SliceRequest, Solved, TrustLabel,
+    CycleFix, LeftOut, ListMissed, Scenario, SlicePage, SliceRequest, Solved, TrustLabel,
 };
 pub use class::{define_class, is_reserved_method, ClassDescriptor, ClassEnv, ClassExtent, ClassKey, Steward};
 pub use crypto::{key_id, sha256, sha256_hex, verify_ed25519};
