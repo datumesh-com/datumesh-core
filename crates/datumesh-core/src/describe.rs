@@ -318,9 +318,11 @@ const DESCRIBE_DEFINED: &[&str] = &[
     "facets",
     "fn",
     "fn_hash",
+    "from_parent",
     "host",
     "kind",
     "last_seen",
+    "linked_from",
     "listed",
     "mesh",
     "methods",
@@ -546,7 +548,8 @@ fn check_class(
     schema::exact(
         m,
         &["kind", "class", "class_hash", "descriptor", "methods"],
-        &["publisher", "facets"],
+        // The class layer's (provisional): not checked inside.
+        &["publisher", "facets", "from_parent", "linked_from"],
         "$",
         ErrorCode::Describe,
     )?;

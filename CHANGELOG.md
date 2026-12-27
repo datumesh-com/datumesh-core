@@ -12,11 +12,15 @@ each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
   otherwise; not a member of the envelope, so `to_value` and `to_json` never write it) and the new type **`ListMissed`**
   (`list`, `not_added`, `not_removed`). The conformance runner takes the vector kind `whatif-cells`.
 
+- **`bad_request` may carry `E_SCHEMA` in the answer to a `whatif` request**, and only there (5.5, 5.9): a mesh refuses a malformed
+  one so, and the client took the refusal for a broken envelope. A 200 to a request of no cell is `E_ENVELOPE`.
+
 ## Unreleased: the describe answer of a class with an inherited method
 
 - **Fixed: `check_describe` and `check_describe_with` refused a class answer that names an inherited method by the class that
   defines it** (`E_DESCRIBE`), as SPEC 16.8 step 3 has it since the classes round and as every mesh since datumesh-http 0.5.0
   answers. So no client of this library could hold another mesh's subclass that inherits a method.
+- **`from_parent` and `linked_from`** are members of a class answer (provisional): not checked inside, and refused in a function answer.
 
 ## Unreleased: reserved method names (the class layer, SPEC 16.3)
 

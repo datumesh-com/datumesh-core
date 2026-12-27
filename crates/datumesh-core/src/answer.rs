@@ -388,7 +388,7 @@ fn code_allowed(outcome: AnswerOutcome, code: ErrorCode, job_url: bool) -> bool 
                 )
                 || (code == ErrorCode::JobUnknown && job_url)
                 // spec-0.6.0: the whatif codes, in a whatif request only (checked by the caller).
-                || matches!(code, ErrorCode::WhatifUnsupported | ErrorCode::SliceMember)
+                || matches!(code, ErrorCode::WhatifUnsupported | ErrorCode::SliceMember | ErrorCode::Schema)
         }
         // spec-0.7.1: E_LISTED_ELSEWHERE, with mesh and name (5.5).
         AnswerOutcome::NotCovered => {
@@ -502,7 +502,8 @@ impl Answer {
 
     /// `bad_request` (400) with a code it can carry (5.5: a parse code, `E_CANON_HEX`,
     /// `E_SLICE_AT_CELL`, `E_SHORT_ID_AMBIGUOUS`, `E_KEY_NORMALISATION` or `E_KEY_ENCODING`
-    /// (since `spec-0.5.0`), or `E_JOB_UNKNOWN` at a job URL); `E_ENVELOPE` otherwise.
+    /// (since `spec-0.5.0`), or `E_JOB_UNKNOWN` at a job URL; provisional, `E_SCHEMA` for a malformed `whatif`
+    /// request, 5.9); `E_ENVELOPE` otherwise.
     pub fn bad_request(code: ErrorCode) -> Result<Answer> {
         if !code_allowed(AnswerOutcome::BadRequest, code, true) {
             return env_err("$.error", format!("bad_request cannot carry {code}"));
@@ -837,6 +838,8 @@ fn receipt_value(payload: &[u8], sig: &str) -> Value {
 enum Ctx<'a> {
     Cell(&'a Request),
     Slice(&'a SliceRequest),
+    /// A `whatif` request of several cells, refused as a whole (5.9): bound to no one cell.
+    Whatif,
     None,
 }
 
@@ -845,7 +848,7 @@ impl Ctx<'_> {
         match self {
             Ctx::Cell(r) => r.pin.as_deref(),
             Ctx::Slice(s) => s.pin.as_deref(),
-            Ctx::None => None,
+            Ctx::Whatif | Ctx::None => None,
         }
     }
 
@@ -853,7 +856,7 @@ impl Ctx<'_> {
         match self {
             Ctx::Cell(r) => r.mesh.as_deref(),
             Ctx::Slice(s) => s.mesh.as_deref(),
-            Ctx::None => None,
+            Ctx::Whatif | Ctx::None => None,
         }
     }
 
@@ -863,7 +866,11 @@ impl Ctx<'_> {
 
     /// A `whatif` request: one with overrides (5.9, `spec-0.6.0`).
     fn whatif(&self) -> bool {
-        matches!(self, Ctx::Cell(r) if r.overrides.is_some())
+        match self {
+            Ctx::Cell(r) => r.overrides.is_some(),
+            Ctx::Whatif => true,
+            _ => false,
+        }
     }
 
     fn solve(&self) -> Option<&str> {
@@ -881,6 +888,8 @@ impl Ctx<'_> {
 fn whatif_code_ok(outcome: AnswerOutcome, code: ErrorCode, ctx: &Ctx<'_>) -> bool {
     match (outcome, code) {
         (AnswerOutcome::BadRequest, ErrorCode::WhatifUnsupported) => ctx.solve().is_some(),
+        // A malformed whatif request (5.9; provisional).
+        (AnswerOutcome::BadRequest, ErrorCode::Schema) => ctx.whatif(),
         _ => true,
     }
 }
@@ -987,7 +996,7 @@ pub enum Batch {
 /// failing item reported in its place. Any other status is one envelope of a refusal outcome,
 /// with nothing to bind.
 pub fn check_batch(status: u16, body: &[u8], keys: &Keys, requests: &[Request]) -> Result<Batch> {
-    check_items(status, body, keys, requests.iter().map(|r| (None, r)).collect())
+    check_items(status, body, keys, requests.iter().map(|r| (None, r)).collect(), &Ctx::None)
 }
 
 /// Checks the answer to a `whatif` request of several cells (5.9, provisional) as a batch's ([`check_batch`]): for 200, an
@@ -1008,7 +1017,11 @@ pub fn check_whatif_cells(
             "the cells of one whatif request have one set of overrides and one asof",
         ));
     }
-    let checked = check_items(status, body, keys, cells.iter().map(|(text, r)| (Some(*text), r)).collect());
+    if status == 200 && cells.is_empty() {
+        return Ok(env_err("$", "a whatif request of no cell is malformed: no 200 answers it"));
+    }
+    let checked =
+        check_items(status, body, keys, cells.iter().map(|(text, r)| (Some(*text), r)).collect(), &Ctx::Whatif);
     Ok(checked.and_then(|batch| {
         if let Batch::Items(items) = &batch {
             let mut said = items.iter().flatten().filter_map(|a| a.scenario.as_ref()).map(|s| s.asof.as_str());
@@ -1021,14 +1034,21 @@ pub fn check_whatif_cells(
     }))
 }
 
-/// A batch's answer: each request, with the text its item repeats when it does (5.9).
-fn check_items(status: u16, body: &[u8], keys: &Keys, requests: Vec<(Option<&str>, &Request)>) -> Result<Batch> {
+/// A batch's answer: each request, with the text its item repeats when it does (5.9); `whole` is what a refusal of all of
+/// them answers.
+fn check_items(
+    status: u16,
+    body: &[u8],
+    keys: &Keys,
+    requests: Vec<(Option<&str>, &Request)>,
+    whole: &Ctx<'_>,
+) -> Result<Batch> {
     let v = json::parse(body)?;
     if status != 200 {
         if !matches!(v, Value::Object(_)) {
             return env_err("$", "a refused batch is one envelope");
         }
-        let a = check_value(status, &v, keys, &Ctx::None, "$")?;
+        let a = check_value(status, &v, keys, whole, "$")?;
         if !matches!(
             a.outcome,
             AnswerOutcome::Unlicensed
