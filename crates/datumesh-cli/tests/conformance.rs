@@ -38,8 +38,9 @@ fn vectors() -> Vec<PathBuf> {
 }
 
 /// The kinds for formula evaluators, not for verifier libraries (SPEC 11, spec-0.4.0). The class layer's `subclass` kind (what
-/// defining a subclass makes, 16.3: run by datumesh-formula) is one of them.
-const FORMULA_KINDS: [&str; 6] = ["formula", "formula-eval", "excel", "decimal", "call", "subclass"];
+/// defining a subclass makes, 16.3: run by datumesh-formula) is one of them, and so is `checks` (the checks beside a figure,
+/// 16.10, provisional: they need the figure evaluated; run by datumesh-formula through the engine).
+const FORMULA_KINDS: [&str; 7] = ["formula", "formula-eval", "excel", "decimal", "call", "subclass", "checks"];
 
 /// spec-0.7.1: the kinds of a host of plain files (9.10), checked by the spec's tools/files.py, not by verifier
 /// libraries (CONTRACT-spec-0.7.1 S7, F2.6), and the convenience-route body `key-not-held` (S8, 5.6).
@@ -55,8 +56,8 @@ fn every_vector_passes() {
     let files = vectors();
     assert_eq!(
         files.len(),
-        2958,
-        "spec-0.7.3 (not yet released) has 2660 vectors: the 2300 of spec-0.7.1 and 0.7.2, 53 decimal samples and 307 new; 117 of the class layer; and 21 of the what-if lists round (datumesh-spec-many, branch what-if-many: the kind `whatif-cells`); and 14 of the fresh read of the joined text; and 65 of the word that stops (provisional, spec a71eed1: 4 envelope, 9 invalid envelope, 10 formula, 10 formula-eval, 14 invalid formula, 18 invalid formula-eval); and 81 of the rows by value (provisional, spec branch where at 700c214: 3 slice, 5 invalid slice, 2 receipt, 2 invalid receipt, 15 entitlement, 3 formula, 10 invalid formula, 37 formula-eval, 4 invalid formula-eval)"
+        3100,
+        "spec-0.7.3 (not yet released) has 2660 vectors: the 2300 of spec-0.7.1 and 0.7.2, 53 decimal samples and 307 new; 117 of the class layer; and 21 of the what-if lists round (datumesh-spec-many, branch what-if-many: the kind `whatif-cells`); and 14 of the fresh read of the joined text; and 65 of the word that stops (provisional, spec a71eed1: 4 envelope, 9 invalid envelope, 10 formula, 10 formula-eval, 14 invalid formula, 18 invalid formula-eval); and 81 of the rows by value (provisional, spec branch where at 700c214: 3 slice, 5 invalid slice, 2 receipt, 2 invalid receipt, 15 entitlement, 3 formula, 10 invalid formula, 37 formula-eval, 4 invalid formula-eval); and 142 of the checks beside a figure (provisional, spec branch checks at 8ba3757: 69 checks, 1 invalid checks, 8 class, 17 invalid class, 1 subclass, 1 invalid subclass, 1 describe, 1 invalid describe, 12 envelope, 28 invalid envelope, 1 batch, 2 whatif-cells)"
     );
     let mut failures = Vec::new();
     let mut applicable = 0;
@@ -72,13 +73,13 @@ fn every_vector_passes() {
         }
     }
     assert_eq!(
-        applicable, 1639,
-        "vectors a verifier library runs (1554, 14 of the class layer: 8 class, 1 function, 3 receipt, 2 describe; the 21 `whatif-cells` of the what-if lists round; and 10 of the fresh read: 2 envelope, 4 invalid envelope, 2 describe, 2 whatif-cells; and 13 of the word that stops: 4 envelope, 9 invalid envelope; and 27 of the rows by value: 3 slice, 5 invalid slice, 2 receipt, 2 invalid receipt, 15 entitlement)"
+        applicable, 1709,
+        "vectors a verifier library runs (1554, 14 of the class layer: 8 class, 1 function, 3 receipt, 2 describe; the 21 `whatif-cells` of the what-if lists round; and 10 of the fresh read: 2 envelope, 4 invalid envelope, 2 describe, 2 whatif-cells; and 13 of the word that stops: 4 envelope, 9 invalid envelope; and 27 of the rows by value: 3 slice, 5 invalid slice, 2 receipt, 2 invalid receipt, 15 entitlement; and 70 of the checks beside a figure: 8 class, 17 invalid class, 1 describe, 1 invalid describe, 12 envelope, 28 invalid envelope, 1 batch, 2 whatif-cells)"
     );
     assert_eq!(
         files.len() - applicable,
-        1319,
-        "vectors skipped: the formula-evaluator kinds (988, and 103 of the class layer: formula, formula-eval, subclass; and 4 of the fresh read: 3 formula-eval, 1 formula; and 52 of the word that stops: 10 formula, 10 formula-eval, 14 invalid formula, 18 invalid formula-eval; and 54 of the rows by value: 3 formula, 10 invalid formula, 37 formula-eval, 4 invalid formula-eval) and spec-0.7.1's files-host and key-not-held kinds (118)"
+        1391,
+        "vectors skipped: the formula-evaluator kinds (988, and 103 of the class layer: formula, formula-eval, subclass; and 4 of the fresh read: 3 formula-eval, 1 formula; and 52 of the word that stops: 10 formula, 10 formula-eval, 14 invalid formula, 18 invalid formula-eval; and 54 of the rows by value: 3 formula, 10 invalid formula, 37 formula-eval, 4 invalid formula-eval; and 72 of the checks beside a figure: 69 checks, 1 invalid checks, 1 subclass, 1 invalid subclass) and spec-0.7.1's files-host and key-not-held kinds (118)"
     );
     assert!(failures.is_empty(), "{} of {applicable} vectors fail:\n{}", failures.len(), failures.join("\n"));
 }

@@ -24,7 +24,7 @@ OUT = {"jcs": ["canonical", "sha256"], "scalar": ["canonical", "sha256"], "cell"
        "define": ["canonical", "sha256"]}
 KNOWN = {"blob", "cell", "cells", "descriptor", "explain", "find", "jobs", "manifest", "receipt", "slice", "verify",
          "versions", "describe", "whatif"}
-SKIP = {"formula", "formula-eval", "excel", "decimal", "call",
+SKIP = {"checks", "formula", "formula-eval", "excel", "decimal", "call",
         # spec-0.7.1: the kinds of a host of plain files are checked by tools/files.py, not by verifier libraries (a
         # verifier verifies given receipts and resolves no names; CONTRACT-spec-0.7.1 S7, F2.6), and key-not-held is the
         # body of the reference mesh's convenience routes, carried by no protocol envelope (S8, 5.6): skipped
