@@ -27,15 +27,18 @@ enum Kind {
     Cells { ns: String, fn_name: String, fn_hash: String, args: Vec<(String, SliceArg)> },
     /// `{"cell", "from", "to"}`: the cell's versions with `tx` in `[from, to]`.
     Versions { cell: Cell, from: String, to: String },
+    /// `{"cell", "value"}` (provisional): the cells of the slice `cell`, itself of the kind `Cells`, whose value is this.
+    Valued { cell: Box<Slice>, value: Scalar },
 }
 
 /// A slice object (4.4, `spec-0.4.0`): a cell object with at least one argument open (`"*"`)
 /// or bounded by a range object `{"hi", "lo", "type"}`, or a version slice
-/// `{"cell", "from", "to"}`. Its **slice id** is SHA-256 of its canonical bytes; for an
-/// unbounded slice it is the id of the cell object with the markers.
+/// `{"cell", "from", "to"}`, or (provisional) a value slice `{"cell", "value"}`: the cells of the
+/// slice `cell` whose value is this typed scalar. Its **slice id** is SHA-256 of its canonical
+/// bytes; for an unbounded slice it is the id of the cell object with the markers.
 ///
-/// An object with exactly the members `cell`, `from` and `to` is a version slice; any other is
-/// read as a cell object. Within a cell object, an argument that is an object with exactly
+/// An object with exactly the members `cell`, `from` and `to` is a version slice, one with exactly
+/// `cell` and `value` a value slice; any other is read as a cell object. Within a cell object, an argument that is an object with exactly
 /// `hi`, `lo` and `type` is a range; any other object is read as a typed scalar.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Slice {
@@ -48,7 +51,8 @@ impl Slice {
     /// Parses a slice object from JSON text: strict JSON, structure (`E_SCHEMA`), canonical
     /// form in JCS order (the codes of 3 and 4.5; a range's `type`, then `hi`, then `lo`;
     /// `E_CANON_TYPE` for a boolean or blob range), then `E_SLICE` for a cell object without an
-    /// open or ranged argument, or a version slice whose cell has one.
+    /// open or ranged argument, or a version slice whose cell has one. A value slice (provisional):
+    /// its `cell` as a cell object, then its `value` as a typed scalar, not a blob (`E_CANON_TYPE`).
     pub fn from_json(bytes: &[u8]) -> Result<Slice> {
         Slice::from_value(&json::parse(bytes)?)
     }
@@ -58,6 +62,21 @@ impl Slice {
         json::check_value_depth(v)?;
         slice_structure(v, "$")?;
         slice_canonical(v, "$")
+    }
+
+    /// Provisional (the rows by value, 4.4). The value slice of `cells`: its cells whose value is
+    /// `value`. `cells` is a cell object with an open or ranged argument (`E_SCHEMA` for a version
+    /// slice or another value slice), and `value` any typed scalar but a blob (`E_CANON_TYPE`).
+    pub fn by_value(cells: Slice, value: Scalar) -> Result<Slice> {
+        Slice::from_value(&Value::Object(vec![("cell".into(), cells.to_value()), ("value".into(), value.to_value())]))
+    }
+
+    /// Provisional. The slice of cells and the value of a value slice; `None` for another kind.
+    pub fn value_part(&self) -> Option<(&Slice, &Scalar)> {
+        match &self.kind {
+            Kind::Valued { cell, value } => Some((&**cell, value)),
+            Kind::Cells { .. } | Kind::Versions { .. } => None,
+        }
     }
 
     /// The canonical bytes (6.2).
@@ -79,15 +98,19 @@ impl Slice {
                 ("from".into(), Value::String(from.clone())),
                 ("to".into(), Value::String(to.clone())),
             ]),
+            Kind::Valued { cell, value } => {
+                Value::Object(vec![("cell".into(), cell.to_value()), ("value".into(), value.to_value())])
+            }
         }
     }
 
     /// The fully qualified name of the slice's function, `<ns>/<fn>` (of the version slice's
-    /// cell for a version slice).
+    /// cell for a version slice, of the slice of cells for a value slice).
     pub fn function_name(&self) -> String {
         match &self.kind {
             Kind::Cells { ns, fn_name, .. } => format!("{ns}/{fn_name}"),
             Kind::Versions { cell, .. } => cell.function_name(),
+            Kind::Valued { cell, .. } => cell.function_name(),
         }
     }
 
@@ -96,6 +119,7 @@ impl Slice {
         match &self.kind {
             Kind::Cells { fn_hash, .. } => fn_hash,
             Kind::Versions { cell, .. } => &cell.fn_hash,
+            Kind::Valued { cell, .. } => cell.fn_hash(),
         }
     }
 
@@ -110,6 +134,7 @@ impl Slice {
                 v
             }
             Kind::Versions { .. } => Vec::new(),
+            Kind::Valued { cell, .. } => cell.key_names(),
         }
     }
 
@@ -121,7 +146,8 @@ impl Slice {
     /// Whether `receipt` belongs to the slice (10.1 step 7.5): for a cell object, the same
     /// `ns`, `fn` and `fn_hash`, the same argument names, bound arguments equal, ranged
     /// arguments of the range's type and within it, any value for an open argument; for a
-    /// version slice, the same cell with a `tx` in `[from, to]`. That no two members of a
+    /// version slice, the same cell with a `tx` in `[from, to]`; for a value slice (provisional), a
+    /// cell of its slice of cells whose receipt states its value, the same typed scalar. That no two members of a
     /// slice are one cell is a property of the member set, checked by `verify`.
     pub fn contains(&self, receipt: &Receipt) -> bool {
         let c = receipt.cell();
@@ -129,6 +155,7 @@ impl Slice {
             Kind::Versions { cell, from, to } => {
                 c == cell && from.as_str() <= receipt.tx() && receipt.tx() <= to.as_str()
             }
+            Kind::Valued { cell, value } => cell.contains(receipt) && receipt.value() == value,
             Kind::Cells { ns, fn_name, fn_hash, args } => {
                 if c.ns != *ns || c.fn_name != *fn_name || c.fn_hash != *fn_hash || c.args.len() != args.len() {
                     return false;
@@ -176,6 +203,11 @@ fn is_version_slice(m: &[(String, Value)]) -> bool {
     m.len() == 3 && ["cell", "from", "to"].iter().all(|k| schema::opt(m, k).is_some())
 }
 
+/// Provisional (4.4): exactly the members `cell` and `value`.
+fn is_value_slice(m: &[(String, Value)]) -> bool {
+    m.len() == 2 && ["cell", "value"].iter().all(|k| schema::opt(m, k).is_some())
+}
+
 fn is_range(v: &Value) -> bool {
     matches!(v, Value::Object(m) if m.len() == 3 && ["hi", "lo", "type"].iter().all(|k| schema::opt(m, k).is_some()))
 }
@@ -187,6 +219,15 @@ fn slice_structure(v: &Value, path: &str) -> Result<()> {
         schema::string(m, "from", path)?;
         schema::string(m, "to", path)?;
         return Ok(());
+    }
+    if is_value_slice(m) {
+        let cp = member(path, "cell");
+        let cell = schema::object(schema::get(m, "cell"), &cp)?;
+        if is_version_slice(cell) || is_value_slice(cell) {
+            return err(ErrorCode::Schema, &cp, "the cell of a value slice is a cell object");
+        }
+        slice_structure(schema::get(m, "cell"), &cp)?;
+        return model::scalar_structure(schema::get(m, "value"), &member(path, "value"));
     }
     schema::exact(m, &["args", "fn", "fn_hash", "ns"], &[], path, ErrorCode::Schema)?;
     let ap = member(path, "args");
@@ -223,6 +264,15 @@ fn slice_canonical(v: &Value, path: &str) -> Result<Slice> {
         let to = schema::string(m, "to", path)?;
         lexical::check_instant(to, &member(path, "to"))?;
         Kind::Versions { cell, from: from.into(), to: to.into() }
+    } else if is_value_slice(m) {
+        // slice_structure has refused any cell that is itself a version slice or a value slice.
+        let cell = slice_canonical(schema::get(m, "cell"), &member(path, "cell"))?;
+        let vp = member(path, "value");
+        let value = model::scalar_canonical(schema::get(m, "value"), &vp)?;
+        if value.ty() == Type::Blob {
+            return err(ErrorCode::CanonType, &member(&vp, "type"), "a value slice is not of a blob");
+        }
+        Kind::Valued { cell: Box::new(cell), value }
     } else {
         let ap = member(path, "args");
         let am = schema::object(schema::get(m, "args"), &ap)?;

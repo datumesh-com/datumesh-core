@@ -55,7 +55,7 @@ With feature `sign`, an engine makes receipts: `SigningKey::from_seed` (determin
 - `json`: strict parsing (SPEC 6.1) and RFC 8785 JCS, including ECMAScript number formatting: `parse`, `Value`, `Value::to_jcs`.
 - `Scalar`, `Cell`, `CellRef`, `Descriptor`, `Receipt`, `KeyDoc`, `Envelope`, and `canonicalize_*`, `cell_hash`, `function_hash`, `receipt_hash`.
 - `FunctionDescriptor` and `Extent`: descriptors with the optional `signature.order` and argument `extent` of `spec-0.4.0`. `Descriptor` is the `spec-0.3.0` form and refuses them (`E_SCHEMA`), as before, since it has no field for them; `function_hash`, `canonicalize_descriptor`, `resolved_unit` and `verify` read both.
-- `Slice` and `Manifest` (`spec-0.4.0`): slice objects (open `*` and range arguments, version slices), their ids and membership, and manifests with their members hash and `inputs` entry `slice:<slice id>:<members hash>`.
+- `Slice` and `Manifest` (`spec-0.4.0`): slice objects (open `*` and range arguments, version slices, and, provisional, value slices: `Slice::by_value`), their ids and membership, and manifests with their members hash and `inputs` entry `slice:<slice id>:<members hash>`.
 - `parse_uri`, `format_uri`, `https_url`: cell URIs and their HTTPS mapping.
 - `verify`: SPEC 10.1 steps 1-7, with Ed25519 strictness as step 6 defines it; step 7 through a `Resolver` (`MapResolver` included): descriptors, receipts, and since 0.3.4 the provided methods `manifest` (the manifest of a slice entry) and `evaluation` (the value with its lineage). A resolver written for 0.3.3 keeps working: it offers no manifests and no lineage.
 - `SigningKey` and `ReceiptBuilder` behind the non-default `sign` feature.

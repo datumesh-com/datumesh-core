@@ -1574,6 +1574,7 @@ pub fn datumesh_core::Signature::hash<__H: core::hash::Hasher>(&self, &mut __H)
 impl core::marker::StructuralPartialEq for datumesh_core::Signature
 pub struct datumesh_core::Slice
 impl datumesh_core::Slice
+pub fn datumesh_core::Slice::by_value(datumesh_core::Slice, datumesh_core::Scalar) -> datumesh_core::Result<datumesh_core::Slice>
 pub fn datumesh_core::Slice::canonical(&self) -> alloc::vec::Vec<u8>
 pub fn datumesh_core::Slice::contains(&self, &datumesh_core::Receipt) -> bool
 pub fn datumesh_core::Slice::fn_hash(&self) -> &str
@@ -1583,6 +1584,7 @@ pub fn datumesh_core::Slice::function_name(&self) -> alloc::string::String
 pub fn datumesh_core::Slice::id(&self) -> &str
 pub fn datumesh_core::Slice::is_version_slice(&self) -> bool
 pub fn datumesh_core::Slice::to_value(&self) -> datumesh_core::json::Value
+pub fn datumesh_core::Slice::value_part(&self) -> core::option::Option<(&datumesh_core::Slice, &datumesh_core::Scalar)>
 impl core::clone::Clone for datumesh_core::Slice
 pub fn datumesh_core::Slice::clone(&self) -> Self
 impl core::cmp::Eq for datumesh_core::Slice

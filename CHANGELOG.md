@@ -3,6 +3,13 @@
 All notable changes to `datumesh-core`. The crate follows the specification revision named in
 each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
+## Unreleased: the rows whose value is this (SPEC 4.4, 10.1 step 7.5, 15.13; provisional)
+
+- **The value slice** `{"cell", "value"}`, a third kind of `Slice`: the cells of a slice of cells whose value is one typed scalar, not
+  a blob. New: **`Slice::by_value`** makes one, **`Slice::value_part`** gives its slice of cells and its value. `Slice::contains`
+  holds for it when the slice of cells contains the receipt and the receipt states that value, so `verify` refuses a manifest
+  that lists a row of another value (`E_SLICE_MEMBER`). No other slice, id or receipt changes. 0.4.1 refuses it (`E_SCHEMA`).
+
 ## Unreleased: a formula that stops (SPEC 5.5, 5.6, 15.12; provisional)
 
 - **`Fault::Stop`** (`E_FORMULA_STOP`), in the new list `Fault::PROVISIONAL` and not in `Fault::ALL`, which stays as it was.

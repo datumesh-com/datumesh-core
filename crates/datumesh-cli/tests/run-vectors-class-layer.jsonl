@@ -279,6 +279,21 @@
 {"entitled":true,"error":null,"id":"entitlement/slice-members","reason":"open"}
 {"entitled":true,"error":null,"id":"entitlement/stored-no-inputs","reason":"no_inputs"}
 {"entitled":true,"error":null,"id":"entitlement/stored-public","reason":"no_inputs"}
+{"entitled":true,"error":null,"id":"entitlement/where-other-column-elsewhere","reason":"open"}
+{"entitled":false,"error":null,"id":"entitlement/where-other-column-here","reason":"not_declared"}
+{"entitled":false,"error":null,"id":"entitlement/where-restricted-column-declared","reason":"licence_mismatch"}
+{"entitled":false,"error":null,"id":"entitlement/where-restricted-column-filter","reason":"not_declared"}
+{"entitled":false,"error":null,"id":"entitlement/where-restricted-column-undeclared","reason":"licence_mismatch"}
+{"entitled":true,"error":null,"id":"entitlement/where-restricted-elsewhere","reason":"open"}
+{"entitled":true,"error":null,"id":"entitlement/where-restricted-here-declared","reason":"declared"}
+{"entitled":false,"error":null,"id":"entitlement/where-restricted-here","reason":"not_declared"}
+{"entitled":true,"error":null,"id":"entitlement/where-restricted-left-behind","reason":"no_inputs"}
+{"entitled":true,"error":null,"id":"entitlement/where-restricted-moved-in-declared","reason":"declared"}
+{"entitled":false,"error":null,"id":"entitlement/where-restricted-moved-in","reason":"not_declared"}
+{"entitled":false,"error":null,"id":"entitlement/where-restricted-moved-out-kept","reason":"licence_mismatch"}
+{"entitled":true,"error":null,"id":"entitlement/where-restricted-moved-out","reason":"open"}
+{"entitled":false,"error":null,"id":"entitlement/where-stricter-open","reason":"licence_mismatch"}
+{"entitled":false,"error":null,"id":"entitlement/where-weaker-than-the-rows","reason":"licence_mismatch"}
 {"error":null,"id":"envelope/bad-request-argument","outcome":"bad_request"}
 {"error":null,"id":"envelope/bad-request-key-encoding","outcome":"bad_request"}
 {"error":null,"id":"envelope/bad-request-key-normalisation","outcome":"bad_request"}
@@ -758,6 +773,9 @@
 {"error":null,"id":"formula/unit-suffix-rate","skipped":"formula"}
 {"error":null,"id":"formula/variable-named-count","skipped":"formula"}
 {"error":null,"id":"formula/versions-count","skipped":"formula"}
+{"error":null,"id":"formula/where-count","skipped":"formula"}
+{"error":null,"id":"formula/where-for-each","skipped":"formula"}
+{"error":null,"id":"formula/where-range","skipped":"formula"}
 {"error":null,"id":"formula/whitespace","skipped":"formula"}
 {"error":null,"id":"formula/window","skipped":"formula"}
 {"error":null,"id":"formula/year-compare-literal","skipped":"formula"}
@@ -1006,6 +1024,43 @@
 {"error":null,"id":"formula-eval/upper","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/versions-count","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/versions-first","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-before-a-late-visit","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-bound-key","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-came-back","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-came-in","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-changed-places","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-departure-is-the-first-after","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-departure-recorded-again","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-departure-replaced","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-filter-the-same","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-for-each-amount-moved","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-for-each-amount-withdrawn","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-for-each-let","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-for-each-none","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-for-each-reads-only-these","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-for-each-with-a-filter","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-late-order","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-late-visit-then","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-late-visit","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-left-before-asof","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-left-empty","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-left-twice","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-left","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-none","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-number-worked-out","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-number","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-other-type-passed-over","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-overtaken","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-range-leaves-out","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-range","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-recorded-again-stays","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-signed-ahead-has-come","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-signed-ahead","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-two-departures","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-two-of-three","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-withdrawn-after-leaving","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-withdrawn-elsewhere","skipped":"formula-eval"}
+{"error":null,"id":"formula-eval/where-withdrawn","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/window","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/withdrawn-at-otherwise","skipped":"formula-eval"}
 {"error":null,"id":"formula-eval/withdrawn-before-asof","skipped":"formula-eval"}
@@ -1827,6 +1882,10 @@
 {"error":null,"id":"invalid/formula-eval-text-of-utf8","skipped":"formula-eval"}
 {"error":null,"id":"invalid/formula-eval-to-year-zero","skipped":"formula-eval"}
 {"error":null,"id":"invalid/formula-eval-versions-future","skipped":"formula-eval"}
+{"error":null,"id":"invalid/formula-eval-where-for-each-row-without-amount","skipped":"formula-eval"}
+{"error":null,"id":"invalid/formula-eval-where-order-key-first","skipped":"formula-eval"}
+{"error":null,"id":"invalid/formula-eval-where-order-value-next","skipped":"formula-eval"}
+{"error":null,"id":"invalid/formula-eval-where-other-type-filter","skipped":"formula-eval"}
 {"error":null,"id":"invalid/formula-eval-window-width","skipped":"formula-eval"}
 {"error":null,"id":"invalid/formula-eval-withdrawn-at","skipped":"formula-eval"}
 {"error":null,"id":"invalid/formula-eval-withdrawn-read-alone","skipped":"formula-eval"}
@@ -1988,6 +2047,16 @@
 {"error":null,"id":"invalid/formula-unknown-function","skipped":"formula"}
 {"error":null,"id":"invalid/formula-unknown-name","skipped":"formula"}
 {"error":null,"id":"invalid/formula-unresolved","skipped":"formula"}
+{"error":null,"id":"invalid/formula-where-a-slice-as-value","skipped":"formula"}
+{"error":null,"id":"invalid/formula-where-blob","skipped":"formula"}
+{"error":null,"id":"invalid/formula-where-computed","skipped":"formula"}
+{"error":null,"id":"invalid/formula-where-in-a-lambda","skipped":"formula"}
+{"error":null,"id":"invalid/formula-where-no-open-key","skipped":"formula"}
+{"error":null,"id":"invalid/formula-where-no-value","skipped":"formula"}
+{"error":null,"id":"invalid/formula-where-not-a-read","skipped":"formula"}
+{"error":null,"id":"invalid/formula-where-other-type","skipped":"formula"}
+{"error":null,"id":"invalid/formula-where-other-unit","skipped":"formula"}
+{"error":null,"id":"invalid/formula-where-unit-varies","skipped":"formula"}
 {"error":null,"id":"invalid/formula-within-year","skipped":"formula"}
 {"error":null,"id":"invalid/formula-year-compare-small","skipped":"formula"}
 {"error":null,"id":"invalid/formula-year-minus-bare-year","skipped":"formula"}
@@ -2343,6 +2412,8 @@
 {"error":"E_CANON_NUMBER","id":"invalid/receipt-value-form"}
 {"error":"E_VALUE_MISMATCH","id":"invalid/receipt-value-mismatch"}
 {"error":"E_CANON_TYPE","id":"invalid/receipt-value-type-mismatch"}
+{"error":"E_INPUT_UNAVAILABLE","id":"invalid/receipt-where-entry-of-another-slice"}
+{"error":"E_SLICE_MEMBER","id":"invalid/receipt-where-member-of-another-value"}
 {"error":"E_SCHEMA","id":"invalid/receipt-withdrawn-and-type-only"}
 {"error":"E_SCHEMA","id":"invalid/receipt-withdrawn-and-value-only"}
 {"error":"E_SCHEMA","id":"invalid/receipt-withdrawn-and-value"}
@@ -2449,6 +2520,11 @@
 {"error":"E_CANON_YEAR","id":"invalid/slice-range-year-bad-end"}
 {"error":"E_SCHEMA","id":"invalid/slice-schema"}
 {"error":"E_SLICE","id":"invalid/slice-version-of-slice"}
+{"error":"E_CANON_DATE","id":"invalid/slice-where-bad-value"}
+{"error":"E_SCHEMA","id":"invalid/slice-where-bare-value"}
+{"error":"E_SCHEMA","id":"invalid/slice-where-further-member"}
+{"error":"E_SLICE","id":"invalid/slice-where-no-open-key"}
+{"error":"E_SCHEMA","id":"invalid/slice-where-of-a-value-slice"}
 {"error":null,"id":"invalid/subclass-layer-applies-from-no-marked-argument","skipped":"subclass"}
 {"error":null,"id":"invalid/subclass-layer-applies-from-no-parent-method","skipped":"subclass"}
 {"error":null,"id":"invalid/subclass-layer-applies-from-not-a-day","skipped":"subclass"}
@@ -2725,6 +2801,8 @@
 {"canonical":"{\"asof\":\"2024-03-16T09:00:00.000000Z\",\"cell\":{\"args\":{\"case\":{\"type\":\"string\",\"value\":\"d6d175b5b2153943\"},\"function\":{\"type\":\"string\",\"value\":\"rates.example.org/fx_rate\"},\"function_hash\":{\"type\":\"string\",\"value\":\"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80\"}},\"fn\":\"test_case\",\"fn_hash\":\"d3bc692c18ac0afee6526c2e59902e57d1390c65bd7eb747d10b2cb29c410b75\",\"ns\":\"rates.example.org\"},\"computed_by\":\"rates.example.org#d712b32a2cc5cb7c\",\"inputs\":[],\"issued\":\"2024-03-16T09:00:00.000000Z\",\"licence\":\"CC-BY-4.0\",\"proto\":\"datumesh/1\",\"publisher\":\"rates.example.org\",\"summary\":\"The function gives the expected result for this test: true.\",\"tx\":\"2024-03-15T16:00:00.000000Z\",\"type\":\"boolean\",\"valid\":{},\"value\":true}","error":null,"id":"receipt/test-case-named-true","level":"signed","sha256":"332ede56a258117a19c41df76c66dc3b72a34eb5686ffb2b795cda7ed85d1f10","sig":"73c53dca061993c7e3541ef791bf63d256b9d1627a053ae6df0d535853aa3b1b57f082c906def35b2ad3015c68bbb4ff1444e5918d18f30d8b0fc6dd93fa760b"}
 {"canonical":"{\"asof\":\"2024-03-16T09:00:00.000000Z\",\"cell\":{\"args\":{\"case\":{\"type\":\"string\",\"value\":\"d6d175b5b2153943\"},\"function_hash\":{\"type\":\"string\",\"value\":\"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80\"}},\"fn\":\"test_case\",\"fn_hash\":\"4e015d338c4179c0a81b44c37a9707455300ae953638dc90c3d586ad5ed3ea37\",\"ns\":\"rates.example.org\"},\"computed_by\":\"rates.example.org#d712b32a2cc5cb7c\",\"inputs\":[],\"issued\":\"2024-03-16T09:00:00.000000Z\",\"licence\":\"CC-BY-4.0\",\"proto\":\"datumesh/1\",\"publisher\":\"rates.example.org\",\"summary\":\"The function gives the expected result for this test: true.\",\"tx\":\"2024-03-15T16:00:00.000000Z\",\"type\":\"boolean\",\"valid\":{},\"value\":true}","error":null,"id":"receipt/test-case-true","level":"signed","sha256":"fb4b6a8607e7602febb33f997bd74927e873f015a721a7636dc39add38cd6a29","sig":"b334904cc9198666d7b7a3b3cec2d7a60f7e835d95c7b84eb2cef30f8761f2bab9a70e6148bba838059e62367faee1359e6bf5bd48ce7e4ef6cefd75ad711707"}
 {"canonical":"{\"asof\":\"2024-03-16T09:00:00.000000Z\",\"cell\":{\"args\":{},\"fn\":\"pi\",\"fn_hash\":\"6548c6e298e8f66b98295303aaac8fcf45bed6fff3bdedcbda2ce8d49d6dedbb\",\"ns\":\"local.invalid\"},\"computed_by\":\"local.invalid#0e05f0539f8628b6\",\"inputs\":[],\"issued\":\"2024-03-16T09:00:00.000000Z\",\"licence\":\"CC-BY-4.0\",\"proto\":\"datumesh/1\",\"publisher\":\"local.invalid\",\"summary\":\"Pi to five places, recorded on this machine.\",\"tx\":\"2024-03-15T16:00:00.000000Z\",\"type\":\"number\",\"valid\":{},\"value\":\"3.14159\"}","error":null,"id":"receipt/unrooted-key-supplied","level":"signed","sha256":"7611754d4c1923571fad5815383787c0340a7c0dd5622eb2ba303cfa1735272e","sig":"b2e17b9c03ab7ccfddb8bdd8162605998bcce084a2407763b77baebc1b3e912ebbda22eeaae1b1942b9662ec2a52e96f75a611c127045ef2881cc7a4e780ec0a"}
+{"canonical":"{\"asof\":\"2026-02-02T00:00:00.000000Z\",\"cell\":{\"args\":{\"d\":{\"type\":\"date\",\"value\":\"2026-03-01\"}},\"fn\":\"q\",\"fn_hash\":\"0553d427cc2e796d6e134dbe67fd138706be6e310b1c014c06aeb36b01ccdbf3\",\"ns\":\"calc.example.net\"},\"computed_by\":\"mesh.example.net#cd42547c321bfc08\",\"inputs\":[\"slice:8bea1abc6a73e8e7b168d23a5bb7adf3f3a97b42af4e18274c3948d392139094:a0f829c6c6c2d9a34e9f115b52796c1787804942955a0afcd5916aeab6128a15\"],\"issued\":\"2026-02-02T00:00:00.000000Z\",\"licence\":\"CC0-1.0\",\"proto\":\"datumesh/1\",\"publisher\":\"calc.example.net\",\"summary\":\"Computed by the Datumesh formula reference evaluator.\",\"tx\":\"2026-02-02T00:00:00.000000Z\",\"type\":\"number\",\"valid\":{},\"value\":\"2\"}","error":null,"id":"receipt/where-rows","level":"recomputed","sha256":"268d5e7eb6eaef7b2bcf9bd8632091927e791656db02c900fb68747a58f20ef5","sig":"47fe7911b95f9d3827cd00f3f92919c04657ddc82dbfb79f58902a13e8eec0d24a5dacc595afa96bdbf9364485dcca27720fa09fa7ea716164052739bb962f0b"}
+{"canonical":"{\"asof\":\"2026-02-02T00:00:00.000000Z\",\"cell\":{\"args\":{\"d\":{\"type\":\"date\",\"value\":\"2026-03-01\"}},\"fn\":\"q\",\"fn_hash\":\"0553d427cc2e796d6e134dbe67fd138706be6e310b1c014c06aeb36b01ccdbf3\",\"ns\":\"calc.example.net\"},\"computed_by\":\"mesh.example.net#cd42547c321bfc08\",\"inputs\":[\"slice:8bea1abc6a73e8e7b168d23a5bb7adf3f3a97b42af4e18274c3948d392139094:a0f829c6c6c2d9a34e9f115b52796c1787804942955a0afcd5916aeab6128a15\"],\"issued\":\"2026-02-02T00:00:00.000000Z\",\"licence\":\"CC0-1.0\",\"proto\":\"datumesh/1\",\"publisher\":\"calc.example.net\",\"summary\":\"Computed by the Datumesh formula reference evaluator.\",\"tx\":\"2026-02-02T00:00:00.000000Z\",\"type\":\"number\",\"valid\":{},\"value\":\"2\"}","code":"E_INPUT_SUPERSEDED","error":null,"id":"receipt/where-superseded","level":"signed","sha256":"268d5e7eb6eaef7b2bcf9bd8632091927e791656db02c900fb68747a58f20ef5","sig":"47fe7911b95f9d3827cd00f3f92919c04657ddc82dbfb79f58902a13e8eec0d24a5dacc595afa96bdbf9364485dcca27720fa09fa7ea716164052739bb962f0b"}
 {"canonical":"{\"asof\":\"2024-03-16T09:00:00.000000Z\",\"cell\":{\"args\":{\"base\":{\"type\":\"string\",\"value\":\"EUR\"},\"date\":{\"type\":\"date\",\"value\":\"2024-03-15\"},\"quote\":{\"type\":\"string\",\"value\":\"USD\"}},\"fn\":\"fx_rate\",\"fn_hash\":\"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80\",\"ns\":\"rates.example.org\"},\"computed_by\":\"rates.example.org#d712b32a2cc5cb7c\",\"inputs\":[],\"issued\":\"2024-03-16T09:00:00.000000Z\",\"licence\":\"CC-BY-4.0\",\"proto\":\"datumesh/1\",\"publisher\":\"rates.example.org\",\"summary\":\"The EUR/USD reference rate for 15 March 2024 is withdrawn: the cell has no value from its asof on.\",\"tx\":\"2024-03-15T16:00:00.000000Z\",\"valid\":{\"date\":{\"type\":\"date\",\"value\":\"2024-03-15\"}},\"withdrawn\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}","error":null,"id":"receipt/withdrawn-max-length","level":"signed","sha256":"26de023c114b279a3412ad11a08890b3fd5c58c8c2b211a0de046cf6787fafad","sig":"ad7a2a8dc5c065cfc232f2ad08756b2830d977fac23a0860b4ac35c654e2f15c026e1ce3e11c0fc63b374cc473376db34416a2f694cd0b9cf77ecd9cf05e650b"}
 {"canonical":"{\"asof\":\"2024-03-16T09:00:00.000000Z\",\"cell\":{\"args\":{\"base\":{\"type\":\"string\",\"value\":\"EUR\"},\"date\":{\"type\":\"date\",\"value\":\"2024-03-15\"},\"quote\":{\"type\":\"string\",\"value\":\"USD\"}},\"fn\":\"fx_rate\",\"fn_hash\":\"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80\",\"ns\":\"rates.example.org\"},\"computed_by\":\"rates.example.org#d712b32a2cc5cb7c\",\"inputs\":[],\"issued\":\"2024-03-16T09:00:00.000000Z\",\"licence\":\"CC-BY-4.0\",\"proto\":\"datumesh/1\",\"publisher\":\"rates.example.org\",\"summary\":\"The EUR/USD reference rate for 15 March 2024 is withdrawn: the cell has no value from its asof on.\",\"tx\":\"2024-03-15T16:00:00.000000Z\",\"valid\":{\"date\":{\"type\":\"date\",\"value\":\"2024-03-15\"}},\"withdrawn\":\"Le taux a été retiré (撤回): publié par erreur.\"}","error":null,"id":"receipt/withdrawn-non-ascii","level":"signed","sha256":"5c7757440a123e445a1377a308d3b65f4556d3058520aed0e98ec845a7cc5b92","sig":"c6c273c41558afc1f1444bb4f3631cee830c441b8390e5d1a0866d2d800122bbf03a43c85f5a026a0cec2d8cbf158c9a364e8c16590157d14b409b598963960c"}
 {"canonical":"{\"asof\":\"2024-03-16T09:00:00.000000Z\",\"cell\":{\"args\":{\"base\":{\"type\":\"string\",\"value\":\"EUR\"},\"date\":{\"type\":\"date\",\"value\":\"2024-03-15\"},\"quote\":{\"type\":\"string\",\"value\":\"USD\"}},\"fn\":\"fx_rate\",\"fn_hash\":\"7b58ecb8fd23b644c87951d0bd609790ff547cbb23fed27186c669ce2ce0aa80\",\"ns\":\"rates.example.org\"},\"computed_by\":\"rates.example.org#d712b32a2cc5cb7c\",\"inputs\":[],\"issued\":\"2024-03-16T09:00:00.000000Z\",\"licence\":\"CC-BY-4.0\",\"proto\":\"datumesh/1\",\"publisher\":\"rates.example.org\",\"summary\":\"The EUR/USD reference rate for 15 March 2024 is withdrawn: the cell has no value from its asof on.\",\"tx\":\"2024-03-15T16:00:00.000000Z\",\"valid\":{\"date\":{\"type\":\"date\",\"value\":\"2024-03-15\"}},\"withdrawn\":\"The 15 March 2024 reference rate was published in error and is withdrawn.\"}","error":null,"id":"receipt/withdrawn-primary","level":"signed","sha256":"68e5a4707526d4d5a556f11261169b17988dda694d9aa938264a9eeb87851ebc","sig":"0ff8acf2ae5feae54ec56d11e6cb75811140873f786204708244ff359ecb508a5543d44bb52878aa5c9821bc61393c4a10eefa2d5e99631c13c0c146d21a8f06"}
@@ -2795,6 +2873,9 @@
 {"canonical":"{\"args\":{\"station\":\"*\",\"t\":\"*\"},\"fn\":\"temp\",\"fn_hash\":\"dde08ce4ae70eb8bb08cea18e3cad37b53a74efa186c4bd25db8d423f202f5c1\",\"ns\":\"weather.example.org\"}","error":null,"id":"slice/two-open","sha256":"19d74a839fba7f396c2b82c7cd7b762e7d4cc214e00382ead710b8ac7c0cb200","slice_id":"19d74a839fba7f396c2b82c7cd7b762e7d4cc214e00382ead710b8ac7c0cb200"}
 {"canonical":"{\"args\":{\"date\":\"*\"},\"fn\":\"daily\",\"fn_hash\":\"e18ab921761089909a83eacfd7e88b71a580da2d35610769557f035fdb2b8169\",\"ns\":\"data.example.org\"}","error":null,"id":"slice/unbounded","sha256":"a45784ce2a47fcaa2bdc589af888cd5acc3eeb63206f8083292f4a12e0249719","slice_id":"a45784ce2a47fcaa2bdc589af888cd5acc3eeb63206f8083292f4a12e0249719"}
 {"canonical":"{\"cell\":{\"args\":{\"item\":{\"type\":\"string\",\"value\":\"bolt\"}},\"fn\":\"price\",\"fn_hash\":\"4193e310f5c949998b3f339d2ad56567286ebd0828504b3f31a2c671e99c71a7\",\"ns\":\"data.example.org\"},\"from\":\"2026-01-01T00:00:00.000000Z\",\"to\":\"2026-05-01T00:00:00.000000Z\"}","error":null,"id":"slice/version","sha256":"0afced7269ccc814c8d5ad0b581a1735bb5c7dd1ba9fd1317b0ca10dab231df7","slice_id":"0afced7269ccc814c8d5ad0b581a1735bb5c7dd1ba9fd1317b0ca10dab231df7"}
+{"canonical":"{\"members\":[\"b194585908c1b4d495dd0745fadac0c9078f781fbb8745361783016e5cb3b89b\",\"bef3e3cec8299635ac567e0aeaf2a866f2280cf5787cc3623bdee6e12e18dba5\"],\"slice\":{\"cell\":{\"args\":{\"id\":\"*\"},\"fn\":\"date\",\"fn_hash\":\"9201a5897e1243bb49b615a76a13134e6f8d5525faddbac1ee3b1aa108711e76\",\"ns\":\"data.example.org\"},\"value\":{\"type\":\"date\",\"value\":\"2026-03-01\"}}}","entry":"slice:8bea1abc6a73e8e7b168d23a5bb7adf3f3a97b42af4e18274c3948d392139094:a0f829c6c6c2d9a34e9f115b52796c1787804942955a0afcd5916aeab6128a15","error":null,"id":"slice/where-manifest","members_hash":"a0f829c6c6c2d9a34e9f115b52796c1787804942955a0afcd5916aeab6128a15","sha256":"d0673a23265f5aa0218b7f66455e67381687dd05760f9316dae6114e70b19556","slice_id":"8bea1abc6a73e8e7b168d23a5bb7adf3f3a97b42af4e18274c3948d392139094"}
+{"canonical":"{\"cell\":{\"args\":{\"id\":{\"hi\":\"b\",\"lo\":\"a\",\"type\":\"string\"}},\"fn\":\"date\",\"fn_hash\":\"9201a5897e1243bb49b615a76a13134e6f8d5525faddbac1ee3b1aa108711e76\",\"ns\":\"data.example.org\"},\"value\":{\"type\":\"date\",\"value\":\"2026-03-01\"}}","error":null,"id":"slice/where-range","sha256":"dec8c7b983cbd5012a5f36bffc95a942de42d303444c1a7450e626d3c3083c8c","slice_id":"dec8c7b983cbd5012a5f36bffc95a942de42d303444c1a7450e626d3c3083c8c"}
+{"canonical":"{\"cell\":{\"args\":{\"id\":\"*\"},\"fn\":\"date\",\"fn_hash\":\"9201a5897e1243bb49b615a76a13134e6f8d5525faddbac1ee3b1aa108711e76\",\"ns\":\"data.example.org\"},\"value\":{\"type\":\"date\",\"value\":\"2026-03-01\"}}","error":null,"id":"slice/where-value","sha256":"8bea1abc6a73e8e7b168d23a5bb7adf3f3a97b42af4e18274c3948d392139094","slice_id":"8bea1abc6a73e8e7b168d23a5bb7adf3f3a97b42af4e18274c3948d392139094"}
 {"error":null,"id":"subclass/layer-applies-from-recorded","skipped":"subclass"}
 {"error":null,"id":"subclass/layer-applies-from-two-levels","skipped":"subclass"}
 {"error":null,"id":"subclass/layer-applies-from","skipped":"subclass"}
