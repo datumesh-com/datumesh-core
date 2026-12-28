@@ -25,9 +25,14 @@ fn vector(id: &str) -> Value {
 fn request(v: &Value) -> Request {
     let r = v.get("request").unwrap();
     let asof = r.get("asof").and_then(Value::as_str);
-    match r.get("job").and_then(Value::as_str) {
+    let q = match r.get("job").and_then(Value::as_str) {
         Some(job) => Request::with_job(str_of(r, "cell_id"), asof, job).unwrap(),
         None => Request::new(str_of(r, "cell_id"), asof).unwrap(),
+    };
+    if r.get("checks").is_some() {
+        q.with_checks()
+    } else {
+        q
     }
 }
 
@@ -94,7 +99,7 @@ fn every_envelope_vector_through_check_envelope_any() {
             (_, other) => panic!("{id}: {other:?}"),
         }
     }
-    assert_eq!(pending, 5); // spec-0.7.1 adds envelope/pending-reused-for-repeat (a reused job, S4)
+    assert_eq!(pending, 7); // spec-0.7.1 adds envelope/pending-reused-for-repeat (a reused job, S4); the checks (provisional) 2
 }
 
 #[test]

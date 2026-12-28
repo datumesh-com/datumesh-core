@@ -39,6 +39,9 @@ fn request(r: &Value) -> Request {
     if let Some(m) = r.get("mesh").and_then(Value::as_str) {
         q = q.with_mesh(m).unwrap();
     }
+    if r.get("checks").is_some() {
+        q = q.with_checks();
+    }
     q
 }
 
@@ -106,6 +109,9 @@ fn every_envelope_vector_through_check_answer() {
                 let a = after.iter().map(|(k, x)| (k.clone(), Scalar::from_json(&x.to_jcs()).unwrap())).collect();
                 s = s.with_after(a);
             }
+            if req.get("checks").is_some() {
+                s = s.with_checks();
+            }
             check_slice_answer(status(v), input, &keys(v), &s)
         } else {
             check_answer(status(v), input, &keys(v), &request(req))
@@ -139,7 +145,7 @@ fn every_envelope_vector_through_check_answer() {
 fn every_batch_vector_through_check_batch() {
     let mut all = vectors("batch");
     all.extend(vectors("invalid").into_iter().filter(|v| str_of(v, "kind") == "batch"));
-    assert_eq!(all.len(), 11);
+    assert_eq!(all.len(), 12); // the checks beside a figure (provisional) add 1
     for v in &all {
         let id = str_of(v, "id");
         let reqs: Vec<Request> = match v.get("requests") {

@@ -85,7 +85,7 @@ mod classes {
         // The classes round adds 1 valid (class/lookup-label-fold) and 1 invalid (invalid/class-key-label-fold): 52.
         // The class layer (provisional, until the spec's tag) adds 3 valid (extent.from) and 5 invalid (extent.from faults,
         // reserved name, ...): 60 (18 valid, 42 invalid).
-        assert_eq!(all.len(), 60);
+        assert_eq!(all.len(), 85); // the checks beside a figure (provisional) add 25 (8 valid, 17 invalid)
         for v in &all {
             let id = str_of(v, "id");
             let got = define_class(str_of(v, "name"), str_of(v, "input").as_bytes(), &env_of(v));
@@ -933,7 +933,7 @@ mod describe {
         // adds 19 (9 valid, 10 invalid); the classes round adds 78 (22 valid, 56 invalid); spec-0.7.1 (0edfd28) adds 13
         // (4 valid, 9 invalid: listed function answers, unknown members); the class layer (provisional, until the spec's tag)
         // adds 2 (1 valid: a class that inherits a method; 1 invalid: an entry with another method's fn_hash); the fresh read of the joined text adds 2 (1 valid: a class answer with from_parent and linked_from; 1 invalid: a function answer with linked_from): 160.
-        assert_eq!(all.len(), 160);
+        assert_eq!(all.len(), 162); // the checks beside a figure (provisional) add 2 (1 valid, 1 invalid)
         for v in &all {
             let id = str_of(v, "id");
             // 6d5633e (16.8 step 6): a vector's held function descriptors go to check_describe_with

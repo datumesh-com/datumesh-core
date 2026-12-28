@@ -41,10 +41,13 @@ fn run_envelope(v: &Value) -> datumesh_core::Result<datumesh_core::Envelope> {
     let req = v.get("request").unwrap();
     let asof = req.get("asof").and_then(Value::as_str);
     // spec-0.4.1: a request at a job URL names the job.
-    let request = match req.get("job").and_then(Value::as_str) {
+    let mut request = match req.get("job").and_then(Value::as_str) {
         Some(job) => Request::with_job(str_of(req, "cell_id"), asof, job).unwrap(),
         None => Request::new(str_of(req, "cell_id"), asof).unwrap(),
     };
+    if req.get("checks").is_some() {
+        request = request.with_checks();
+    }
     let status: u16 = v.get("status").and_then(Value::as_number_text).unwrap().parse().unwrap();
     check_envelope(status, str_of(v, "input").as_bytes(), &envelope_keys(v), &request)
 }
