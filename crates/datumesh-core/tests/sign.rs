@@ -119,7 +119,8 @@ fn every_valid_receipt_vector_with_a_keypair_round_trips_and_verifies() {
     // -licence-public-max-length, and receipt/test-case-named-true and -counterexample (43).
     // spec 6d0a5c5 adds receipt/computed-tx-after-latest-input and receipt/slice-range-tx-after-members (45).
     // spec-0.7.3 adds receipt/integer-value, -year-value, -month-value and -year-valid-time (49).
-    assert_eq!(count, 49);
+    // The rows by value add receipt/where-rows and receipt/where-superseded (51).
+    assert_eq!(count, 51);
 }
 
 #[test]
@@ -152,7 +153,8 @@ fn invalid_vectors_that_pass_steps_1_to_4_sign_identically() {
     }
     // 18 at spec-0.2.1; spec-0.3.0 adds 7 receipt vectors failing in step 7.
     // spec-0.4.3 adds invalid/receipt-unrooted-no-key-document (E_KEY_UNAVAILABLE).
-    assert_eq!(count, 39);
+    // The rows by value add receipt-where-entry-of-another-slice and -member-of-another-value (41).
+    assert_eq!(count, 41);
 }
 
 fn stored_number() -> (Receipt, SigningKey) {
