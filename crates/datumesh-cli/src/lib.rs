@@ -23,15 +23,16 @@ use datumesh_core::{
 /// `files-versions`, `files-members`, `catalog`, `asof-pick`) and `key-not-held` (5.6), which a verifier library
 /// does not run. The kinds of `spec-0.5.0` that a verifier library does run are `class`, `normalisation`, `key`,
 /// `describe` and `define`, besides the new `envelope`, `mesh`, `function`, `licence` and `entitlement` vectors.
-/// `subclass` (the class layer, provisional) is a formula evaluator's too.
+/// `subclass` (the class layer, provisional) is a formula evaluator's too, and so is `checks` (16.10, provisional).
 /// `run-vectors` answers each with `{"error": null, "id": …, "skipped": <kind>}` and `check` counts them as skipped.
-pub const SKIPPED_KINDS: [&str; 13] = [
+pub const SKIPPED_KINDS: [&str; 14] = [
     "formula",
     "formula-eval",
     "excel",
     "decimal",
     "call",
     "subclass",
+    "checks",
     "files",
     "files-bindings",
     "files-versions",
@@ -43,13 +44,14 @@ pub const SKIPPED_KINDS: [&str; 13] = [
 
 /// The reason each kind of [`SKIPPED_KINDS`] is skipped (kind, reason), spec-0.7.1. The files kinds and
 /// `key-not-held` are checked by the reference checker tools/files.py, not by a verifier library.
-pub const SKIP_REASONS: [(&str, &str); 13] = [
+pub const SKIP_REASONS: [(&str, &str); 14] = [
     ("formula", "a formula vector (SPEC 15): a verifier library does not evaluate formulas, tools/formula.py does"),
     ("formula-eval", "a formula evaluation vector (SPEC 15): a verifier library does not evaluate formulas"),
     ("excel", "an Excel function vector (SPEC 15): a formula evaluator's, not a verifier library's"),
     ("decimal", "a decimal arithmetic vector (SPEC 15): a formula evaluator's, not a verifier library's"),
     ("call", "a call vector (5.9, SPEC 15): a formula evaluator's, not a verifier library's"),
     ("subclass", "a subclass's definition with its formulas (16.3): it needs define, and datumesh-formula runs it"),
+    ("checks", "the checks of a figure (16.10): a formula evaluator's, not a verifier library's"),
     ("files", "a files document (9.10): checked by the reference checker tools/files.py, not a verifier library"),
     ("files-bindings", "an index of name bindings (9.10): checked by the reference checker tools/files.py"),
     ("files-versions", "an index of versions (9.10): checked by the reference checker tools/files.py"),
@@ -319,13 +321,15 @@ pub fn run(v: &Value) -> Result<Outputs, Error> {
             let Some(Value::Array(cells)) = v.get("cells") else { return Err(vector_error("no cells")) };
             let overrides = v.get("overrides").ok_or_else(|| vector_error("no overrides"))?;
             let asof = v.get("asof").and_then(Value::as_str);
+            let checks = asks_checks(v)?;
             let bad = |e: datumesh_core::InvalidRequest| vector_error(&e.to_string());
             let mut asked = Vec::new();
             for c in cells {
                 known_members(c, &["cell_id", "request"])?;
                 let text = |k: &str| c.get(k).and_then(Value::as_str).unwrap_or("");
                 let r = Request::new(text("cell_id"), asof).and_then(|r| r.with_whatif(overrides, None));
-                asked.push((text("request"), r.map_err(bad)?));
+                let r = r.map_err(bad)?;
+                asked.push((text("request"), if checks { r.with_checks() } else { r }));
             }
             batch_outputs(&check_whatif_cells(status_of(v), &body, &keys, &asked).map_err(bad)??)
         }
@@ -442,7 +446,7 @@ fn known_members(req: &Value, names: &[&str]) -> Result<(), Error> {
 /// `mesh` (spec-0.4.2), and since spec-0.6.0 `overrides` (the canonical array) and `solve` (the
 /// vary cell id) of a request at the `whatif` endpoint. A malformed one is the caller's error.
 fn request_of(req: &Value) -> Result<Request, Error> {
-    known_members(req, &["cell_id", "asof", "job", "fn_hash", "mesh", "overrides", "solve"])?;
+    known_members(req, &["cell_id", "asof", "checks", "job", "fn_hash", "mesh", "overrides", "solve"])?;
     let str_of = |k: &str| req.get(k).and_then(Value::as_str);
     let bad = |e: datumesh_core::InvalidRequest| vector_error(&e.to_string());
     let mut r = match str_of("job") {
@@ -461,12 +465,12 @@ fn request_of(req: &Value) -> Result<Request, Error> {
         (None, Some(_)) => return Err(vector_error("solve without overrides")),
         (None, None) => {}
     }
-    Ok(r)
+    Ok(if asks_checks(req)? { r.with_checks() } else { r })
 }
 
-/// A slice request of SPEC 11: `slice_id`, `asof`, `fn_hash`, `mesh`, `after`.
+/// A slice request of SPEC 11: `slice_id`, `asof`, `fn_hash`, `mesh`, `after`, and (provisional) `checks`.
 fn slice_request(req: &Value) -> Result<SliceRequest, Error> {
-    known_members(req, &["slice_id", "asof", "fn_hash", "mesh", "after"])?;
+    known_members(req, &["slice_id", "asof", "checks", "fn_hash", "mesh", "after"])?;
     let str_of = |k: &str| req.get(k).and_then(Value::as_str);
     let bad = |e: datumesh_core::InvalidRequest| vector_error(&e.to_string());
     let mut r = SliceRequest::new(str_of("slice_id").unwrap_or(""), str_of("asof")).map_err(bad)?;
@@ -484,7 +488,16 @@ fn slice_request(req: &Value) -> Result<SliceRequest, Error> {
         }
         r = r.with_after(a);
     }
-    Ok(r)
+    Ok(if asks_checks(req)? { r.with_checks() } else { r })
+}
+
+/// Whether a request description asks for the checks (16.10, provisional): `checks` is `true` when present.
+fn asks_checks(req: &Value) -> Result<bool, Error> {
+    match req.get("checks") {
+        None => Ok(false),
+        Some(Value::Bool(true)) => Ok(true),
+        Some(_) => Err(vector_error("checks is true when present")),
+    }
 }
 
 /// A batch's outputs (SPEC 11): `results`, one for each item, or the `outcome` of its refusal.

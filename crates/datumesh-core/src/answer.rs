@@ -3,6 +3,7 @@
 
 use std::collections::BTreeMap;
 
+use crate::checks::Checks;
 use crate::descriptor::cmp_lexical;
 use crate::envelope::{
     check_job_and_poll_for, check_stop_text, env_err, integer_member, quote, EnvelopeExtras, Fault, ForeignDetail,
@@ -102,13 +103,11 @@ impl AnswerOutcome {
     }
 
     fn members(self) -> (&'static [&'static str], &'static [&'static str]) {
+        // Provisional (16.10): checks, beside a value.
+        const VALUE: &[&str] = &["checks", "superseded_by", "reason", "fn_hash", "resolved", "shadows"];
         match self {
-            AnswerOutcome::Ok => {
-                (&["receipt", "trust"], &["superseded_by", "reason", "fn_hash", "resolved", "shadows"])
-            }
-            AnswerOutcome::Stale => {
-                (&["receipt", "trust", "age_seconds"], &["superseded_by", "reason", "fn_hash", "resolved", "shadows"])
-            }
+            AnswerOutcome::Ok => (&["receipt", "trust"], VALUE),
+            AnswerOutcome::Stale => (&["receipt", "trust", "age_seconds"], VALUE),
             // spec-0.7.0: receipt, trust and reason with a withdrawal, reason alone with a label's answer.
             // spec-0.7.1: mesh and name, with E_LISTED_ELSEWHERE only (5.5).
             // Provisional: stop, with the fault E_FORMULA_STOP only.
@@ -127,7 +126,7 @@ impl AnswerOutcome {
             // spec-0.6.0: cycle, with E_EVAL_UNAVAILABLE only.
             AnswerOutcome::Error => (&["error"], &["cycle", "detail", "fn_hash", "resolved", "shadows"]),
             AnswerOutcome::Pending => (&["estimate_seconds", "job", "poll", "request"], &[]),
-            AnswerOutcome::Scenario => (&["scenario"], &["fn_hash", "resolved"]),
+            AnswerOutcome::Scenario => (&["scenario"], &["checks", "fn_hash", "resolved"]),
         }
     }
 }
@@ -375,6 +374,10 @@ pub struct Answer {
     pub scenario: Option<Scenario>,
     /// The path of an evaluation cycle (`error` with `E_EVAL_UNAVAILABLE`, 5.5, `spec-0.6.0`).
     pub cycle: Option<Cycle>,
+    /// What the checks on the figure's way say (`ok`, `stale`, `scenario`, and each member of a page by itself; 5.5,
+    /// 16.10): only when the request asked ([`Request::with_checks`]). `None` says nothing about the checks: it is
+    /// neither `no_check` nor agreed. Provisional.
+    pub checks: Option<Checks>,
     /// What the mesh said beside this answer in a what-if of several cells (`lists_missed` of the item, 5.9,
     /// provisional): the lists the overrides do not reach. Empty otherwise. Not a member of the envelope, so
     /// [`Answer::to_value`] and [`Answer::to_json`] never write it; only [`check_whatif_cells`] fills it.
@@ -412,6 +415,7 @@ fn bare(outcome: AnswerOutcome) -> Answer {
         shadows: None,
         scenario: None,
         cycle: None,
+        checks: None,
         lists_missed: Vec::new(),
         mesh: None,
         name: None,
@@ -628,6 +632,18 @@ impl Answer {
         Ok(Answer { cycle: Some(cycle), ..self })
     }
 
+    /// With what the checks on the figure's way say (5.5, 16.10): only beside a value, on `ok`, `stale` and
+    /// `scenario`, and not on a slice page, whose members have their own; `E_ENVELOPE` otherwise, and when the calls
+    /// it names do not fit its count. [`check_answer`] accepts it only for a request that asked. Provisional.
+    pub fn with_checks(self, checks: Checks) -> Result<Answer> {
+        let value = matches!(self.outcome, AnswerOutcome::Ok | AnswerOutcome::Stale | AnswerOutcome::Scenario);
+        if !value || self.page.is_some() {
+            return env_err("$.checks", "checks stands beside a value only");
+        }
+        checks.check_first()?;
+        Ok(Answer { checks: Some(checks), ..self })
+    }
+
     /// With the `fn_hash` echo (64 lowercase hex digits; not on `pending`); `E_ENVELOPE`
     /// otherwise.
     pub fn with_fn_hash(self, fn_hash: &str) -> Result<Answer> {
@@ -823,6 +839,9 @@ impl Answer {
         if let Some(c) = &self.cycle {
             m.push(("cycle".into(), c.to_value()));
         }
+        if let Some(c) = &self.checks {
+            m.push(("checks".into(), c.to_value()));
+        }
         if let Some(p) = &self.page {
             m.push(("slice".into(), p.slice.to_value()));
             m.push(("members".into(), Value::Array(p.members.iter().map(Answer::to_value).collect())));
@@ -883,7 +902,14 @@ impl Answer {
             retry_after_seconds: self.retry_after_seconds,
             error: self.error,
         };
-        Ok((env, EnvelopeExtras { fault: self.fault, fn_hash: self.fn_hash, detail: self.detail, stop: self.stop }))
+        let extras = EnvelopeExtras {
+            fault: self.fault,
+            fn_hash: self.fn_hash,
+            detail: self.detail,
+            stop: self.stop,
+            checks: self.checks,
+        };
+        Ok((env, extras))
     }
 }
 
@@ -933,6 +959,15 @@ impl Ctx<'_> {
         }
     }
 
+    /// Whether the request asked for the checks (16.10, provisional).
+    fn checks(&self) -> bool {
+        match self {
+            Ctx::Cell(r) => r.checks,
+            Ctx::Slice(s) => s.checks,
+            Ctx::Whatif | Ctx::None => false,
+        }
+    }
+
     fn solve(&self) -> Option<&str> {
         match self {
             Ctx::Cell(r) => r.solve.as_deref(),
@@ -974,6 +1009,7 @@ pub struct SliceRequest {
     pin: Option<String>,
     mesh: Option<String>,
     after: Option<BTreeMap<String, Scalar>>,
+    checks: bool,
 }
 
 impl SliceRequest {
@@ -981,7 +1017,7 @@ impl SliceRequest {
     /// instant) or now; anything else is [`crate::InvalidRequest`].
     pub fn new(slice_id: &str, asof: Option<&str>) -> core::result::Result<SliceRequest, crate::InvalidRequest> {
         let r = Request::new(slice_id, asof)?;
-        Ok(SliceRequest { slice_id: r.cell_id, asof: r.asof, pin: None, mesh: None, after: None })
+        Ok(SliceRequest { slice_id: r.cell_id, asof: r.asof, pin: None, mesh: None, after: None, checks: false })
     }
 
     /// Pinned to `fn_hash` (64 lowercase hex digits).
@@ -1002,6 +1038,16 @@ impl SliceRequest {
     /// from [`check_slice_answer`]).
     pub fn with_after(self, after: BTreeMap<String, Scalar>) -> SliceRequest {
         SliceRequest { after: Some(after), ..self }
+    }
+
+    /// The same request, asking for the checks beside each member (`dm_checks=1`, 16.10). Provisional.
+    pub fn with_checks(self) -> SliceRequest {
+        SliceRequest { checks: true, ..self }
+    }
+
+    /// Whether the request asks for the checks ([`SliceRequest::with_checks`]). Provisional.
+    pub fn checks(&self) -> bool {
+        self.checks
     }
 
     /// The slice id asked for.
@@ -1063,7 +1109,7 @@ pub fn check_batch(status: u16, body: &[u8], keys: &Keys, requests: &[Request]) 
 /// array with one `{envelope, request, status}` per cell, in the order asked, each `request` the text sent. Beside a
 /// scenario an item may have `lists_missed`, the lists the overrides do not reach: its form is checked, and what it says is
 /// the mesh's statement, which the [`Batch`] hands on in [`Answer::lists_missed`]. `cells` is each
-/// cell's text and its request description, all with the same overrides and asof and with no solve
+/// cell's text and its request description, all with the same overrides, asof and [`checks`](Request::checks) and with no solve
 /// ([`InvalidRequest`](crate::InvalidRequest) otherwise: the caller's error). The scenarios state one asof (`E_ENVELOPE`).
 pub fn check_whatif_cells(
     status: u16,
@@ -1071,10 +1117,11 @@ pub fn check_whatif_cells(
     keys: &Keys,
     cells: &[(&str, Request)],
 ) -> core::result::Result<Result<Batch>, crate::InvalidRequest> {
-    let same = |r: &Request| r.overrides == cells[0].1.overrides && r.asof == cells[0].1.asof;
+    let first = cells.first().map(|(_, r)| (&r.overrides, &r.asof, r.checks));
+    let same = |r: &Request| Some((&r.overrides, &r.asof, r.checks)) == first;
     if cells.iter().any(|(_, r)| r.overrides.is_none() || r.solve.is_some() || !same(r)) {
         return Err(crate::InvalidRequest::new(
-            "the cells of one whatif request have one set of overrides and one asof",
+            "the cells of one whatif request have one set of overrides and one asof, and all or none ask for the checks",
         ));
     }
     if status == 200 && cells.is_empty() {
@@ -1304,6 +1351,8 @@ fn check_inner(status: u16, v: &Value, keys: &Keys, ctx: &Ctx<'_>) -> Result<Ans
         return env_err("$.outcome", format!("E_FOREIGN_UNAVAILABLE is answered with 502, not {status}"));
     }
     a.status = status;
+    // 3a (provisional, 16.10): checks answers a request that asked for it, and no other.
+    checks_asked(a.checks.is_some(), ctx.checks(), "$.checks")?;
     // 3a. What the request decides without the receipt: the pin echo (E_JOB_UNKNOWN only at
     // a job URL was checked with the members; pending is checked apart).
     pin_echo(&a, ctx.pin(), "$.fn_hash")?;
@@ -1577,6 +1626,10 @@ fn check_members(m: &[(String, Value)], outcome: AnswerOutcome, ctx: &Ctx<'_>, i
     if (a.fault == Some(Fault::Stop)) != a.stop.is_some() {
         return env_err("$.stop", "stop is present exactly with the fault E_FORMULA_STOP");
     }
+    // Provisional (5.5, 16.10): checks, its form.
+    if let Some(c) = schema::opt(m, "checks") {
+        a.checks = Some(Checks::from_value(c)?);
+    }
     if let Some(h) = schema::opt(m, "fn_hash") {
         let h = h.as_str().unwrap_or("");
         lexical::check_hex(h, 64, "$.fn_hash").map_err(|e| e.recode(ErrorCode::Envelope))?;
@@ -1595,6 +1648,14 @@ fn check_members(m: &[(String, Value)], outcome: AnswerOutcome, ctx: &Ctx<'_>, i
         LeftOut::from_value(o)?;
     }
     Ok(a)
+}
+
+/// `checks` stands only where the request asked for it (5.5 step 3a, 16.10; provisional).
+fn checks_asked(there: bool, asked: bool, path: &str) -> Result<()> {
+    if there && !asked {
+        return env_err(path, "checks was not asked for");
+    }
+    Ok(())
 }
 
 /// The receipt answers the request (5.5 step 5).
@@ -1676,7 +1737,7 @@ fn check_pending(status: u16, m: &[(String, Value)], ctx: &Ctx<'_>) -> Result<An
     let Some(poll) = schema::get(m, "poll").as_str() else { return env_err("$.poll", "poll must be a string") };
     check_job_and_poll_for(job, poll, ctx.mesh())?;
     let rm = schema::object_or(schema::get(m, "request"), "$.request", ErrorCode::Envelope, "request")?;
-    schema::exact(rm, &["cell_id"], &["asof", "fn_hash"], "$.request", ErrorCode::Envelope)?;
+    schema::exact(rm, &["cell_id"], &["asof", "checks", "fn_hash"], "$.request", ErrorCode::Envelope)?;
     let cell_id = schema::string_or(rm, "cell_id", "$.request", ErrorCode::Envelope)?;
     let opt = |name: &str| -> Result<Option<&str>> {
         match schema::opt(rm, name) {
@@ -1689,6 +1750,12 @@ fn check_pending(status: u16, m: &[(String, Value)], ctx: &Ctx<'_>) -> Result<An
     if let Some(p) = opt("fn_hash")? {
         echoed = echoed.with_pin(p).map_err(invalid)?;
     }
+    if let Some(c) = schema::opt(rm, "checks") {
+        if !matches!(c, Value::Bool(true)) {
+            return env_err("$.request.checks", "request.checks is true when present");
+        }
+        echoed = echoed.with_checks();
+    }
     // 3.
     if status != Pending::STATUS {
         return env_err("$.outcome", format!("status {status} does not match outcome pending"));
@@ -1698,6 +1765,8 @@ fn check_pending(status: u16, m: &[(String, Value)], ctx: &Ctx<'_>) -> Result<An
     if echoed.cell_id != request.cell_id || echoed.asof != request.asof || echoed.pin != request.pin {
         return env_err("$.request", "the echoed request is not the request made");
     }
+    // An echo without it to a request that asked is an answer too: the job will not say (16.10).
+    checks_asked(echoed.checks, request.checks, "$.request.checks")?;
     if let Some(polled) = &request.job {
         if job != polled {
             return env_err("$.job", "the envelope is for another job than the one polled");
@@ -1783,6 +1852,7 @@ fn check_page(m: &[(String, Value)], mut a: Answer, keys: &Keys, req: &SliceRequ
             _ => return env_err(&p, "a member is an ok or stale envelope"),
         };
         let mut ma = check_members(mm, o, &Ctx::None, false).map_err(|e| nested(e, &p))?;
+        checks_asked(ma.checks.is_some(), req.checks, &format!("{p}.checks"))?;
         let r = member_receipt(schema::get(mm, "receipt"), keys, &format!("{p}.receipt"))?;
         if !slice.contains(&r) {
             return env_err(&p, "the member's cell is not a member of the slice");

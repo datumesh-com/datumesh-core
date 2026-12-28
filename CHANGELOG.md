@@ -3,6 +3,18 @@
 All notable changes to `datumesh-core`. The crate follows the specification revision named in
 each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
+## Unreleased: checks beside a figure (SPEC 5.5, 16.1, 16.2, 16.10; provisional)
+
+- **`checked_by`** in a class: `ClassDescriptor::checked_by`, from a method to the methods that check it. `define_class` joins the
+  parent's lists and the class's own, and refuses a check that is no method of the class, that does not return a plain string,
+  or that takes an argument the checked method does not have (`E_CLASS_MEMBER`). A class without it keeps its bytes and its hash.
+- **`checks`** in an envelope, beside a value: the new types **`Checks`** (the four counts, the first calls that do not agree,
+  `unfinished`; `status()` is worked out, `add` adds what another mesh says) and **`CheckStatus`**; `Answer::checks`,
+  `Answer::with_checks` and `EnvelopeExtras::checks`. Any other form is `E_ENVELOPE`.
+- **`Request::with_checks`** and **`SliceRequest::with_checks`**: the request asked. An answer to a request that did not ask, or a
+  `pending` one that echoes it, is `E_ENVELOPE`. The cells of one `whatif` request all ask, or none does.
+- The conformance runner reads `checks` in a request, and skips the vector kind `checks`, which needs an evaluator.
+
 ## Unreleased: the rows whose value is this (SPEC 4.4, 10.1 step 7.5, 15.13; provisional)
 
 - **The value slice** `{"cell", "value"}`, a third kind of `Slice`: the cells of a slice of cells whose value is one typed scalar, not

@@ -1,5 +1,6 @@
 //! Response envelopes (5.5): the mesh's unsigned statement around a receipt.
 
+use crate::checks::Checks;
 use crate::error::{err, ErrorCode, Result};
 use crate::json::{self, Value};
 use crate::keys::Keys;
@@ -277,6 +278,8 @@ pub struct EnvelopeExtras {
     pub detail: Option<ForeignDetail>,
     /// The text of a formula that stopped, and its cell: exactly with [`Fault::Stop`]. Provisional.
     pub stop: Option<Stopped>,
+    /// What the checks on the figure's way say, when the request asked for them (16.10). Provisional.
+    pub checks: Option<Checks>,
 }
 
 /// The `kind` of one resolution of a short call (16.7, `spec-0.5.0`).
@@ -458,6 +461,7 @@ pub struct Request {
     pub(crate) mesh: Option<String>,
     pub(crate) overrides: Option<Overrides>,
     pub(crate) solve: Option<String>,
+    pub(crate) checks: bool,
 }
 
 /// A malformed request description (5.5 step 5): the caller's mistake, not an `E_*` code.
@@ -499,6 +503,7 @@ impl Request {
             mesh: None,
             overrides: None,
             solve: None,
+            checks: false,
         })
     }
 
@@ -555,6 +560,17 @@ impl Request {
             }
         }
         Ok(Request { overrides: Some(Overrides(overrides.clone())), solve: solve.map(String::from), ..self })
+    }
+
+    /// The same request, asking for the checks beside the figure (`dm_checks=1`, or `"checks": true` in a
+    /// `whatif` request; 16.10): only then may the answer have `checks`, and a `pending` one echo it. Provisional.
+    pub fn with_checks(self) -> Request {
+        Request { checks: true, ..self }
+    }
+
+    /// Whether the request asks for the checks ([`Request::with_checks`]). Provisional.
+    pub fn checks(&self) -> bool {
+        self.checks
     }
 
     /// The overrides of a `whatif` request ([`Request::with_whatif`]).
@@ -742,7 +758,8 @@ pub struct Pending {
     /// The job's URL: `https://` and printable ASCII, at most 512 characters, ending
     /// `/jobs/<job>`.
     pub poll: String,
-    /// The original request, echoed: its `cell_id`, `asof` and pin (never a job or a mesh).
+    /// The original request, echoed: its `cell_id`, `asof` and pin, and (provisional) that it asked for the checks;
+    /// never a job or a mesh.
     pub request: Request,
 }
 
@@ -788,6 +805,9 @@ impl Pending {
         }
         out.push_str("\"cell_id\":");
         json::write_string(&self.request.cell_id, &mut out);
+        if self.request.checks {
+            out.push_str(",\"checks\":true");
+        }
         if let Some(p) = &self.request.pin {
             out.push_str(",\"fn_hash\":");
             json::write_string(p, &mut out);

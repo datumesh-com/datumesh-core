@@ -91,6 +91,9 @@ pub struct ClassDescriptor {
     pub extent: Option<ClassExtent>,
     /// `implements`: class hashes of interfaces; ascending, unique.
     pub implements: Vec<String>,
+    /// `checked_by` (16.10; provisional): from a method's name to the names of the methods that check it, ascending
+    /// and unique. A method without a check is not in it.
+    pub checked_by: BTreeMap<String, Vec<String>>,
 }
 
 impl ClassDescriptor {
@@ -100,7 +103,7 @@ impl ClassDescriptor {
     /// array, an empty `extent`, `final` other than `true`), then `keys` (the count, then each
     /// key in JCS order of names: its name, then its declaration), `order`, `methods` (in JCS
     /// order of names), `steward`, `parent`, `open`, `maps`, `inverse`, `lookup`, `extent`,
-    /// `implements`, with the codes of 16.1.
+    /// `implements`, `checked_by` (in JCS order of names), with the codes of 16.1.
     ///
     /// Checks that need the method functions (that a lookup method takes one `label`, that an
     /// extent function has the right signature) are [`define_class`]'s. A flattened descriptor
@@ -188,6 +191,10 @@ impl ClassDescriptor {
         if !self.implements.is_empty() {
             m.push(("implements".into(), strings(&self.implements)));
         }
+        if !self.checked_by.is_empty() {
+            let by = self.checked_by.iter().map(|(k, names)| (k.clone(), strings(names))).collect();
+            m.push(("checked_by".into(), Value::Object(by)));
+        }
         Value::Object(m)
     }
 
@@ -221,7 +228,8 @@ const MAX_KEYS: usize = 32;
 
 /// The members a class descriptor may have (16.1); the first four are required.
 const CLASS_REQUIRED: &[&str] = &["keys", "order", "methods", "steward"];
-const CLASS_OPTIONAL: &[&str] = &["parent", "final", "open", "maps", "inverse", "lookup", "extent", "implements"];
+const CLASS_OPTIONAL: &[&str] =
+    &["parent", "final", "open", "maps", "inverse", "lookup", "extent", "implements", "checked_by"];
 
 /// The structure of a class descriptor over the whole descriptor (`E_SCHEMA`).
 fn class_structure(v: &Value) -> Result<()> {
@@ -294,6 +302,18 @@ fn class_structure(v: &Value) -> Result<()> {
             }
             if !matches!(x, Value::String(_)) {
                 return err(ErrorCode::Schema, &format!("$.extent.{k}"), "an extent function is a hash");
+            }
+        }
+    }
+    if let Some(by) = schema::opt(m, "checked_by") {
+        let bm = schema::object(by, "$.checked_by")?;
+        if bm.is_empty() {
+            return err(ErrorCode::Schema, "$.checked_by", "an optional member is absent, not empty");
+        }
+        for (k, names) in bm {
+            let p = format!("$.checked_by.{k}");
+            if string_array(names, &p)?.is_empty() {
+                return err(ErrorCode::Schema, &p, "a method without a check is not named");
             }
         }
     }
@@ -533,6 +553,34 @@ fn class_canonical(v: &Value) -> Result<ClassDescriptor> {
         None => Vec::new(),
     };
 
+    // checked_by (16.10): names of methods of the class, none of them one that define makes
+    let mut checked_by = BTreeMap::new();
+    if let Some(by) = schema::opt(m, "checked_by") {
+        for (method, names) in jcs_sorted(schema::object(by, "$.checked_by")?) {
+            let p = format!("$.checked_by.{method}");
+            let names = string_array(names, &p)?;
+            lexical::check_name(method, &p)?;
+            for c in &names {
+                lexical::check_name(c, &p)?;
+            }
+            ascending_unique(&names, &p)?;
+            for x in [method.as_str()].iter().chain(&names) {
+                if is_reserved_method(x) {
+                    return err(
+                        ErrorCode::ClassMember,
+                        &p,
+                        format!("{x}: a method that define makes has no checks and is none"),
+                    );
+                }
+                // With a parent the name may be an inherited method's: define looks at the flattened ones (16.2 step 7).
+                if parent.is_none() && !methods.contains_key(*x) {
+                    return err(ErrorCode::ClassMember, &p, format!("checked_by names methods of the class: {x}"));
+                }
+            }
+            checked_by.insert(method.clone(), names.iter().map(|s| s.to_string()).collect::<Vec<String>>());
+        }
+    }
+
     Ok(ClassDescriptor {
         keys,
         order,
@@ -546,6 +594,7 @@ fn class_canonical(v: &Value) -> Result<ClassDescriptor> {
         lookup,
         extent,
         implements,
+        checked_by,
     })
 }
 
@@ -612,13 +661,14 @@ impl ClassEnv {
 /// 3. the parent, when there is one: known to `env` (`E_CLASS_PARENT`), no parent key declared
 ///    again (`E_CLASS_INHERIT`); then flattening (keys: the parent's then the class's own;
 ///    `order`: the parent's then the class's own; `methods`: the parent's, without
-///    its reserved ones, overlaid by the class's own; `implements`: the union; every other member the class's own; `parent`
-///    stays);
+///    its reserved ones, overlaid by the class's own; `implements`: the union; `checked_by`: for each method the union
+///    of the two lists; every other member the class's own; `parent` stays);
 /// 4. overrides (`E_CLASS_FINAL`, then `E_CLASS_OVERRIDE`);
 /// 5. the flattened descriptor, by 16.1;
 /// 6. the methods in JCS order of names (`E_CLASS_METHOD`; the lookup method's own rule is
 ///    `E_CLASS_MEMBER`);
-/// 7. `extent`: its functions, and the methods `objects_from` names (`E_CLASS_MEMBER`);
+/// 7. `extent`: its functions, and the methods `objects_from` names; then `checked_by`: its names, and that each check
+///    returns a string and takes only arguments of the method it checks (16.10; `E_CLASS_MEMBER`);
 /// 8. `implements` (`E_CLASS_INTERFACE`).
 pub fn define_class(name: &str, descriptor_json: &[u8], env: &ClassEnv) -> Result<ClassDescriptor> {
     // 1. the name, and the owner
@@ -683,6 +733,12 @@ pub fn define_class(name: &str, descriptor_json: &[u8], env: &ClassEnv) -> Resul
         let mut implements: BTreeSet<String> = parent.implements.iter().cloned().collect();
         implements.extend(own.implements.iter().cloned());
         flat.implements = implements.into_iter().collect();
+        // A class adds checks and drops none (16.10).
+        for (m, inherited) in &parent.checked_by {
+            let mut names: BTreeSet<String> = flat.checked_by.remove(m).unwrap_or_default().into_iter().collect();
+            names.extend(inherited.iter().cloned());
+            flat.checked_by.insert(m.clone(), names.into_iter().collect());
+        }
     }
     // 5. the flattened descriptor is a descriptor
     let flat = ClassDescriptor::from_value(&flat.to_value())?;
@@ -743,6 +799,7 @@ pub fn define_class(name: &str, descriptor_json: &[u8], env: &ClassEnv) -> Resul
             }
         }
     }
+    check_checked_by(&flat, env)?;
     // 8. interfaces: keyless classes whose methods the class has, with their signatures
     for c in &flat.implements {
         let iface = env.class(c).ok_or_else(|| {
@@ -767,6 +824,41 @@ pub fn define_class(name: &str, descriptor_json: &[u8], env: &ClassEnv) -> Resul
         }
     }
     Ok(flat)
+}
+
+/// The checks a class names (16.10): each, and what it checks, is a method of the flattened class; a check returns a
+/// plain string, and every argument it takes is one of the method it checks, with the same type, unit and classes.
+fn check_checked_by(flat: &ClassDescriptor, env: &ClassEnv) -> Result<()> {
+    for (m, checks) in &flat.checked_by {
+        let p = format!("$.checked_by.{m}");
+        let function = |name: &str| match flat.methods.get(name).and_then(|h| env.function(h)) {
+            Some(f) => Ok(f),
+            None => err(ErrorCode::ClassMember, &p, format!("checked_by names methods of the class: {name}")),
+        };
+        let checked = function(m)?;
+        for c in checks {
+            let check = function(c)?;
+            if check.signature.returns.ty != Type::String || check.returns_classes.is_some() {
+                return err(ErrorCode::ClassMember, &p, format!("the check {c} returns a plain string"));
+            }
+            for (name, decl) in &check.signature.args {
+                let classes = |f: &FunctionDescriptor| f.arg_extras.get(name).and_then(|e| e.classes.clone());
+                let same = checked
+                    .signature
+                    .args
+                    .get(name)
+                    .is_some_and(|d| d.ty == decl.ty && d.unit == decl.unit && classes(checked) == classes(check));
+                if !same {
+                    return err(
+                        ErrorCode::ClassMember,
+                        &p,
+                        format!("the check {c} takes {name}, which is no argument of {m} of that type"),
+                    );
+                }
+            }
+        }
+    }
+    Ok(())
 }
 
 /// The number of leading key arguments a method takes: the parent's keys for a method the

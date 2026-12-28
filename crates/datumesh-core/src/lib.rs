@@ -51,6 +51,7 @@
 #![deny(missing_docs)]
 
 mod answer;
+mod checks;
 mod class;
 mod crypto;
 mod define;
@@ -88,6 +89,7 @@ pub use answer::{
     batch_body, check_answer, check_batch, check_slice_answer, check_whatif_cells, Answer, AnswerOutcome, Batch, Cycle,
     CycleFix, LeftOut, ListMissed, Scenario, SlicePage, SliceRequest, Solved, TrustLabel,
 };
+pub use checks::{CheckStatus, Checks};
 pub use class::{define_class, is_reserved_method, ClassDescriptor, ClassEnv, ClassExtent, ClassKey, Steward};
 pub use crypto::{key_id, sha256, sha256_hex, verify_ed25519};
 pub use define::{check_define, check_return_value};

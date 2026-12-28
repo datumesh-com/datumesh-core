@@ -259,6 +259,33 @@ pub fn datumesh_core::Batch::eq(&self, &Self) -> bool
 impl core::fmt::Debug for datumesh_core::Batch
 pub fn datumesh_core::Batch::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for datumesh_core::Batch
+#[non_exhaustive] pub enum datumesh_core::CheckStatus
+pub datumesh_core::CheckStatus::Agreed
+pub datumesh_core::CheckStatus::Explained
+pub datumesh_core::CheckStatus::NoCheck
+pub datumesh_core::CheckStatus::NotAgreed
+pub datumesh_core::CheckStatus::NotChecked
+impl datumesh_core::CheckStatus
+pub const datumesh_core::CheckStatus::ALL: &'static [datumesh_core::CheckStatus]
+pub const fn datumesh_core::CheckStatus::as_str(self) -> &'static str
+pub fn datumesh_core::CheckStatus::from_name(&str) -> core::option::Option<datumesh_core::CheckStatus>
+impl core::clone::Clone for datumesh_core::CheckStatus
+pub fn datumesh_core::CheckStatus::clone(&self) -> Self
+impl core::cmp::Eq for datumesh_core::CheckStatus
+impl core::cmp::Ord for datumesh_core::CheckStatus
+pub fn datumesh_core::CheckStatus::cmp(&self, &Self) -> core::cmp::Ordering
+impl core::cmp::PartialEq for datumesh_core::CheckStatus
+pub fn datumesh_core::CheckStatus::eq(&self, &Self) -> bool
+impl core::cmp::PartialOrd for datumesh_core::CheckStatus
+pub fn datumesh_core::CheckStatus::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
+impl core::fmt::Debug for datumesh_core::CheckStatus
+pub fn datumesh_core::CheckStatus::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for datumesh_core::CheckStatus
+pub fn datumesh_core::CheckStatus::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for datumesh_core::CheckStatus
+pub fn datumesh_core::CheckStatus::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for datumesh_core::CheckStatus
+impl core::marker::StructuralPartialEq for datumesh_core::CheckStatus
 #[non_exhaustive] pub enum datumesh_core::ClassKey
 pub datumesh_core::ClassKey::Class(alloc::string::String)
 pub datumesh_core::ClassKey::Scalar
@@ -779,6 +806,7 @@ pub fn datumesh_core::Unit::hash<__H: core::hash::Hasher>(&self, &mut __H)
 impl core::marker::StructuralPartialEq for datumesh_core::Unit
 #[non_exhaustive] pub struct datumesh_core::Answer
 pub datumesh_core::Answer::age_seconds: core::option::Option<u64>
+pub datumesh_core::Answer::checks: core::option::Option<datumesh_core::Checks>
 pub datumesh_core::Answer::cycle: core::option::Option<datumesh_core::Cycle>
 pub datumesh_core::Answer::detail: core::option::Option<datumesh_core::ForeignDetail>
 pub datumesh_core::Answer::error: core::option::Option<datumesh_core::ErrorCode>
@@ -823,6 +851,7 @@ pub fn datumesh_core::Answer::to_value(&self) -> datumesh_core::json::Value
 pub fn datumesh_core::Answer::unbounded_detail(&self) -> core::option::Option<&str>
 pub fn datumesh_core::Answer::unbounded_slice(core::option::Option<&str>) -> datumesh_core::Result<datumesh_core::Answer>
 pub fn datumesh_core::Answer::unlicensed() -> datumesh_core::Answer
+pub fn datumesh_core::Answer::with_checks(self, datumesh_core::Checks) -> datumesh_core::Result<datumesh_core::Answer>
 pub fn datumesh_core::Answer::with_cycle(self, datumesh_core::Cycle) -> datumesh_core::Result<datumesh_core::Answer>
 pub fn datumesh_core::Answer::with_error(self, datumesh_core::ErrorCode) -> datumesh_core::Result<datumesh_core::Answer>
 pub fn datumesh_core::Answer::with_fault(self, datumesh_core::Fault) -> datumesh_core::Answer
@@ -917,7 +946,33 @@ pub fn datumesh_core::CellRef::fmt(&self, &mut core::fmt::Formatter<'_>) -> core
 impl core::hash::Hash for datumesh_core::CellRef
 pub fn datumesh_core::CellRef::hash<__H: core::hash::Hasher>(&self, &mut __H)
 impl core::marker::StructuralPartialEq for datumesh_core::CellRef
+#[non_exhaustive] pub struct datumesh_core::Checks
+pub datumesh_core::Checks::agreed: u64
+pub datumesh_core::Checks::explained: u64
+pub datumesh_core::Checks::first_not_agreed: alloc::vec::Vec<alloc::string::String>
+pub datumesh_core::Checks::not_agreed: u64
+pub datumesh_core::Checks::not_checked: u64
+pub datumesh_core::Checks::unfinished: bool
+impl datumesh_core::Checks
+pub const datumesh_core::Checks::FIRST: usize
+pub fn datumesh_core::Checks::add(&mut self, impl core::borrow::Borrow<datumesh_core::Checks>)
+pub fn datumesh_core::Checks::from_value(&datumesh_core::json::Value) -> datumesh_core::Result<datumesh_core::Checks>
+pub fn datumesh_core::Checks::status(&self) -> datumesh_core::CheckStatus
+pub fn datumesh_core::Checks::to_value(&self) -> datumesh_core::json::Value
+impl core::clone::Clone for datumesh_core::Checks
+pub fn datumesh_core::Checks::clone(&self) -> Self
+impl core::cmp::Eq for datumesh_core::Checks
+impl core::cmp::PartialEq for datumesh_core::Checks
+pub fn datumesh_core::Checks::eq(&self, &Self) -> bool
+impl core::default::Default for datumesh_core::Checks
+pub fn datumesh_core::Checks::default() -> Self
+impl core::fmt::Debug for datumesh_core::Checks
+pub fn datumesh_core::Checks::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for datumesh_core::Checks
+pub fn datumesh_core::Checks::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::StructuralPartialEq for datumesh_core::Checks
 #[non_exhaustive] pub struct datumesh_core::ClassDescriptor
+pub datumesh_core::ClassDescriptor::checked_by: alloc::collections::btree::map::BTreeMap<alloc::string::String, alloc::vec::Vec<alloc::string::String>>
 pub datumesh_core::ClassDescriptor::extent: core::option::Option<datumesh_core::ClassExtent>
 pub datumesh_core::ClassDescriptor::implements: alloc::vec::Vec<alloc::string::String>
 pub datumesh_core::ClassDescriptor::inverse: alloc::vec::Vec<alloc::string::String>
@@ -1151,6 +1206,7 @@ impl core::fmt::Debug for datumesh_core::Envelope
 pub fn datumesh_core::Envelope::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for datumesh_core::Envelope
 #[non_exhaustive] pub struct datumesh_core::EnvelopeExtras
+pub datumesh_core::EnvelopeExtras::checks: core::option::Option<datumesh_core::Checks>
 pub datumesh_core::EnvelopeExtras::detail: core::option::Option<datumesh_core::ForeignDetail>
 pub datumesh_core::EnvelopeExtras::fault: core::option::Option<datumesh_core::Fault>
 pub datumesh_core::EnvelopeExtras::fn_hash: core::option::Option<alloc::string::String>
@@ -1588,12 +1644,14 @@ pub struct datumesh_core::Request
 impl datumesh_core::Request
 pub fn datumesh_core::Request::asof(&self) -> core::option::Option<&str>
 pub fn datumesh_core::Request::cell_id(&self) -> &str
+pub fn datumesh_core::Request::checks(&self) -> bool
 pub fn datumesh_core::Request::fn_hash(&self) -> core::option::Option<&str>
 pub fn datumesh_core::Request::job(&self) -> core::option::Option<&str>
 pub fn datumesh_core::Request::mesh(&self) -> core::option::Option<&str>
 pub fn datumesh_core::Request::new(&str, core::option::Option<&str>) -> core::result::Result<datumesh_core::Request, datumesh_core::InvalidRequest>
 pub fn datumesh_core::Request::overrides(&self) -> core::option::Option<&datumesh_core::json::Value>
 pub fn datumesh_core::Request::solve(&self) -> core::option::Option<&str>
+pub fn datumesh_core::Request::with_checks(self) -> datumesh_core::Request
 pub fn datumesh_core::Request::with_job(&str, core::option::Option<&str>, &str) -> core::result::Result<datumesh_core::Request, datumesh_core::InvalidRequest>
 pub fn datumesh_core::Request::with_mesh(self, &str) -> core::result::Result<datumesh_core::Request, datumesh_core::InvalidRequest>
 pub fn datumesh_core::Request::with_pin(self, &str) -> core::result::Result<datumesh_core::Request, datumesh_core::InvalidRequest>
@@ -1771,11 +1829,13 @@ pub struct datumesh_core::SliceRequest
 impl datumesh_core::SliceRequest
 pub fn datumesh_core::SliceRequest::after(&self) -> core::option::Option<&alloc::collections::btree::map::BTreeMap<alloc::string::String, datumesh_core::Scalar>>
 pub fn datumesh_core::SliceRequest::asof(&self) -> core::option::Option<&str>
+pub fn datumesh_core::SliceRequest::checks(&self) -> bool
 pub fn datumesh_core::SliceRequest::fn_hash(&self) -> core::option::Option<&str>
 pub fn datumesh_core::SliceRequest::mesh(&self) -> core::option::Option<&str>
 pub fn datumesh_core::SliceRequest::new(&str, core::option::Option<&str>) -> core::result::Result<datumesh_core::SliceRequest, datumesh_core::InvalidRequest>
 pub fn datumesh_core::SliceRequest::slice_id(&self) -> &str
 pub fn datumesh_core::SliceRequest::with_after(self, alloc::collections::btree::map::BTreeMap<alloc::string::String, datumesh_core::Scalar>) -> datumesh_core::SliceRequest
+pub fn datumesh_core::SliceRequest::with_checks(self) -> datumesh_core::SliceRequest
 pub fn datumesh_core::SliceRequest::with_mesh(self, &str) -> core::result::Result<datumesh_core::SliceRequest, datumesh_core::InvalidRequest>
 pub fn datumesh_core::SliceRequest::with_pin(self, &str) -> core::result::Result<datumesh_core::SliceRequest, datumesh_core::InvalidRequest>
 impl core::clone::Clone for datumesh_core::SliceRequest
