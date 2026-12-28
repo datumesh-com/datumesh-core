@@ -87,7 +87,7 @@ mod verify;
 
 pub use answer::{
     batch_body, check_answer, check_batch, check_slice_answer, check_whatif_cells, Answer, AnswerOutcome, Batch, Cycle,
-    CycleFix, LeftOut, ListMissed, Scenario, SlicePage, SliceRequest, Solved, TrustLabel,
+    CycleFix, LeftOut, Scenario, SlicePage, SliceRequest, Solved, TrustLabel,
 };
 pub use checks::{CheckStatus, Checks};
 pub use class::{define_class, is_reserved_method, ClassDescriptor, ClassEnv, ClassExtent, ClassKey, Steward};

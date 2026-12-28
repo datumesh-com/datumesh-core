@@ -689,7 +689,8 @@ pub datumesh_core::Answer::detail: core::option::Option<datumesh_core::ForeignDe
 pub datumesh_core::Answer::error: core::option::Option<datumesh_core::ErrorCode>
 pub datumesh_core::Answer::fault: core::option::Option<datumesh_core::Fault>
 pub datumesh_core::Answer::fn_hash: core::option::Option<alloc::string::String>
-pub datumesh_core::Answer::lists_missed: alloc::vec::Vec<datumesh_core::ListMissed>
+pub datumesh_core::Answer::new_cells: alloc::vec::Vec<alloc::string::String>
+pub datumesh_core::Answer::new_cells_total: core::option::Option<u64>
 pub datumesh_core::Answer::outcome: datumesh_core::AnswerOutcome
 pub datumesh_core::Answer::page: core::option::Option<datumesh_core::SlicePage>
 pub datumesh_core::Answer::pending: core::option::Option<datumesh_core::Pending>
@@ -1310,18 +1311,6 @@ pub fn datumesh_core::LeftOut::eq(&self, &Self) -> bool
 impl core::fmt::Debug for datumesh_core::LeftOut
 pub fn datumesh_core::LeftOut::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for datumesh_core::LeftOut
-#[non_exhaustive] pub struct datumesh_core::ListMissed
-pub datumesh_core::ListMissed::list: datumesh_core::Slice
-pub datumesh_core::ListMissed::not_added: alloc::vec::Vec<datumesh_core::Cell>
-pub datumesh_core::ListMissed::not_removed: alloc::vec::Vec<datumesh_core::Cell>
-impl core::clone::Clone for datumesh_core::ListMissed
-pub fn datumesh_core::ListMissed::clone(&self) -> Self
-impl core::cmp::Eq for datumesh_core::ListMissed
-impl core::cmp::PartialEq for datumesh_core::ListMissed
-pub fn datumesh_core::ListMissed::eq(&self, &Self) -> bool
-impl core::fmt::Debug for datumesh_core::ListMissed
-pub fn datumesh_core::ListMissed::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::marker::StructuralPartialEq for datumesh_core::ListMissed
 pub struct datumesh_core::Manifest
 impl datumesh_core::Manifest
 pub fn datumesh_core::Manifest::canonical(&self) -> alloc::vec::Vec<u8>
@@ -1371,6 +1360,7 @@ pub fn datumesh_core::MapResolver::receipt(&self, &str) -> core::option::Option<
 pub datumesh_core::MeshDoc::bindings: alloc::string::String
 pub datumesh_core::MeshDoc::endpoints: alloc::collections::btree::map::BTreeMap<alloc::string::String, alloc::string::String>
 pub datumesh_core::MeshDoc::host: alloc::string::String
+pub datumesh_core::MeshDoc::whatif_every_list: bool
 impl datumesh_core::MeshDoc
 pub fn datumesh_core::MeshDoc::from_json(&str, &[u8]) -> datumesh_core::Result<datumesh_core::MeshDoc>
 pub fn datumesh_core::MeshDoc::url(&self, &str, &[(&str, &str)]) -> core::option::Option<alloc::string::String>

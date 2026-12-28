@@ -349,7 +349,13 @@ pub fn run(v: &Value) -> Result<Outputs, Error> {
             };
             let r = resolve_mesh(host, retrieval("keys"), retrieval("mesh"))?;
             let endpoints = r.mesh.endpoints.iter().map(|(k, u)| (k.clone(), s(u))).collect();
-            Ok(vec![("bindings".into(), s(&r.mesh.bindings)), ("endpoints".into(), Value::Object(endpoints))])
+            let mut out =
+                vec![("bindings".into(), s(&r.mesh.bindings)), ("endpoints".into(), Value::Object(endpoints))];
+            // Provisional (5.9, 9.6): only when the document says it.
+            if r.mesh.whatif_every_list {
+                out.push(("whatif".into(), s("every_list")));
+            }
+            Ok(out)
         }
         // spec-0.5.0 (16.2): define a class: `input` the descriptor as written, `name`, and the
         // definer's knowledge in `env` (method functions, known flattened classes, the definer).

@@ -18,7 +18,7 @@ OUT = {"jcs": ["canonical", "sha256"], "scalar": ["canonical", "sha256"], "cell"
        "envelope": ["outcome", "trust", "receipt_hash", "results"],
        "batch": ["results", "outcome"], "whatif-cells": ["results", "outcome"],
        "slice": ["canonical", "sha256", "slice_id", "members_hash", "entry"],
-       "mesh": ["bindings", "endpoints"],
+       "mesh": ["bindings", "endpoints", "whatif"],
        "licence": ["licence", "reason"], "entitlement": ["entitled", "reason"],
        "class": ["flattened", "class_hash"], "normalisation": [], "key": ["decoded", "object", "object_id", "class_hash"], "describe": [], "find-result": [],
        "define": ["canonical", "sha256"]}

@@ -56,6 +56,10 @@ pub struct MeshDoc {
     /// The known endpoints present, by name (`cell`, `receipt`, `jobs`, ...): URL templates
     /// with their placeholders, such as `https://<host>/cell/{cell}`.
     pub endpoints: BTreeMap<String, String>,
+    /// Whether the document says `"whatif": "every_list"` (5.9, 9.6): what an override of this mesh's what-ifs says of a
+    /// cell is seen by every list the cell belongs to. `false` when the member is absent or has any other value: the mesh
+    /// follows the older rule, by which a changed row may be missing from other lists. Provisional.
+    pub whatif_every_list: bool,
 }
 
 impl MeshDoc {
@@ -240,5 +244,7 @@ fn mesh_members(host: &str, m: &[(String, Value)]) -> Result<MeshDoc> {
         }
         endpoints.insert(name.to_string(), t.clone());
     }
-    Ok(MeshDoc { host: host.into(), bindings, endpoints })
+    // Provisional (5.9): any other value is the older rule, never a reason to refuse the document.
+    let whatif_every_list = schema::opt(m, "whatif").and_then(Value::as_str) == Some("every_list");
+    Ok(MeshDoc { host: host.into(), bindings, endpoints, whatif_every_list })
 }

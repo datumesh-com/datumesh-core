@@ -302,20 +302,6 @@ impl LeftOut {
     }
 }
 
-/// One list the overrides of a what-if of several cells do not reach (5.9, provisional), as the mesh states it beside an
-/// answer: a list of cells (a slice) and the cells the overrides would have added to it or taken from it, had they
-/// reached it.
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[non_exhaustive]
-pub struct ListMissed {
-    /// The list: a slice of cells.
-    pub list: Slice,
-    /// The cells not added to the list, ascending by cell id.
-    pub not_added: Vec<Cell>,
-    /// The cells not removed from the list, ascending by cell id.
-    pub not_removed: Vec<Cell>,
-}
-
 /// `E_FORMULA_UNBOUNDED` (15.11), as a `bad_request` of the slice endpoint carries it (5.6; provisional,
 /// the class layer). A formula code, so not an [`ErrorCode`].
 const UNBOUNDED: &str = "E_FORMULA_UNBOUNDED";
@@ -378,10 +364,14 @@ pub struct Answer {
     /// 16.10): only when the request asked ([`Request::with_checks`]). `None` says nothing about the checks: it is
     /// neither `no_check` nor agreed. Provisional.
     pub checks: Option<Checks>,
-    /// What the mesh said beside this answer in a what-if of several cells (`lists_missed` of the item, 5.9,
-    /// provisional): the lists the overrides do not reach. Empty otherwise. Not a member of the envelope, so
-    /// [`Answer::to_value`] and [`Answer::to_json`] never write it; only [`check_whatif_cells`] fills it.
-    pub lists_missed: Vec<ListMissed>,
+    /// What the mesh said beside this answer in a what-if of several cells (`new_cells` of the item, 5.9, provisional):
+    /// the canonical calls of the cells that the overrides give a value and that are not recorded, in the order of the
+    /// request, the first ten at most. Empty otherwise. Not a member of the envelope, so [`Answer::to_value`] and
+    /// [`Answer::to_json`] never write it; only [`check_whatif_cells`] fills it.
+    pub new_cells: Vec<String>,
+    /// How many such cells there are, when there are more than the ten of [`Answer::new_cells`] (`new_cells_total` of the
+    /// item); `None` otherwise. Provisional.
+    pub new_cells_total: Option<u64>,
     /// The origin of the listed name's host (`not_covered` with `E_LISTED_ELSEWHERE` only, 5.5, `spec-0.7.1`).
     mesh: Option<String>,
     /// The full function name that is listed from another mesh (`not_covered` with `E_LISTED_ELSEWHERE` only,
@@ -416,7 +406,8 @@ fn bare(outcome: AnswerOutcome) -> Answer {
         scenario: None,
         cycle: None,
         checks: None,
-        lists_missed: Vec::new(),
+        new_cells: Vec::new(),
+        new_cells_total: None,
         mesh: None,
         name: None,
         unbounded: None,
@@ -1107,8 +1098,9 @@ pub fn check_batch(status: u16, body: &[u8], keys: &Keys, requests: &[Request]) 
 
 /// Checks the answer to a `whatif` request of several cells (5.9, provisional) as a batch's ([`check_batch`]): for 200, an
 /// array with one `{envelope, request, status}` per cell, in the order asked, each `request` the text sent. Beside a
-/// scenario an item may have `lists_missed`, the lists the overrides do not reach: its form is checked, and what it says is
-/// the mesh's statement, which the [`Batch`] hands on in [`Answer::lists_missed`]. `cells` is each
+/// scenario an item may have `new_cells`, the calls of the cells given a value that are not recorded, and `new_cells_total`:
+/// their form is checked, and what they say is the mesh's statement, which the [`Batch`] hands on in [`Answer::new_cells`]
+/// and [`Answer::new_cells_total`]. `cells` is each
 /// cell's text and its request description, all with the same overrides, asof and [`checks`](Request::checks) and with no solve
 /// ([`InvalidRequest`](crate::InvalidRequest) otherwise: the caller's error). The scenarios state one asof (`E_ENVELOPE`).
 pub fn check_whatif_cells(
@@ -1176,29 +1168,29 @@ fn check_items(
         return env_err("$", format!("{} items for {} requests", items.len(), requests.len()));
     }
     let mut parts = Vec::with_capacity(items.len());
-    let mut missed = Vec::with_capacity(items.len());
+    let mut new_cells = Vec::with_capacity(items.len());
     for (i, (item, (text, _))) in items.iter().zip(&requests).enumerate() {
         let p = format!("$[{i}]");
         let m = schema::object_or(item, &p, ErrorCode::Envelope, "an item")?;
-        let mut item_missed = Vec::new();
+        let mut item_new = (Vec::new(), None);
         match text {
             None => schema::exact(m, &["envelope", "status"], &[], &p, ErrorCode::Envelope)?,
             Some(text) => {
-                schema::exact(m, &["envelope", "request", "status"], &["lists_missed"], &p, ErrorCode::Envelope)?;
+                let more = ["new_cells", "new_cells_total"];
+                schema::exact(m, &["envelope", "request", "status"], &more, &p, ErrorCode::Envelope)?;
                 if schema::get(m, "request").as_str() != Some(text) {
                     return env_err(&format!("{p}.request"), "an item's request is the text sent, in request order");
                 }
-                if let Some(lists) = schema::opt(m, "lists_missed") {
-                    let p = format!("{p}.lists_missed");
+                if more.iter().any(|k| schema::opt(m, k).is_some()) {
                     let outcome = schema::get(m, "envelope").get("outcome").and_then(Value::as_str);
                     if outcome != Some(AnswerOutcome::Scenario.as_str()) {
-                        return env_err(&p, "lists_missed stands only beside a scenario");
+                        return env_err(&format!("{p}.new_cells"), "new_cells stands only beside a scenario");
                     }
-                    item_missed = check_lists_missed(lists, &p)?;
+                    item_new = check_new_cells(m, &p)?;
                 }
             }
         }
-        missed.push(item_missed);
+        new_cells.push(item_new);
         let st = integer_member(schema::get(m, "status"), &format!("{p}.status"))?;
         if !(100..=599).contains(&st) {
             return env_err(&format!("{p}.status"), "an item's status is 100-599");
@@ -1209,61 +1201,46 @@ fn check_items(
         parts
             .into_iter()
             .zip(requests)
-            .zip(missed)
+            .zip(new_cells)
             .enumerate()
-            .map(|(i, (((env, st), (_, req)), lists))| {
-                check_value(st, env, keys, &Ctx::Cell(req), &format!("$[{i}].envelope"))
-                    .map(|answer| Answer { lists_missed: lists, ..answer })
+            .map(|(i, (((env, st), (_, req)), (new_cells, new_cells_total)))| {
+                check_value(st, env, keys, &Ctx::Cell(req), &format!("$[{i}].envelope")).map(|answer| Answer {
+                    new_cells,
+                    new_cells_total,
+                    ..answer
+                })
             })
             .collect(),
     ))
 }
 
-/// The form of an item's `lists_missed` (5.9, provisional): a non-empty array of `{list, not_added, not_removed}`, each list
-/// a slice of cells, ascending by slice id; its cells ascending by cell id, at least one in the two arrays together. The
-/// lists, as read.
-fn check_lists_missed(v: &Value, path: &str) -> Result<Vec<ListMissed>> {
-    let lists = match v {
-        Value::Array(lists) if !lists.is_empty() => lists,
-        _ => return env_err(path, "lists_missed is a non-empty array"),
-    };
-    let mut out = Vec::with_capacity(lists.len());
-    let mut last: Option<String> = None;
-    for (i, item) in lists.iter().enumerate() {
-        let p = format!("{path}[{i}]");
-        let m = schema::object_or(item, &p, ErrorCode::Envelope, "a list missed")?;
-        schema::exact(m, &["list", "not_added", "not_removed"], &[], &p, ErrorCode::Envelope)?;
-        let list = Slice::from_value(schema::get(m, "list"))
-            .map_err(|e| nested(e.recode(ErrorCode::Envelope), &format!("{p}.list")))?;
-        if list.is_version_slice() {
-            return env_err(&format!("{p}.list"), "a list missed is a slice of cells");
-        }
-        let mut named = 0;
-        let mut sides = [Vec::new(), Vec::new()];
-        for (k, side) in ["not_added", "not_removed"].into_iter().zip(sides.iter_mut()) {
-            let Value::Array(cells) = schema::get(m, k) else {
-                return env_err(&format!("{p}.{k}"), "an array of cells");
-            };
-            named += cells.len();
-            let mut prev = None;
-            for (j, c) in cells.iter().enumerate() {
-                let cp = format!("{p}.{k}[{j}]");
-                let cell = cell_of(c, &cp)?;
-                ascending(&mut prev, cell.id(), &cp)?;
-                side.push(cell);
+/// So many of the new cells of a what-if are named (5.9, provisional).
+const NEW_CELLS: usize = 10;
+
+/// The form of an item's `new_cells` and `new_cells_total` (5.9, provisional): 1 to 10 texts, none empty, each once; and
+/// beside ten of them, when there are more, the number of them all. Both as read.
+fn check_new_cells(item: &[(String, Value)], path: &str) -> Result<(Vec<String>, Option<u64>)> {
+    let mut calls: Vec<String> = Vec::new();
+    if let Some(v) = schema::opt(item, "new_cells") {
+        let p = format!("{path}.new_cells");
+        let given = match v {
+            Value::Array(given) if (1..=NEW_CELLS).contains(&given.len()) => given,
+            _ => return env_err(&p, "new_cells is an array of 1 to 10 calls"),
+        };
+        for (i, call) in given.iter().enumerate() {
+            match call {
+                Value::String(c) if !c.is_empty() && !calls.contains(c) => calls.push(c.clone()),
+                _ => return env_err(&format!("{p}[{i}]"), "the text of a call, each once"),
             }
         }
-        if named == 0 {
-            return env_err(&p, "a list missed names a cell");
-        }
-        if last.as_deref().is_some_and(|q| q >= list.id()) {
-            return env_err(&p, "the lists are distinct and sorted by slice id");
-        }
-        last = Some(list.id().to_string());
-        let [not_added, not_removed] = sides;
-        out.push(ListMissed { list, not_added, not_removed });
     }
-    Ok(out)
+    let Some(v) = schema::opt(item, "new_cells_total") else { return Ok((calls, None)) };
+    let p = format!("{path}.new_cells_total");
+    let total = integer_member(v, &p)?;
+    if calls.len() != NEW_CELLS || total <= NEW_CELLS as u64 {
+        return env_err(&p, "the number of all the new cells stands beside the first ten, when there are more");
+    }
+    Ok((calls, Some(total)))
 }
 
 /// A batch answer's body (5.7): one `{envelope, status}` per answer, in order.

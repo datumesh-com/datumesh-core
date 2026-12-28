@@ -3,6 +3,16 @@
 All notable changes to `datumesh-core`. The crate follows the specification revision named in
 each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
+## Unreleased: the what-if that reaches every list (SPEC 5.9, 9.6; provisional)
+
+- **`Answer::new_cells`** and **`Answer::new_cells_total`**: beside a scenario, an item of the answer to several cells may name the
+  cells that the overrides give a value and that are not recorded: at most ten canonical calls, and the number of them all when
+  there are more. `check_whatif_cells` checks their form (`E_ENVELOPE` for the whole answer otherwise) and hands them on; what
+  they say is the mesh's statement. They are no members of the envelope, so `to_value` and `to_json` never write them.
+- **`MeshDoc::whatif_every_list`**: whether the mesh document says `"whatif": "every_list"`. Any other value is `false`, and never a
+  reason to refuse the document, as in the releases there are, which pass over the member.
+- `lists_missed` and `ListMissed`, in no release, are gone. No answer of 0.4.1 changes.
+
 ## Unreleased: checks beside a figure (SPEC 5.5, 16.1, 16.2, 16.10; provisional)
 
 - **`checked_by`** in a class: `ClassDescriptor::checked_by`, from a method to the methods that check it. `define_class` joins the
@@ -35,10 +45,7 @@ each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
 - **`check_whatif_cells(status, body, keys, cells)`**: the answer to a `whatif` request with `cells`, checked as a batch's: an item
   `{envelope, request, status}` for each cell in the order asked, its `request` the text sent, all scenarios of one asof.
-  Beside a scenario an item may also have `lists_missed`, the lists the overrides do not reach; its form is checked, its
-  content is the mesh's statement, and the checker hands it on: **`Answer::lists_missed`** (`Vec<ListMissed>`, empty
-  otherwise; not a member of the envelope, so `to_value` and `to_json` never write it) and the new type **`ListMissed`**
-  (`list`, `not_added`, `not_removed`). The conformance runner takes the vector kind `whatif-cells`.
+  The conformance runner takes the vector kind `whatif-cells`.
 
 - **`bad_request` may carry `E_SCHEMA` in the answer to a `whatif` request**, and only there (5.5, 5.9): a mesh refuses a malformed
   one so, and the client took the refusal for a broken envelope. A 200 to a request of no cell is `E_ENVELOPE`.
