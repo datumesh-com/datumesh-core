@@ -303,7 +303,7 @@ fn input_licences(r: &Receipt, v: &Value) -> Vec<String> {
 #[test]
 fn every_entitlement_vector() {
     let all = vectors("entitlement");
-    assert_eq!(all.len(), 24);
+    assert_eq!(all.len(), 39);
     for v in &all {
         let r = Receipt::from_json(str_of(v, "input").as_bytes()).unwrap();
         let ks = keys(v);
