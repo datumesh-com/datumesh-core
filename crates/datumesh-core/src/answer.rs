@@ -364,14 +364,14 @@ pub struct Answer {
     /// 16.10): only when the request asked ([`Request::with_checks`]). `None` says nothing about the checks: it is
     /// neither `no_check` nor agreed. Provisional.
     pub checks: Option<Checks>,
-    /// What the mesh said beside this answer in a what-if of several cells (`new_cells` of the item, 5.9, provisional):
+    /// What the mesh said beside this answer in a what-if of several cells (`not_recorded` of the item, 5.9, provisional):
     /// the canonical calls of the cells that the overrides give a value and that are not recorded, in the order of the
     /// request, the first ten at most. Empty otherwise. Not a member of the envelope, so [`Answer::to_value`] and
     /// [`Answer::to_json`] never write it; only [`check_whatif_cells`] fills it.
-    pub new_cells: Vec<String>,
-    /// How many such cells there are, when there are more than the ten of [`Answer::new_cells`] (`new_cells_total` of the
+    pub not_recorded: Vec<String>,
+    /// How many such cells there are, when there are more than the ten of [`Answer::not_recorded`] (`not_recorded_total` of the
     /// item); `None` otherwise. Provisional.
-    pub new_cells_total: Option<u64>,
+    pub not_recorded_total: Option<u64>,
     /// The origin of the listed name's host (`not_covered` with `E_LISTED_ELSEWHERE` only, 5.5, `spec-0.7.1`).
     mesh: Option<String>,
     /// The full function name that is listed from another mesh (`not_covered` with `E_LISTED_ELSEWHERE` only,
@@ -406,8 +406,8 @@ fn bare(outcome: AnswerOutcome) -> Answer {
         scenario: None,
         cycle: None,
         checks: None,
-        new_cells: Vec::new(),
-        new_cells_total: None,
+        not_recorded: Vec::new(),
+        not_recorded_total: None,
         mesh: None,
         name: None,
         unbounded: None,
@@ -1098,9 +1098,9 @@ pub fn check_batch(status: u16, body: &[u8], keys: &Keys, requests: &[Request]) 
 
 /// Checks the answer to a `whatif` request of several cells (5.9, provisional) as a batch's ([`check_batch`]): for 200, an
 /// array with one `{envelope, request, status}` per cell, in the order asked, each `request` the text sent. Beside a
-/// scenario an item may have `new_cells`, the calls of the cells given a value that are not recorded, and `new_cells_total`:
-/// their form is checked, and what they say is the mesh's statement, which the [`Batch`] hands on in [`Answer::new_cells`]
-/// and [`Answer::new_cells_total`]. `cells` is each
+/// scenario an item may have `not_recorded`, the calls of the cells given a value that are not recorded, and `not_recorded_total`:
+/// their form is checked, and what they say is the mesh's statement, which the [`Batch`] hands on in [`Answer::not_recorded`]
+/// and [`Answer::not_recorded_total`]. `cells` is each
 /// cell's text and its request description, all with the same overrides, asof and [`checks`](Request::checks) and with no solve
 /// ([`InvalidRequest`](crate::InvalidRequest) otherwise: the caller's error). The scenarios state one asof (`E_ENVELOPE`).
 pub fn check_whatif_cells(
@@ -1168,7 +1168,7 @@ fn check_items(
         return env_err("$", format!("{} items for {} requests", items.len(), requests.len()));
     }
     let mut parts = Vec::with_capacity(items.len());
-    let mut new_cells = Vec::with_capacity(items.len());
+    let mut not_recorded = Vec::with_capacity(items.len());
     for (i, (item, (text, _))) in items.iter().zip(&requests).enumerate() {
         let p = format!("$[{i}]");
         let m = schema::object_or(item, &p, ErrorCode::Envelope, "an item")?;
@@ -1176,7 +1176,7 @@ fn check_items(
         match text {
             None => schema::exact(m, &["envelope", "status"], &[], &p, ErrorCode::Envelope)?,
             Some(text) => {
-                let more = ["new_cells", "new_cells_total"];
+                let more = ["not_recorded", "not_recorded_total"];
                 schema::exact(m, &["envelope", "request", "status"], &more, &p, ErrorCode::Envelope)?;
                 if schema::get(m, "request").as_str() != Some(text) {
                     return env_err(&format!("{p}.request"), "an item's request is the text sent, in request order");
@@ -1184,13 +1184,13 @@ fn check_items(
                 if more.iter().any(|k| schema::opt(m, k).is_some()) {
                     let outcome = schema::get(m, "envelope").get("outcome").and_then(Value::as_str);
                     if outcome != Some(AnswerOutcome::Scenario.as_str()) {
-                        return env_err(&format!("{p}.new_cells"), "new_cells stands only beside a scenario");
+                        return env_err(&format!("{p}.not_recorded"), "not_recorded stands only beside a scenario");
                     }
-                    item_new = check_new_cells(m, &p)?;
+                    item_new = check_not_recorded(m, &p)?;
                 }
             }
         }
-        new_cells.push(item_new);
+        not_recorded.push(item_new);
         let st = integer_member(schema::get(m, "status"), &format!("{p}.status"))?;
         if !(100..=599).contains(&st) {
             return env_err(&format!("{p}.status"), "an item's status is 100-599");
@@ -1201,12 +1201,12 @@ fn check_items(
         parts
             .into_iter()
             .zip(requests)
-            .zip(new_cells)
+            .zip(not_recorded)
             .enumerate()
-            .map(|(i, (((env, st), (_, req)), (new_cells, new_cells_total)))| {
+            .map(|(i, (((env, st), (_, req)), (not_recorded, not_recorded_total)))| {
                 check_value(st, env, keys, &Ctx::Cell(req), &format!("$[{i}].envelope")).map(|answer| Answer {
-                    new_cells,
-                    new_cells_total,
+                    not_recorded,
+                    not_recorded_total,
                     ..answer
                 })
             })
@@ -1215,17 +1215,17 @@ fn check_items(
 }
 
 /// So many of the new cells of a what-if are named (5.9, provisional).
-const NEW_CELLS: usize = 10;
+const NOT_RECORDED: usize = 10;
 
-/// The form of an item's `new_cells` and `new_cells_total` (5.9, provisional): 1 to 10 texts, none empty, each once; and
+/// The form of an item's `not_recorded` and `not_recorded_total` (5.9, provisional): 1 to 10 texts, none empty, each once; and
 /// beside ten of them, when there are more, the number of them all. Both as read.
-fn check_new_cells(item: &[(String, Value)], path: &str) -> Result<(Vec<String>, Option<u64>)> {
+fn check_not_recorded(item: &[(String, Value)], path: &str) -> Result<(Vec<String>, Option<u64>)> {
     let mut calls: Vec<String> = Vec::new();
-    if let Some(v) = schema::opt(item, "new_cells") {
-        let p = format!("{path}.new_cells");
+    if let Some(v) = schema::opt(item, "not_recorded") {
+        let p = format!("{path}.not_recorded");
         let given = match v {
-            Value::Array(given) if (1..=NEW_CELLS).contains(&given.len()) => given,
-            _ => return env_err(&p, "new_cells is an array of 1 to 10 calls"),
+            Value::Array(given) if (1..=NOT_RECORDED).contains(&given.len()) => given,
+            _ => return env_err(&p, "not_recorded is an array of 1 to 10 calls"),
         };
         for (i, call) in given.iter().enumerate() {
             match call {
@@ -1234,10 +1234,10 @@ fn check_new_cells(item: &[(String, Value)], path: &str) -> Result<(Vec<String>,
             }
         }
     }
-    let Some(v) = schema::opt(item, "new_cells_total") else { return Ok((calls, None)) };
-    let p = format!("{path}.new_cells_total");
+    let Some(v) = schema::opt(item, "not_recorded_total") else { return Ok((calls, None)) };
+    let p = format!("{path}.not_recorded_total");
     let total = integer_member(v, &p)?;
-    if calls.len() != NEW_CELLS || total <= NEW_CELLS as u64 {
+    if calls.len() != NOT_RECORDED || total <= NOT_RECORDED as u64 {
         return env_err(&p, "the number of all the new cells stands beside the first ten, when there are more");
     }
     Ok((calls, Some(total)))

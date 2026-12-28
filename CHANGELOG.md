@@ -5,11 +5,11 @@ each entry; the public API is frozen from 0.3.0 until 1.0 except for additions.
 
 ## Unreleased: the what-if that reaches every list (SPEC 5.9, 9.6; provisional)
 
-- **`Answer::new_cells`** and **`Answer::new_cells_total`**: beside a scenario, an item of the answer to several cells may name the
+- **`Answer::not_recorded`** and **`Answer::not_recorded_total`**: beside a scenario, an item of the answer to several cells may name the
   cells that the overrides give a value and that are not recorded: at most ten canonical calls, and the number of them all when
   there are more. `check_whatif_cells` checks their form (`E_ENVELOPE` for the whole answer otherwise) and hands them on; what
   they say is the mesh's statement. They are no members of the envelope, so `to_value` and `to_json` never write them.
-- **`MeshDoc::whatif_every_list`**: whether the mesh document says `"whatif": "every_list"`. Any other value is `false`, and never a
+- **`MeshDoc::whatif_as_if_recorded`**: whether the mesh document says `"whatif_rule": "as_if_recorded"`. Any other value is `false`, and never a
   reason to refuse the document, as in the releases there are, which pass over the member.
 - `lists_missed` and `ListMissed`, in no release, are gone. No answer of 0.4.1 changes.
 

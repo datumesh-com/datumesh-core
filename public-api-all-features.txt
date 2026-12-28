@@ -812,8 +812,8 @@ pub datumesh_core::Answer::detail: core::option::Option<datumesh_core::ForeignDe
 pub datumesh_core::Answer::error: core::option::Option<datumesh_core::ErrorCode>
 pub datumesh_core::Answer::fault: core::option::Option<datumesh_core::Fault>
 pub datumesh_core::Answer::fn_hash: core::option::Option<alloc::string::String>
-pub datumesh_core::Answer::new_cells: alloc::vec::Vec<alloc::string::String>
-pub datumesh_core::Answer::new_cells_total: core::option::Option<u64>
+pub datumesh_core::Answer::not_recorded: alloc::vec::Vec<alloc::string::String>
+pub datumesh_core::Answer::not_recorded_total: core::option::Option<u64>
 pub datumesh_core::Answer::outcome: datumesh_core::AnswerOutcome
 pub datumesh_core::Answer::page: core::option::Option<datumesh_core::SlicePage>
 pub datumesh_core::Answer::pending: core::option::Option<datumesh_core::Pending>
@@ -1483,7 +1483,7 @@ pub fn datumesh_core::MapResolver::receipt(&self, &str) -> core::option::Option<
 pub datumesh_core::MeshDoc::bindings: alloc::string::String
 pub datumesh_core::MeshDoc::endpoints: alloc::collections::btree::map::BTreeMap<alloc::string::String, alloc::string::String>
 pub datumesh_core::MeshDoc::host: alloc::string::String
-pub datumesh_core::MeshDoc::whatif_every_list: bool
+pub datumesh_core::MeshDoc::whatif_as_if_recorded: bool
 impl datumesh_core::MeshDoc
 pub fn datumesh_core::MeshDoc::from_json(&str, &[u8]) -> datumesh_core::Result<datumesh_core::MeshDoc>
 pub fn datumesh_core::MeshDoc::url(&self, &str, &[(&str, &str)]) -> core::option::Option<alloc::string::String>

@@ -352,8 +352,8 @@ pub fn run(v: &Value) -> Result<Outputs, Error> {
             let mut out =
                 vec![("bindings".into(), s(&r.mesh.bindings)), ("endpoints".into(), Value::Object(endpoints))];
             // Provisional (5.9, 9.6): only when the document says it.
-            if r.mesh.whatif_every_list {
-                out.push(("whatif".into(), s("every_list")));
+            if r.mesh.whatif_as_if_recorded {
+                out.push(("whatif_rule".into(), s("as_if_recorded")));
             }
             Ok(out)
         }
