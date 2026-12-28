@@ -435,7 +435,7 @@ fn known_members(req: &Value, names: &[&str]) -> Result<(), Error> {
         if !names.contains(&k.as_str()) {
             return Err(vector_error(&format!("a request description has no member {k:?}")));
         }
-        if k != "after" && k != "overrides" && !matches!(v, Value::String(_)) {
+        if k != "after" && k != "checks" && k != "overrides" && !matches!(v, Value::String(_)) {
             return Err(vector_error(&format!("request member {k:?} is a string")));
         }
     }

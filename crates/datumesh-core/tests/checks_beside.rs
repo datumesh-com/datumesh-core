@@ -276,7 +276,7 @@ fn a_class_without_checks_has_no_such_member() {
     // Every class vector of before: read and written, the same bytes.
     let older = vectors("class").into_iter().filter(|v| !str_of(v, "id").starts_with("class/checks-"));
     let mut n = 0;
-    for v in older.filter(|v| is_valid(v)) {
+    for v in older.filter(is_valid) {
         let c = ClassDescriptor::from_json(str_of(&v, "flattened").as_bytes()).unwrap();
         assert!(c.checked_by.is_empty(), "{}", str_of(&v, "id"));
         assert_eq!(c.hash(), str_of(&v, "class_hash"), "{}", str_of(&v, "id"));
