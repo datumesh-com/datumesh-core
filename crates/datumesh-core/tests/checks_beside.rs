@@ -7,7 +7,7 @@
 //!   against what the `elsewhere` vectors of the kind `checks` say;
 //! * `checked_by` of a class: read, flattened, and absent for a class without it, whose hash stays.
 //!
-//! Written from BRIEF-checks.md and the text of the specification (branch `checks`, 8ba3757), not from the source.
+//! Written from BRIEF-checks.md and the text of the specification (branch `checks`, 665ff23), not from the source.
 
 mod common;
 

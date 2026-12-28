@@ -130,6 +130,7 @@
 {"error":null,"id":"checks/list-where","skipped":"checks"}
 {"error":null,"id":"checks/no-value","skipped":"checks"}
 {"error":null,"id":"checks/not-agreed","skipped":"checks"}
+{"error":null,"id":"checks/parent-defined-anew","skipped":"checks"}
 {"error":null,"id":"checks/reads-its-figure","skipped":"checks"}
 {"error":null,"id":"checks/recorded-figure","skipped":"checks"}
 {"error":null,"id":"checks/recorded-input","skipped":"checks"}
@@ -140,6 +141,7 @@
 {"error":null,"id":"checks/recorded","skipped":"checks"}
 {"error":null,"id":"checks/short-cut","skipped":"checks"}
 {"error":null,"id":"checks/stop","skipped":"checks"}
+{"error":null,"id":"checks/subclass-defined-again","skipped":"checks"}
 {"error":null,"id":"checks/subclass-inherited","skipped":"checks"}
 {"error":null,"id":"checks/subclass-own","skipped":"checks"}
 {"error":null,"id":"checks/super-agreed","skipped":"checks"}

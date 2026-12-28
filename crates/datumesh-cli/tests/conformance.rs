@@ -56,8 +56,8 @@ fn every_vector_passes() {
     let files = vectors();
     assert_eq!(
         files.len(),
-        3100,
-        "spec-0.7.3 (not yet released) has 2660 vectors: the 2300 of spec-0.7.1 and 0.7.2, 53 decimal samples and 307 new; 117 of the class layer; and 21 of the what-if lists round (datumesh-spec-many, branch what-if-many: the kind `whatif-cells`); and 14 of the fresh read of the joined text; and 65 of the word that stops (provisional, spec a71eed1: 4 envelope, 9 invalid envelope, 10 formula, 10 formula-eval, 14 invalid formula, 18 invalid formula-eval); and 81 of the rows by value (provisional, spec branch where at 700c214: 3 slice, 5 invalid slice, 2 receipt, 2 invalid receipt, 15 entitlement, 3 formula, 10 invalid formula, 37 formula-eval, 4 invalid formula-eval); and 142 of the checks beside a figure (provisional, spec branch checks at 8ba3757: 69 checks, 1 invalid checks, 8 class, 17 invalid class, 1 subclass, 1 invalid subclass, 1 describe, 1 invalid describe, 12 envelope, 28 invalid envelope, 1 batch, 2 whatif-cells)"
+        3102,
+        "spec-0.7.3 (not yet released) has 2660 vectors: the 2300 of spec-0.7.1 and 0.7.2, 53 decimal samples and 307 new; 117 of the class layer; and 21 of the what-if lists round (datumesh-spec-many, branch what-if-many: the kind `whatif-cells`); and 14 of the fresh read of the joined text; and 65 of the word that stops (provisional, spec a71eed1: 4 envelope, 9 invalid envelope, 10 formula, 10 formula-eval, 14 invalid formula, 18 invalid formula-eval); and 81 of the rows by value (provisional, spec branch where at 700c214: 3 slice, 5 invalid slice, 2 receipt, 2 invalid receipt, 15 entitlement, 3 formula, 10 invalid formula, 37 formula-eval, 4 invalid formula-eval); and 144 of the checks beside a figure (provisional, spec branch checks at 665ff23: 71 checks, 1 invalid checks, 8 class, 17 invalid class, 1 subclass, 1 invalid subclass, 1 describe, 1 invalid describe, 12 envelope, 28 invalid envelope, 1 batch, 2 whatif-cells)"
     );
     let mut failures = Vec::new();
     let mut applicable = 0;
@@ -78,8 +78,8 @@ fn every_vector_passes() {
     );
     assert_eq!(
         files.len() - applicable,
-        1391,
-        "vectors skipped: the formula-evaluator kinds (988, and 103 of the class layer: formula, formula-eval, subclass; and 4 of the fresh read: 3 formula-eval, 1 formula; and 52 of the word that stops: 10 formula, 10 formula-eval, 14 invalid formula, 18 invalid formula-eval; and 54 of the rows by value: 3 formula, 10 invalid formula, 37 formula-eval, 4 invalid formula-eval; and 72 of the checks beside a figure: 69 checks, 1 invalid checks, 1 subclass, 1 invalid subclass) and spec-0.7.1's files-host and key-not-held kinds (118)"
+        1393,
+        "vectors skipped: the formula-evaluator kinds (988, and 103 of the class layer: formula, formula-eval, subclass; and 4 of the fresh read: 3 formula-eval, 1 formula; and 52 of the word that stops: 10 formula, 10 formula-eval, 14 invalid formula, 18 invalid formula-eval; and 54 of the rows by value: 3 formula, 10 invalid formula, 37 formula-eval, 4 invalid formula-eval; and 74 of the checks beside a figure: 71 checks, 1 invalid checks, 1 subclass, 1 invalid subclass) and spec-0.7.1's files-host and key-not-held kinds (118)"
     );
     assert!(failures.is_empty(), "{} of {applicable} vectors fail:\n{}", failures.len(), failures.join("\n"));
 }
