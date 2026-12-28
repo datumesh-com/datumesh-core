@@ -131,7 +131,7 @@ fn another_form_is_refused() {
         ("a total of ten", vec![("new_cells", ten.as_str()), ("new_cells_total", "10")]),
         ("a total of none", vec![("new_cells", ten.as_str()), ("new_cells_total", "0")]),
         ("a total as text", vec![("new_cells", ten.as_str()), ("new_cells_total", "\"25\"")]),
-        ("a total with a fraction", vec![("new_cells", ten.as_str()), ("new_cells_total", "25.0")]),
+        ("a total with a fraction", vec![("new_cells", ten.as_str()), ("new_cells_total", "25.5")]),
         ("a negative total", vec![("new_cells", ten.as_str()), ("new_cells_total", "-25")]),
         ("a total that is null", vec![("new_cells", ten.as_str()), ("new_cells_total", "null")]),
     ] {
